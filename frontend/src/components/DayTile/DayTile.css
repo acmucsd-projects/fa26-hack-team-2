@@ -43,7 +43,7 @@
   height: 100%;
 }
 
-.day-tile-bar-calories { background: var(--bubble-yellow); }
+.day-tile-bar-calories { background: var(--bar-calories-track); }
 .day-tile-bar-calories .day-tile-fill { background: var(--bubble-teal); }
 
 .day-tile-bar-budget { background: var(--bubble-coral); }
@@ -65,5 +65,10 @@
 }
 
 .day-tile-future .day-tile-bar {
-  background: var(--white);
+  background: var(--bar-future);
+}
+
+.day-tile-selected {
+  outline: 3px solid var(--action-primary);
+  outline-offset: 2px;
 }

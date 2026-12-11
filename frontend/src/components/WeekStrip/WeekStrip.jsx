@@ -1,20 +1,19 @@
 import DayTile from '../DayTile/DayTile'
-import arrowLeft from '../../assets/arrow-left.svg'
-import arrowRight from '../../assets/arrow-right.svg'
+import Icon from '../Icon/Icon'
 import './WeekStrip.css'
 
-function WeekStrip({ rangeLabel, days, onPrevWeek, onNextWeek, onDayClick }) {
+function WeekStrip({ title = 'This week', rangeLabel, days, goals, selectedDate, onPrevWeek, onNextWeek, onDayClick }) {
   return (
     <div className="week-strip">
       <div className="week-strip-header">
         <div className="week-strip-nav">
           <button className="week-strip-arrow" onClick={onPrevWeek} aria-label="Previous week">
-            <img src={arrowLeft} alt="" />
+            <Icon name="arrow-left" />
           </button>
-          <span className="week-strip-title">This week</span>
+          <span className="week-strip-title">{title}</span>
           <span className="week-strip-range">{rangeLabel}</span>
           <button className="week-strip-arrow" onClick={onNextWeek} aria-label="Next week">
-            <img src={arrowRight} alt="" />
+            <Icon name="arrow-right" />
           </button>
         </div>
 
@@ -35,10 +34,13 @@ function WeekStrip({ rangeLabel, days, onPrevWeek, onNextWeek, onDayClick }) {
           <DayTile
             key={day.date}
             dayName={day.dayName}
-            date={day.date}
+            date={day.dayNumber}
             state={day.state}
-            caloriesPercent={day.caloriesPercent}
-            budgetPercent={day.budgetPercent}
+            isSelected={day.date === selectedDate}
+            calories={day.totals.calories}
+            calorieGoal={goals.calories}
+            spentCents={day.totals.spentCents}
+            budgetCents={goals.budgetCents}
             onClick={() => onDayClick(day)}
           />
         ))}

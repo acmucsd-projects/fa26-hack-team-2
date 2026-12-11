@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;700&display=swap');
 
 :root {
   /* text colors */
@@ -6,6 +6,9 @@
   --text-muted: #5b6b8c;
   --text-on-dark: #ffffff;
   --text-future: #8a93a6;
+  --text-ink: #243b6b;   /* always navy, even in dark mode (text on bright colors and the receipt) */
+  --text-ink-muted: #5b6b8c; /* always gray-blue, even in dark mode */
+  --text-icon: #243b6b;  /* icon lines */
 
   /* buttons and rows */
   --action-primary: #3f5f9e;
@@ -14,6 +17,9 @@
 
   /* status */
   --status-ok: #2f9e6b;
+  --status-good: #0f6e57;  /* "LEFT TODAY" on the receipt */
+  --status-over: #c7283d;  /* over-budget stickers and text */
+  --status-over-line: #d6283d; /* red outline on a compartment that's over */
 
   /* backgrounds */
   --bg-canvas: #dde6f5;
@@ -29,13 +35,29 @@
   --bubble-blue: #2f6fe4;
   --bubble-pink: #e0457b;
 
+  /* lunch box */
+  --lunchbox-frame: #80a8e0;
+  --lunchbox-tray: #dbe5f7;
+  --lunchbox-latch: #5e6b8a;
+  --lunchbox-handle: #5f6b8a;
+  --compartment-tint: 35%; /* how strong the empty part of a compartment is */
+  --compartment-label: var(--text-ink); /* small name ("calories") in light compartments */
+  --compartment-label-shadow: none;
+
+  /* receipt */
+  --receipt-paper: #ffffff;
+  --receipt-dash: rgba(91, 107, 140, 0.6);
+
   /* day tiles */
   --tile-past: #b7c7e8;
   --tile-today: #243b6b;
   --tile-future: #d5dae4;
+  --bar-calories-track: var(--bubble-yellow); /* empty part of the calories bar */
+  --bar-future: var(--white); /* bars on days that haven't happened */
 
   /* font */
   --font-main: "Nunito", sans-serif;
+  --font-receipt: "Roboto Mono", monospace;
 
   /* font weights */
   --font-regular: 400;
@@ -61,6 +83,11 @@
   --font-size-7xl: 34px;     /* page title */
   --font-size-display: 64px; /* big budget amount */
 
+  /* big numbers inside the lunch box */
+  --font-size-lunchbox-sm: 30px; /* protein, carbs, fat */
+  --font-size-lunchbox-md: 36px; /* budget */
+  --font-size-lunchbox-lg: 44px; /* calories */
+
   /* corners */
   --radius-xs: 4px;    /* thin bars */
   --radius-sm: 10px;   /* selected toggle option */
@@ -72,10 +99,51 @@
   --radius-4xl: 24px;  /* week panel */
   --radius-5xl: 28px;  /* popups */
   --radius-6xl: 32px;  /* Settings card */
+  --radius-7xl: 36px;  /* lunch box */
   --radius-full: 999px; /* pills and circles */
 
   /* shadows */
   --shadow-sm: 0 3px 8px rgba(36, 59, 107, 0.2);    /* hover labels */
   --shadow-md: 0 8px 24px rgba(36, 59, 107, 0.22);  /* profile menu */
   --shadow-lg: 0 16px 40px rgba(36, 59, 107, 0.25); /* popups */
+  --shadow-lunchbox: 0 8px 8px rgba(18, 38, 79, 0.16);
+  --shadow-receipt: 0 4px 6px rgba(18, 38, 79, 0.12);
+}
+
+/*
+  Dark mode.
+  When the computer is set to dark mode, these values replace the ones above,
+  but only inside an element with the class "dark-mode-ok".
+  Only pages that have a dark design get that class (right now, just the Dashboard).
+  Components don't need to change: they already use the tokens.
+*/
+@media (prefers-color-scheme: dark) {
+  .dark-mode-ok {
+    color-scheme: dark;
+
+    --text-navy: #9aa6c4;
+    --text-muted: #9aa6c4;
+    --text-future: #9aa6c4;
+    --text-icon: #e8ecf7;
+
+    --action-secondary: #29324a;
+
+    --bg-canvas: #121826;
+    --bg-surface: #1e2638;
+
+    --lunchbox-frame: #34466f;
+    --lunchbox-tray: #151c2c;
+    --lunchbox-latch: #9aa6c4;
+    --lunchbox-handle: #3a4566;
+    --compartment-tint: 62%;
+    --compartment-label: var(--white);
+    --compartment-label-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+
+    --receipt-paper: #e9e3d4;
+
+    --tile-past: #29324a;
+    --tile-future: #29324a;
+    --bar-calories-track: #29324a;
+    --bar-future: #1e2638;
+  }
 }
