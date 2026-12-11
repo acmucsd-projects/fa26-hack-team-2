@@ -1,0 +1,13 @@
+.over-sticker {
+  display: inline-block;
+  padding: 7px 14px;
+  background: var(--status-over);
+  border: 3px solid var(--white);
+  border-radius: var(--radius-full);
+  font-family: var(--font-main);
+  font-weight: var(--font-extrabold);
+  font-size: var(--font-size-sm);
+  line-height: 19px;
+  color: var(--text-on-dark);
+  white-space: nowrap;
+}
