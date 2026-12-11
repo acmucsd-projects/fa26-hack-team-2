@@ -46,6 +46,8 @@ function buildHomeData({ today, me, week, log }) {
       dayNumber: Number(day.date.slice(8)),
       dayName: day.date === today ? 'TODAY' : formatDate(day.date, { weekday: 'short' }).toUpperCase(),
       label: formatDate(day.date, { weekday: 'short', month: 'short', day: 'numeric' }),
+      longLabel: formatDate(day.date, { weekday: 'long', month: 'short', day: 'numeric' }),
+      receiptLabel: formatDate(day.date, { weekday: 'short', month: 'short', day: 'numeric' }).replaceAll(',', '').toUpperCase(),
       state: day.date < today ? 'past' : day.date === today ? 'today' : 'future',
       totals: logDay?.totals ?? EMPTY_TOTALS,
       meals: [...(logDay?.meals ?? [])].sort((a, b) => b.loggedAt.localeCompare(a.loggedAt)),

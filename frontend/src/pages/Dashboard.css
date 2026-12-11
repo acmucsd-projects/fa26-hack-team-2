@@ -1,59 +1,76 @@
 .dashboard {
   width: 100%;
-  max-width: 1200px;
   min-height: 100vh;
-  margin: 0 auto;
-  padding: 24px 32px 48px;
-  box-sizing: border-box;
+  /* the sides grow on wide screens so the content stays 1344px wide */
+  padding: 48px max(48px, calc((100% - 1344px) / 2));
+  background: var(--bg-canvas);
+  font-family: var(--font-main);
 }
 
 .dashboard-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 28px;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.dashboard-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: normal;
 }
 
 .dashboard-title {
+  font-weight: var(--font-extrabold);
+  font-size: var(--font-size-7xl);
+  color: var(--text-navy);
+}
+
+.dashboard-subtitle {
   margin: 0;
-  font-size: 1.75rem;
-  font-weight: 700;
+  font-weight: var(--font-medium);
+  font-size: var(--font-size-base);
+  color: var(--text-muted);
 }
 
 .dashboard-content {
   display: grid;
-  grid-template-columns: 1.6fr 1fr;
-  gap: 32px;
-  align-items: start;
+  grid-template-columns: minmax(0, 864fr) minmax(320px, 440fr);
+  gap: 24px 40px;
+  align-items: center;
 }
 
 .dashboard-section-week-strip {
   grid-column: 1 / -1;
 }
 
-.dashboard-section-stat-bubbles {
+.dashboard-actions {
   display: flex;
-  justify-content: center;
-  align-items: center;
+  flex-direction: column;
+  gap: 18px;
 }
 
-.dashboard-section-recent-meals {
+.dashboard-actions .button {
   width: 100%;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
   .dashboard {
-    padding: 16px 20px 32px;
+    padding: 24px;
   }
 
   .dashboard-content {
     grid-template-columns: 1fr;
-    gap: 24px;
   }
 }
 
 .dashboard-status {
+  min-height: 100vh;
+  margin: 0;
   padding: 48px;
+  background: var(--bg-canvas);
   font-family: var(--font-main);
   color: var(--text-muted);
 }

@@ -17,11 +17,11 @@ const { data, error, isLoading, reload, prevWeek, nextWeek } = useHomeData()
 - `reload()`: fetches everything again. Call it after adding, editing, or deleting a meal
 - `prevWeek()`, `nextWeek()`: switch to the previous or next week
 - `data`:
-  - `user`: `{ name, initials }` for ProfileMenu
-  - `goals`: `{ calories, budgetCents, proteinG, carbsG, fatG }`, passed to StatBubbles and WeekStrip
+  - `user`: `{ name, initials }` for ProfileBar
+  - `goals`: `{ calories, budgetCents, proteinG, carbsG, fatG }`, passed to LunchBox, Receipt and WeekStrip
   - `week`: `{ start, end, title, rangeLabel, spentCents, budgetCents, days }`
     - `title` is "This week", "Last week", "Next week", or "Week of ..."
-    - each day is `{ date, dayNumber, dayName, label, state, totals, meals }`. `totals` and `meals` come straight from the backend, so they can be passed to StatBubbles and RecentMeals as-is
+    - each day is `{ date, dayNumber, dayName, label, longLabel, receiptLabel, state, totals, meals }`. `longLabel` is the page title ("Wednesday, Nov 11") and `receiptLabel` is the receipt date ("WED NOV 11"). `totals` and `meals` come straight from the backend, so they can be passed to LunchBox and Receipt as-is
 
 The components handle their own math (percentages and cents-to-dollars), so pages pass these values in without converting them. See `pages/Dashboard.jsx` for an example.
 
