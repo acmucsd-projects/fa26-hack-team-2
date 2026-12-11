@@ -1,6 +1,5 @@
 import DayTile from '../DayTile/DayTile'
-import arrowLeft from '../../assets/arrow-left.svg'
-import arrowRight from '../../assets/arrow-right.svg'
+import Icon from '../Icon/Icon'
 import './WeekStrip.css'
 
 function WeekStrip({ title = 'This week', rangeLabel, days, goals, selectedDate, onPrevWeek, onNextWeek, onDayClick }) {
@@ -9,12 +8,12 @@ function WeekStrip({ title = 'This week', rangeLabel, days, goals, selectedDate,
       <div className="week-strip-header">
         <div className="week-strip-nav">
           <button className="week-strip-arrow" onClick={onPrevWeek} aria-label="Previous week">
-            <img src={arrowLeft} alt="" />
+            <Icon name="arrow-left" />
           </button>
           <span className="week-strip-title">{title}</span>
           <span className="week-strip-range">{rangeLabel}</span>
           <button className="week-strip-arrow" onClick={onNextWeek} aria-label="Next week">
-            <img src={arrowRight} alt="" />
+            <Icon name="arrow-right" />
           </button>
         </div>
 

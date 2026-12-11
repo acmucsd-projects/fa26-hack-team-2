@@ -32,12 +32,8 @@
   background: var(--action-secondary);
   border: none;
   border-radius: var(--radius-full);
+  color: var(--text-icon);
   cursor: pointer;
-}
-
-.week-strip-arrow img {
-  width: 16px;
-  height: 16px;
 }
 
 .week-strip-title {
@@ -73,7 +69,7 @@
 }
 
 .week-strip-swatch-calories {
-  background: linear-gradient(to right, var(--bubble-teal) 50%, var(--bubble-yellow) 50%);
+  background: linear-gradient(to right, var(--bubble-teal) 50%, var(--bar-calories-track) 50%);
 }
 
 .week-strip-swatch-budget {
