@@ -25,7 +25,38 @@ npm run db:import
 | `npm run db:validators` | Push the `$jsonSchema` rules in `db/validators/*.json` to MongoDB. **This overwrites the rules in the database**, so only run it when the files are the newest version |
 | `npm run db:indexes` | Create the indexes in the schema doc (never drops any) |
 | `npm run db:import` | Import every `.json` file in `data/halls`, including subfolders. Pass a file or folder to import just that (`npm run db:import -- data/halls/mobile`). Safe to re-run |
+| `npm run db:seed-guest -- --db HT2_DB` | Create or reset the shared guest account and its sample meals (see [Guest account](#guest-account)). `--dry-run` shows what it would do; `--remove` deletes it |
 | `npm run check` | Syntax-check and load the app |
+
+## Guest account
+
+For testing the frontend without making your own account. It's in `HT2_DB`.
+
+- **Email:** `guest@example.com` (name "Guest User")
+- **Password:** in the team Trello's secrets card. To run the seed script, put it in
+  your `backend/.env` as `GUEST_PASSWORD`.
+- **Data:** default goals (2,200 cal, $20 a day, $140 a week) and about 30 real menu
+  items logged over 12 days: the 11 days before the day it was seeded (one left
+  empty, one over the daily budget, one item with unknown calories, one with 2
+  servings), that day, and one meal planned for the next day. Protein, carbs and fat
+  show 0 g because the menu data in `HT2_DB` has no macros yet.
+- **Signing in:** the Login page has no form yet, so sign in from the browser console
+  on the frontend's dev site (`npm run dev` in `frontend/`, with the backend running).
+  The cookie is set for the site, so the Dashboard loads afterwards:
+
+  ```js
+  await fetch('/api/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'guest@example.com', password: '<the guest password>' }),
+  }).then((r) => r.json())
+  ```
+
+  Then reload the page. To sign out: `await fetch('/api/auth/logout', { method: 'POST' })`.
+- **Everyone shares it.** Meals you add or remove change what the next person sees.
+  To put the sample data back (with dates counted from today), run
+  `npm run db:seed-guest -- --db HT2_DB` with `GUEST_PASSWORD` in your `.env`. That
+  also resets the password to the value in your `.env`, so use the shared one.
 
 ## Database (`HT2_DB`)
 
