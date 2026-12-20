@@ -16,6 +16,8 @@ const FoodLog = require("../src/models/FoodLog");
 const Location = require("../src/models/Location");
 const MenuItem = require("../src/models/MenuItem");
 const User = require("../src/models/User");
+const google = require("../src/auth/google");
+const { CLIENT_ID, makeGoogleKeys } = require("./helpers/googleToken");
 
 const TEST_DB = "HT2_DB_test_accounts";
 
@@ -331,6 +333,85 @@ describe("accounts and food log", { skip: !process.env.MONGODB_URI && "MONGODB_U
         assert.equal((await post({ custom: { name: "Bar" }, menuItemId: pizza })).status, 400);
         assert.equal((await post({ menuItemId: pizza, priceCents: 100 })).status, 400);
         assert.equal((await post({ menuItemId: pizza, mealId: "nope" })).status, 400);
+    });
+
+    describe("Sign in with Google", () => {
+        const { keys, sign } = makeGoogleKeys();
+        const savedClientId = process.env.GOOGLE_CLIENT_ID;
+        before(() => {
+            process.env.GOOGLE_CLIENT_ID = CLIENT_ID;
+            google.useKeySource(async () => keys);
+        });
+        after(() => {
+            google.useKeySource(null);
+            if (savedClientId === undefined) delete process.env.GOOGLE_CLIENT_ID;
+            else process.env.GOOGLE_CLIENT_ID = savedClientId;
+        });
+
+        test("the sign-in page can ask whether Google sign-in is on", async () => {
+            const { body } = await client()("GET", "/api/auth/config");
+            assert.equal(body.data.googleClientId, CLIENT_ID);
+        });
+
+        test("a new Google account gets an account with no password and the default goals", async () => {
+            const gina = client();
+            const { status, body } = await gina("POST", "/api/auth/google", { credential: sign({ sub: "g-gina", email: "gina@ucsd.edu", name: "Gina" }) });
+            assert.equal(status, 201);
+            assert.equal(body.data.name, "Gina");
+            assert.deepEqual(body.data.signIn, { password: false, google: true });
+            assert.equal(body.data.budget.dailyCents, 2000);
+            assert.equal((await gina("GET", "/api/me")).body.data.email, "gina@ucsd.edu");
+
+            const stored = await User.findOne({ "contact.email": "gina@ucsd.edu" }).lean();
+            assert.equal(stored.google_id, "g-gina");
+            assert.equal("password" in stored, false);
+
+            // Signing in again finds the same account (200, not a second one).
+            const again = await client()("POST", "/api/auth/google", { credential: sign({ sub: "g-gina", email: "gina@ucsd.edu" }) });
+            assert.equal(again.status, 200);
+            assert.equal(again.body.data.id, body.data.id);
+            assert.equal(await User.countDocuments({ "contact.email": "gina@ucsd.edu" }), 1);
+        });
+
+        test("a password sign-in on a Google-only account gets the usual wrong-password answer", async () => {
+            const { status, body } = await client()("POST", "/api/auth/login", { email: "gina@ucsd.edu", password: "longenough" });
+            assert.equal(status, 401);
+            assert.equal(body.error.message, "Email or password is incorrect");
+        });
+
+        test("a verified Google email links to the existing account, and its password still works", async () => {
+            const { status, body } = await client()("POST", "/api/auth/google", { credential: sign({ sub: "g-phoebe", email: "phoebe@ucsd.edu" }) });
+            assert.equal(status, 200);
+            assert.equal(body.data.name, "Phoebe Y"); // the existing account, not a new one
+            assert.deepEqual(body.data.signIn, { password: true, google: true });
+            assert.equal((await client()("POST", "/api/auth/login", { email: "phoebe@ucsd.edu", password: "longenough" })).status, 200);
+        });
+
+        test("an unverified Google email is refused and links nothing", async () => {
+            const { status } = await client()("POST", "/api/auth/google", { credential: sign({ sub: "g-other", email: "gina@ucsd.edu", email_verified: false }) });
+            assert.equal(status, 401);
+            assert.equal((await User.findOne({ "contact.email": "gina@ucsd.edu" }).lean()).google_id, "g-gina");
+        });
+
+        test("an account already linked to one Google account can't be taken by another", async () => {
+            const { status, body } = await client()("POST", "/api/auth/google", { credential: sign({ sub: "g-imposter", email: "phoebe@ucsd.edu" }) });
+            assert.equal(status, 409);
+            assert.equal(body.error.code, "conflict");
+        });
+
+        test("bad tokens and bodies are refused", async () => {
+            assert.equal((await client()("POST", "/api/auth/google", { credential: "nope" })).status, 401);
+            assert.equal((await client()("POST", "/api/auth/google", { credential: sign({ aud: "other-app" }) })).status, 401);
+            assert.equal((await client()("POST", "/api/auth/google", {})).status, 400);
+            assert.equal((await client()("POST", "/api/auth/google", { credential: sign(), extra: 1 })).status, 400);
+        });
+
+        test("the database refuses an account with neither a password nor a Google id", async () => {
+            await assert.rejects(
+                User.collection.insertOne({ version: 1, name: "Nobody", contact: { email: "nobody2@ucsd.edu" }, nutrition_goals: { calorie: {}, protein: {}, carb: {}, fat: {} }, finances: { goals: {} } }),
+                (error) => error.code === 121,
+            );
+        });
     });
 
     test("signing out clears the cookie", async () => {

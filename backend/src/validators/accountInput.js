@@ -67,6 +67,16 @@ function parseLogin(body) {
     return { email: email(body.email), password: body.password };
 }
 
+// POST /api/auth/google { credential }: the ID token from Google's button.
+function parseGoogleSignIn(body) {
+    object(body, "credential");
+    onlyKeys(body, ["credential"]);
+    if (typeof body.credential !== "string" || !body.credential || body.credential.length > 4096) {
+        throw badRequest("credential is required: the ID token from Google's sign-in button");
+    }
+    return { credential: body.credential };
+}
+
 const GOAL_KEYS = ["calories", "proteinG", "carbsG", "fatG"];
 const BUDGET_KEYS = ["dailyCents", "weeklyCents", "monthlyCents", "yearlyCents"];
 
@@ -126,4 +136,4 @@ function parseProfileUpdate(body) {
     return update;
 }
 
-module.exports = { parseRegister, parseLogin, parseProfileUpdate, GOAL_KEYS, BUDGET_KEYS };
+module.exports = { parseRegister, parseLogin, parseGoogleSignIn, parseProfileUpdate, GOAL_KEYS, BUDGET_KEYS };

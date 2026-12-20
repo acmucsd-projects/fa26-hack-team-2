@@ -1,6 +1,6 @@
 const User = require("../models/User");
 const { hashPassword, verifyPassword, verifyAgainstDummy } = require("../auth/password");
-const { conflict, unauthorized } = require("../utils/httpError");
+const { HttpError, conflict, unauthorized } = require("../utils/httpError");
 
 // New accounts start with the goals from the designs: 2,200 calories,
 // 110 g protein, 275 g carbs, 70 g fat, and $20 a day ($140 a week).
@@ -41,17 +41,13 @@ function toUserDto(doc) {
         ),
         budget: Object.fromEntries(Object.entries(BUDGET_FIELDS).map(([key, field]) => [key, budget[field] ?? null])),
         balanceCents: doc.finances?.balance ?? null,
+        // How this account can sign in (Settings uses it).
+        signIn: { password: Boolean(doc.password), google: Boolean(doc.google_id) },
     };
 }
 
 async function register({ name, email, password, phone }) {
-    const user = new User({
-        name,
-        password: await hashPassword(password),
-        contact: phone ? { email, phone } : { email },
-        nutrition_goals: DEFAULT_NUTRITION_GOALS,
-        finances: { goals: DEFAULT_BUDGET },
-    });
+    const user = newUser({ name, email, phone, password: await hashPassword(password) });
     try {
         await user.save();
     } catch (error) {
@@ -59,6 +55,54 @@ async function register({ name, email, password, phone }) {
         throw error;
     }
     return toUserDto(user.toObject());
+}
+
+function newUser({ name, email, phone, password, googleId }) {
+    return new User({
+        name,
+        ...(password && { password }),
+        ...(googleId && { google_id: googleId }),
+        contact: phone ? { email, phone } : { email },
+        nutrition_goals: DEFAULT_NUTRITION_GOALS,
+        finances: { goals: DEFAULT_BUDGET },
+    });
+}
+
+// A Google account that just signed in (see auth/google.js), as one of ours:
+//   1. the account already linked to this Google id, or
+//   2. the account with the same email, now linked. Only when Google has
+//      verified the email, so nobody can take over an account by putting
+//      someone else's address on a Google account. A password on it keeps
+//      working too.
+//   3. otherwise a new account, with no password and the default goals.
+async function googleSignIn({ googleId, email, emailVerified, name }) {
+    if (!emailVerified) throw unauthorized("Google hasn't verified this email address yet");
+
+    const linked = await User.findOne({ google_id: googleId }).lean();
+    if (linked) return { user: toUserDto(linked), created: false };
+
+    const byEmail = await User.findOne({ "contact.email": email }).lean();
+    if (byEmail) {
+        if (byEmail.google_id) throw conflict("That email's account is linked to a different Google account");
+        const user = await User.findByIdAndUpdate(byEmail._id, { $set: { google_id: googleId } }, { new: true }).lean();
+        return { user: toUserDto(user), created: false };
+    }
+
+    const user = newUser({ name: name || email.split("@")[0], email, googleId });
+    try {
+        await user.save();
+    } catch (error) {
+        // Two sign-ins at once: the other one made the account.
+        if (error.code === 11000) {
+            const made = await User.findOne({ google_id: googleId }).lean();
+            if (made) return { user: toUserDto(made), created: false };
+        }
+        if (error.code === 121) {
+            throw new HttpError(503, "google_needs_db_update", "Google sign-in needs the database's updated Users rules first (npm run db:validators)");
+        }
+        throw error;
+    }
+    return { user: toUserDto(user.toObject()), created: true };
 }
 
 async function login({ email, password }) {
@@ -106,4 +150,4 @@ async function updateProfile(userId, changes) {
     return toUserDto(user);
 }
 
-module.exports = { register, login, findUser, getProfile, updateProfile, toUserDto, DEFAULT_NUTRITION_GOALS, DEFAULT_BUDGET };
+module.exports = { register, login, googleSignIn, findUser, getProfile, updateProfile, toUserDto, DEFAULT_NUTRITION_GOALS, DEFAULT_BUDGET };
