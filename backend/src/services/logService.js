@@ -11,6 +11,7 @@ const MenuItem = require("../models/MenuItem");
 const { SCHEMA_VERSION } = require("../constants/tags");
 const { notFound } = require("../utils/httpError");
 const { findUser } = require("./userService");
+const personalFoods = require("./personalFoodService");
 const { datesBetween, addDays } = require("../validators/logInput");
 
 const { ObjectId } = mongoose.Types;
@@ -47,41 +48,78 @@ async function updateLog(filter, pipeline, options = {}) {
     }
 }
 
-async function addMeal(userId, date, { menuItemId, servings }) {
-    const item = await MenuItem.findById(menuItemId).lean();
-    if (!item) throw notFound(`Menu item "${menuItemId}" not found`);
-    const food = await Food.findById(item.food_id).lean();
-    if (!food) throw notFound(`The food for menu item "${menuItemId}" no longer exists`);
-
+// One serving of `food`, as it was when logged. Units as in Foods / Menu_Items.
+// The name is kept too, so a meal still has one if its food is deleted later.
+function snapshotOf(food, price) {
     const nutrition = food.nutrition ?? {};
     const macros = nutrition.macros ?? {};
-    const meal = {
-        menu_item_id: item._id,
-        food_id: food._id,
-        servings,
-        log_ts: new Date(),
-        meal_id: new ObjectId(),
-        // One serving, as it was when logged. Units as in Foods / Menu_Items.
-        snapshot: {
-            price: item.price ?? null,
-            calorie: nutrition.calorie ?? null,
-            protein: macros.protein ?? null,
-            carb: macros.carb ?? null,
-            fat: macros.fat ?? null,
-        },
+    return {
+        name: food.name,
+        price: price ?? null,
+        calorie: nutrition.calorie ?? null,
+        protein: macros.protein ?? null,
+        carb: macros.carb ?? null,
+        fat: macros.fat ?? null,
     };
+}
 
+// `input` comes from validators/logInput.parseNewMeal: a menu item, one of
+// the user's personal foods, or a new personal food (`custom`).
+async function addMeal(userId, date, input) {
     const path = `days.${date}`;
+    const user = new ObjectId(userId);
+    const mealId = new ObjectId(input.mealId);
+
+    // The same mealId sent again (a retry): it's already logged, so do nothing.
+    if (input.mealId && (await FoodLog.exists({ user_id: user, [`${path}.meals.meal_id`]: mealId }))) {
+        return { meal: String(mealId), foodId: null, day: await getDay(userId, date) };
+    }
+
+    const meal = { servings: input.servings, log_ts: new Date(), meal_id: mealId };
+    let newFood = null;
+    if (input.menuItemId) {
+        const item = await MenuItem.findById(input.menuItemId).lean();
+        if (!item) throw notFound(`Menu item "${input.menuItemId}" not found`);
+        const food = await Food.findById(item.food_id).lean();
+        if (!food) throw notFound(`The food for menu item "${input.menuItemId}" no longer exists`);
+        Object.assign(meal, { menu_item_id: item._id, food_id: food._id, snapshot: snapshotOf(food, item.price) });
+    } else {
+        // A personal food isn't on any menu, so the meal has no menu_item_id.
+        const food = input.foodId ? await personalFoods.ownedFood(userId, input.foodId) : (newFood = await personalFoods.prepareFood(userId, input.custom));
+        Object.assign(meal, { food_id: food._id, snapshot: snapshotOf(food, input.priceCents) });
+    }
+
     await updateLog(
-        { user_id: new ObjectId(userId) },
+        { user_id: user },
         [
             { $set: { version: { $ifNull: ["$version", SCHEMA_VERSION] }, days: { $ifNull: ["$days", {}] } } },
-            { $set: { [`${path}.meals`]: { $concatArrays: [{ $ifNull: [`$${path}.meals`, []] }, [{ $literal: meal }]] } } },
+            {
+                $set: {
+                    [`${path}.meals`]: {
+                        $let: {
+                            vars: { meals: { $ifNull: [`$${path}.meals`, []] } },
+                            // Skip it if a meal with this id got there first.
+                            in: { $cond: [{ $in: [mealId, "$$meals.meal_id"] }, "$$meals", { $concatArrays: ["$$meals", [{ $literal: meal }]] }] },
+                        },
+                    },
+                },
+            },
             totalsStage(path),
         ],
         { upsert: true },
     );
-    return { meal: String(meal.meal_id), day: await getDay(userId, date) };
+
+    // A new personal food is saved only once its meal is logged, so a
+    // rejected meal never leaves a stray food behind.
+    if (newFood) {
+        try {
+            await newFood.save();
+        } catch (error) {
+            await removeMeal(userId, date, String(mealId)).catch(() => {});
+            throw error;
+        }
+    }
+    return { meal: String(mealId), foodId: newFood ? String(newFood._id) : null, day: await getDay(userId, date) };
 }
 
 async function changeServings(userId, date, mealId, servings) {
@@ -121,17 +159,18 @@ async function removeMeal(userId, date, mealId) {
 
 // Names for the meals' foods, stations and locations, looked up now.
 async function lookups(meals) {
-    const menuIds = [...new Set(meals.map((m) => String(m.menu_item_id)))];
+    // Personal foods have no menu item.
+    const menuIds = [...new Set(meals.filter((m) => m.menu_item_id).map((m) => String(m.menu_item_id)))];
     const foodIds = [...new Set(meals.map((m) => String(m.food_id)))];
     if (!meals.length) return { items: new Map(), foods: new Map(), places: new Map(), stations: new Map() };
     const [items, foods, places] = await Promise.all([
         MenuItem.find({ _id: { $in: menuIds } }, { loc_id: 1, station_id: 1 }).lean(),
-        Food.find({ _id: { $in: foodIds } }, { name: 1 }).lean(),
+        Food.find({ _id: { $in: foodIds } }, { name: 1, personal: 1 }).lean(),
         Location.find({}, { name: 1, stations: 1 }).lean(),
     ]);
     return {
         items: new Map(items.map((i) => [String(i._id), i])),
-        foods: new Map(foods.map((f) => [String(f._id), f.name])),
+        foods: new Map(foods.map((f) => [String(f._id), f])),
         places: new Map(places.map((l) => [String(l._id), l.name])),
         stations: new Map(places.flatMap((l) => l.stations.map((s) => [String(s.station_id), s.station_name]))),
     };
@@ -143,16 +182,28 @@ const times = (value, servings, per) => (value === null || value === undefined ?
 function toDayDto(date, day, names) {
     const meals = (day?.meals ?? []).map((meal) => {
         const s = meal.snapshot ?? {};
-        const item = names.items.get(String(meal.menu_item_id));
+        const item = meal.menu_item_id ? names.items.get(String(meal.menu_item_id)) : null;
+        const food = names.foods.get(String(meal.food_id));
+        const perServing = (value, per) => (value === null || value === undefined ? null : value / per);
         return {
             id: meal.meal_id ? String(meal.meal_id) : null,
-            menuItemId: meal.menu_item_id,
+            menuItemId: meal.menu_item_id ?? null,
             foodId: meal.food_id,
-            name: names.foods.get(String(meal.food_id)) ?? "Unknown item",
+            // true: one of the user's personal foods (not from a dining hall menu)
+            custom: !meal.menu_item_id,
+            name: food?.name ?? s.name ?? "Unknown item",
             locationName: item ? names.places.get(String(item.loc_id)) ?? null : null,
             stationName: item ? names.stations.get(String(item.station_id)) ?? null : null,
             servings: meal.servings,
             loggedAt: meal.log_ts,
+            // One serving, as logged (the fields below are for all servings).
+            perServing: {
+                priceCents: perServing(s.price, 1),
+                calories: perServing(s.calorie, 10),
+                proteinG: perServing(s.protein, 1000),
+                carbsG: perServing(s.carb, 1000),
+                fatG: perServing(s.fat, 1000),
+            },
             priceCents: s.price === null || s.price === undefined ? null : Math.round(s.price * meal.servings),
             calories: times(s.calorie, meal.servings, 10),
             proteinG: times(s.protein, meal.servings, 1000),

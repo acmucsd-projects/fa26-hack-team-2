@@ -13,5 +13,8 @@ router.post("/log/:date/meals", meController.addMeal);
 router.patch("/log/:date/meals/:mealId", meController.changeMeal);
 router.delete("/log/:date/meals/:mealId", meController.removeMeal);
 router.get("/week", meController.week);
+router.get("/foods", meController.foods);
+router.post("/foods", meController.createFood);
+router.delete("/foods/:foodId", meController.deleteFood);
 
 module.exports = router;

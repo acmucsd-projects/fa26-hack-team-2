@@ -25,6 +25,7 @@ npm run db:import
 | `npm run db:validators` | Push the `$jsonSchema` rules in `db/validators/*.json` to MongoDB. **This overwrites the rules in the database**, so only run it when the files are the newest version |
 | `npm run db:indexes` | Create the indexes in the schema doc (never drops any) |
 | `npm run db:import` | Import every `.json` file in `data/halls`, including subfolders. Pass a file or folder to import just that (`npm run db:import -- data/halls/mobile`). Safe to re-run |
+| `npm run data:merge` | Combine the mobile data and the web scraper's data into `data/merged/` (files only, no database). See "Combining the mobile and web data" |
 | `npm run check` | Syntax-check and load the app |
 
 ## Database (`HT2_DB`)
@@ -71,7 +72,7 @@ The API uses camelCase, prices in integer cents, calories, grams and ounces. `sr
 - `sort`: `price` (default), `protein` or `name`.
 
 `/api/menus/search` parameters (all optional; with none it lists everything):
-- `q`: up to 6 keywords. Every keyword must appear in the food's name, its station's name or its location's name, so `pines burger` finds burgers at Pines. Upper/lower case and order don't matter.
+- `q`: up to 6 keywords. Every keyword must appear in the food's name, one of its other names (the HDH website's name, when the mobile app's is used), its station's name or its location's name, so `pines burger` finds burgers at Pines. Upper/lower case and order don't matter. A result whose own name didn't match but whose website name did has `matchedName`: that website name (otherwise `null`), so the app can show "Did you mean <name>?".
 - `location`, `station`: ids, to stay inside one location or station.
 - `exclude`, `diet`: as for `/api/menus`.
 - `beverage`: `true` for drinks only, `false` for food only.
@@ -93,16 +94,30 @@ Signing in sets an httpOnly cookie (`ht2_session`, 7 days). Every `/api/me` rout
 | GET | `/api/me` | | `{ id, name, email, phone, goals, budget, balanceCents }` |
 | PATCH | `/api/me` | any of `name`, `phone`, `goals`, `budget`, `balanceCents` | the updated user. `null` clears an optional value |
 | GET | `/api/me/log?from=&to=` | | one entry per date (default today on campus, at most 62 days): `{ date, totals, unknown, meals }` |
-| POST | `/api/me/log/:date/meals` | `{ menuItemId, servings? }` | 201, `{ mealId, day }` |
+| POST | `/api/me/log/:date/meals` | one of `{ menuItemId }`, `{ foodId, priceCents? }`, `{ custom, priceCents? }`, plus `servings?`, `mealId?` | 201, `{ mealId, foodId, day }` (`foodId`: the personal food a `custom` meal created) |
 | PATCH | `/api/me/log/:date/meals/:mealId` | `{ servings }` | the updated day |
 | DELETE | `/api/me/log/:date/meals/:mealId` | | the updated day (a day with no meals left is removed) |
 | GET | `/api/me/week?start=` | | 7 days from `start` (default this week's Sunday): calories, spending and percent of goal per day, plus the week's totals |
+| GET | `/api/me/foods` | | your personal foods, most recently logged first: `{ id, name, beverage, calories, proteinG, carbsG, fatG, lastPriceCents, lastLoggedAt, timesLogged }` |
+| POST | `/api/me/foods` | `{ name, calories?, proteinG?, carbsG?, fatG?, beverage? }` | 201, the food (saved without logging it) |
+| DELETE | `/api/me/foods/:foodId` | | `{ deleted: true }`. Meals already logged keep their name and numbers |
 
 - `goals`: `{ calories, proteinG, carbsG, fatG }`, each `{ min, max }`. `budget`: `{ dailyCents, weeklyCents, monthlyCents, yearlyCents }`. New accounts start with 2,200 cal, 110 g protein, 275 g carbs, 70 g fat, and $20 a day / $140 a week.
 - A day's `totals` are `{ calories, proteinG, carbsG, fatG, spentCents }`. `unknown` counts meals whose calories, macros or price aren't known, since those are left out of the totals.
-- Each meal: `{ id, menuItemId, foodId, name, locationName, stationName, servings, loggedAt, priceCents, calories, proteinG, carbsG, fatG }`, with price and nutrition for the servings logged.
+- Each meal: `{ id, menuItemId, foodId, custom, name, locationName, stationName, servings, loggedAt, priceCents, calories, proteinG, carbsG, fatG, perServing }`, with price and nutrition for the servings logged (`perServing`: the same for one serving). `custom` is true for a personal food; its `menuItemId`, `locationName` and `stationName` are null.
 - Dates are `YYYY-MM-DD`. "Today" and "this week" use campus (Pacific) time.
-- Only menu items can be logged for now; the schema requires `menu_item_id`, so "enter a meal manually" needs a schema change.
+- `mealId` (optional, 24 hex characters) lets the client pick the new meal's id, so a retried request doesn't log the meal twice.
+
+### Personal foods (custom items): PROPOSED schema change
+
+A custom item is a `Foods` document with `personal: true` (the field the schema doc already has), so only its name is required and unknown values are left out like any other food. It has no `Menu_Items`, so menu search and the importer never see it, and only its owner can list, log or delete it. Foods has no price, so the price is kept on each logged meal's `snapshot`.
+
+This needs two rule changes that are **only applied to test databases** (`HT2_DB_test*`, `HT2_DB_sample`) until the team agrees. They're already in `db/validators`, so **don't run `npm run db:validators` against `HT2_DB`** until then:
+
+- `Foods`: new optional `owner_id` (the user who entered a personal food).
+- `Food_Logs`: `menu_item_id` is no longer required on a meal (a personal food isn't on a menu).
+
+Against `HT2_DB` as it is, logging a personal food is refused with 422 `rejected_by_database`, and nothing is written.
 
 ## Layout
 
@@ -137,3 +152,46 @@ test/                 node:test tests
 - `beverage` comes from the menu category (Coffeehouse, Beverages, Tea & Lemonade, ...). Vegan items are also marked vegetarian.
 - **Hours.** The schema has one `{ days, open, close }` per location. To set it, add `"hours": { "days": ["mon", ...], "open": "07:00", "close": "21:00" }` under `"dining_hall"` in the hall file. Without it, the import spans the stations' hours (earliest open to latest close, every day), or stores "unknown" if the file has none. Per-station hours and mid-day breaks can't be stored in this schema.
 - Items removed from a JSON file are not deleted from the database. The import warns when counts differ.
+
+## Combining the mobile and web data
+
+Two sources describe the same menus:
+
+- **mobile** `data/halls/mobile/*.json`: transcribed from the HDH mobile ordering app (15 locations, prices, calories, icons).
+- **web** `data/web/output/web-dataset.json`: the HDH web scraper (`src/scrapers`, 10 locations, one day's menu, plus each item's nutrition page: macros, sodium, ingredients, meal periods).
+
+`npm run data:merge` combines them into one file per location in `data/merged/` (git-ignored; regenerate any time), in the format the importer reads. Neither source is edited. The rule:
+
+- An item only one source has is kept as it is (some items only show on mobile, and the web capture is a single day).
+- For an item both have, **the web values win** (description, calories, nutrition, ingredients, wellness and sustainability); a mobile value only fills a gap.
+- **Allergen and diet icons are combined the safe way**, because each source has mistakes (the website drops shellfish from a California Roll and marks a salmon dish vegan): an allergen is listed if either source lists it, and vegan / vegetarian only if both say so. A source with no icons for the item doesn't count.
+- Two more exceptions to "web wins", because students order through the mobile app:
+  - **Name: the mobile name.** It's what students see when they order and what they'll type. The web's official name goes in `also_known_as`, and menu search finds the item by either one (see "Search by the website's name" below).
+  - **Price: the mobile price** whenever it has one. When the web price differs it's kept in the file as `web_price_cents`, for reference; the importer ignores it.
+
+Matching:
+
+- **Locations and stations** by name, through `data/merge/stations.json` (e.g. web "Wolftown Latin" is mobile "Wolftown"). Mobile names are kept, so the database keeps the same location and station ids.
+- **Items**, within a station: the same name ignoring case, punctuation and "&"/"and"; or the same name ignoring a trailing count "(2)", plurals, spaces and word order ("Handpie" = "Hand Pie", "Pepperoni Personal Pizza" = "Personal Pepperoni Pizza").
+- **Close names** ("Chicken Udon Stir Fry" / "Chicken Udon Stir Fry Bowl") are never merged automatically. They're listed in `data/merge/review.json`: set `"same"` to `true` (one item) or `false` (two items) and run the merge again. Until then they stay two items.
+
+**Search by the website's name.** A matched item keeps the mobile name, and the importer stores the web's official name on the food as `also_known_as` (PROPOSED field, test databases only so far; added to the model and `db/validators/Foods.json`, not yet to the schema doc). `/api/menus/search` matches keywords against it too, and a result found that way has `matchedName` set to the website name. The app shows that as "Did you mean Boba Oatmilk Tea?" when a student searched "Oat Milk Tea Boba". Because the stored name is the mobile one, the importer still matches items that were imported from the mobile data, so ids are kept.
+
+Other details:
+
+- **Meal periods**: one period as is, lunch + dinner as `lunch/dinner`, anything else served at several meals as `all`. Mobile-only items stay `unknown`.
+- **Nutrition** uses the scraper's own conversion, which leaves out nutrition pages whose calories disagree with the menu (146 items keep only their calories). The nutrition page's published allergen and diet labels are added to the menu icons.
+- **The same food at several meals** in one web station (e.g. breakfast without a price, lunch with one) is kept once, with every meal period and the priced copy's numbers.
+- **Hours**: the web's one captured day is used for every day, until it captures more days.
+- **No price** in either source: the menu item is stored without a price (the API shows `null`).
+
+Then import (this writes to the database in `MONGODB_DB`):
+
+```bash
+npm run data:merge
+npm run db:import -- data/merged
+```
+
+The importer, for combined files, also takes `db_nutrition`, `ingredients`, `meal_period`, `beverage`, `also_known_as` and `price_cents: null`; values in the file replace the stored ones. As before, items that disappear from the files are not deleted.
+
+Imported into HT2_DB on 2026-12-19 (backup of the menu collections taken first). Last run: 462 items in both sources, 687 mobile-only, 668 web-only (16 locations, Cecil's at Faculty Club is new); every close name in `review.json` has been decided (153 pairs, by hand). Checked by importing the combined files into a throwaway test database (`HT2_DB_test_merge`, emptied afterwards): 1,817 items, 192 with a website name, and searching a website name finds the mobile item with `matchedName`.

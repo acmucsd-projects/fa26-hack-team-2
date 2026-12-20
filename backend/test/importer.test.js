@@ -104,3 +104,16 @@ test("every item in every hall file converts to a valid food with a whole-cent p
     }
     assert.ok(count > 0);
 });
+
+test("a combined file's nutrition, ingredients and drink flag are used as given", () => {
+    const food = toFood({
+        category: "Bowls", name: "Seafood Poke Single", price_cents: 900, calories: 647, tags: ["fish", "soy"],
+        beverage: false, ingredients: ["Rice", "Salmon"],
+        db_nutrition: { calorie: 6470, sodium: 961600, macros: { protein: 18200, carb: 74200, fat: 25200 } }
+    });
+    assert.equal(food.nutrition.calorie, 6470);
+    assert.equal(food.nutrition.sodium, 961600);
+    assert.deepEqual(food.nutrition.macros, { protein: 18200, carb: 74200, fat: 25200 });
+    assert.deepEqual(food.ingredients, ["Rice", "Salmon"]);
+    assert.equal(isBeverage({ category: "Beverages", name: "Smoothie Bowl", beverage: false }), false);
+});
