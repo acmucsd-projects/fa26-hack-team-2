@@ -3,7 +3,7 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { looseKey, wordsKey, toMealPeriod, dedupeWebItems, mergeStation, mergeAll } = require("../src/merge/mergeData");
+const { combineTags, looseKey, wordsKey, toMealPeriod, dedupeWebItems, mergeStation, mergeAll } = require("../src/merge/mergeData");
 const { toFood, toLocationType } = require("../src/importers/hallImporter");
 const Food = require("../src/models/Food");
 const MenuItem = require("../src/models/MenuItem");
@@ -69,6 +69,23 @@ test("the mobile price wins over a different web price, and the web price is kep
     assert.equal(items[0].web_price_cents, 350);
     const same = station([mobileItem("Miso Soup", { price_cents: 375 })], [webItem("Miso Soup", { price_cents: 375 })]);
     assert.equal(same.items[0].web_price_cents, undefined);
+});
+
+test("allergen and diet icons are combined the safe way", () => {
+    // An allergen either source lists is kept: the web dropped shellfish here.
+    assert.deepEqual(combineTags(["fish", "shellfish", "soy"], ["fish", "soy", "sustainability"]), ["fish", "shellfish", "soy", "sustainability"]);
+    // Vegan / vegetarian only when both agree: the web called a salmon dish vegan.
+    assert.deepEqual(combineTags(["fish", "soy"], ["fish", "soy", "vegan"]), ["fish", "soy"]);
+    assert.deepEqual(combineTags(["vegan"], ["vegetarian", "dairy"]), ["dairy", "vegetarian"]);
+    assert.deepEqual(combineTags(["vegan", "soy"], ["vegan"]), ["soy", "vegan"]);
+    // Wellness / sustainability come from the web.
+    assert.deepEqual(combineTags(["wellness", "soy"], ["soy"]), ["soy"]);
+    // A source with no icons doesn't know: the other is used as is.
+    assert.deepEqual(combineTags([], ["vegan", "wellness"]), ["vegan", "wellness"]);
+    assert.deepEqual(combineTags(["vegan"], []), ["vegan"]);
+
+    const { items } = station([mobileItem("Miso Soup", { tags: ["fish", "shellfish"] })], [webItem("Miso Soup")]);
+    assert.ok(items[0].tags.includes("shellfish"));
 });
 
 test("items only one source has are kept as they are", () => {

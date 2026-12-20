@@ -163,7 +163,9 @@ Two sources describe the same menus:
 `npm run data:merge` combines them into one file per location in `data/merged/` (git-ignored; regenerate any time), in the format the importer reads. Neither source is edited. The rule:
 
 - An item only one source has is kept as it is (some items only show on mobile, and the web capture is a single day).
-- For an item both have, **the web values win** (description, calories, nutrition, ingredients, allergen and diet icons); a mobile value only fills a gap. Two exceptions, because students order through the mobile app:
+- For an item both have, **the web values win** (description, calories, nutrition, ingredients, wellness and sustainability); a mobile value only fills a gap.
+- **Allergen and diet icons are combined the safe way**, because each source has mistakes (the website drops shellfish from a California Roll and marks a salmon dish vegan): an allergen is listed if either source lists it, and vegan / vegetarian only if both say so. A source with no icons for the item doesn't count.
+- Two more exceptions to "web wins", because students order through the mobile app:
   - **Name: the mobile name.** It's what students see when they order and what they'll type. The web's official name goes in `also_known_as`, and menu search finds the item by either one (see "Search by the website's name" below).
   - **Price: the mobile price** whenever it has one. When the web price differs it's kept in the file as `web_price_cents`, for reference; the importer ignores it.
 
@@ -192,4 +194,4 @@ npm run db:import -- data/merged
 
 The importer, for combined files, also takes `db_nutrition`, `ingredients`, `meal_period`, `beverage`, `also_known_as` and `price_cents: null`; values in the file replace the stored ones. As before, items that disappear from the files are not deleted.
 
-Last run: 462 items in both sources, 687 mobile-only, 668 web-only (16 locations, Cecil's at Faculty Club is new); every close name in `review.json` has been decided (153 pairs, by hand). Checked by importing the combined files into a throwaway test database (`HT2_DB_test_merge`, emptied afterwards): 1,817 items, 192 with a website name, and searching a website name finds the mobile item with `matchedName`.
+Imported into HT2_DB on 2026-12-19 (backup of the menu collections taken first). Last run: 462 items in both sources, 687 mobile-only, 668 web-only (16 locations, Cecil's at Faculty Club is new); every close name in `review.json` has been decided (153 pairs, by hand). Checked by importing the combined files into a throwaway test database (`HT2_DB_test_merge`, emptied afterwards): 1,817 items, 192 with a website name, and searching a website name finds the mobile item with `matchedName`.

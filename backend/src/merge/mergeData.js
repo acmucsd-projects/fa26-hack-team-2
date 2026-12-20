@@ -7,7 +7,9 @@
 // The rule (from the team): items only one source has are kept as they are
 // (some items only show on mobile). For an item both have, the web data is
 // more accurate and takes priority (description, calories, nutrition,
-// ingredients, icons); a mobile value only fills a gap. Two exceptions, because
+// ingredients); a mobile value only fills a gap. Allergen and diet icons are
+// combined the safe way (see combineTags): the two sources disagree, and each
+// has mistakes. Two exceptions, because
 // students order through the mobile app: its price wins whenever it has one
 // (the web price is kept as `web_price_cents` when the two differ), and its
 // name is the item's name (the web's official name is kept in
@@ -28,7 +30,7 @@
 //
 // Pure functions only; scripts/merge-data.js reads and writes the files.
 const { convertNutrition, classifyBeverage } = require("../scrapers/databaseTransform");
-const { MEAL_PERIODS, TAGS, DAYS } = require("../constants/tags");
+const { MEAL_PERIODS, TAGS, DAYS, ALLERGENS, PROGRAMS } = require("../constants/tags");
 
 // ---- names ----
 
@@ -173,10 +175,31 @@ function combine(mobile, web) {
         merged.calories = mobile.calories;
         merged.db_nutrition = { ...merged.db_nutrition, calorie: Math.round(mobile.calories * 10) };
     }
-    if (!merged.tags.length && mobile.tags?.length) merged.tags = [...mobile.tags].sort();
+    merged.tags = combineTags(mobile.tags ?? [], web.tags ?? []);
     if (!merged.category) merged.category = mobile.category ?? null;
     if (web.name !== merged.name) merged.also_known_as = [web.name];
     return merged;
+}
+
+// Icons of an item both sources have, combined the safe way:
+// - an allergen is listed if either source lists it (a missing warning is the
+//   dangerous mistake: the website drops shellfish from a California Roll);
+// - vegan / vegetarian only if both sources say so (the website marks a salmon
+//   dish vegan);
+// - wellness / sustainability from the web, as for other web values.
+// A source with no icons at all doesn't know, so the other one is used as is.
+function combineTags(mobileTags, webTags) {
+    const known = (tags) => tags.filter((t) => TAGS.includes(t));
+    const m = known(mobileTags), w = known(webTags);
+    if (!m.length) return [...w].sort();
+    if (!w.length) return [...m].sort();
+    const vegan = (tags) => tags.includes("vegan");
+    const vegetarian = (tags) => tags.includes("vegetarian") || vegan(tags);
+    const tags = new Set([...m, ...w].filter((t) => ALLERGENS.includes(t)));
+    for (const t of w) if (PROGRAMS.includes(t)) tags.add(t);
+    if (vegan(m) && vegan(w)) tags.add("vegan");
+    else if (vegetarian(m) && vegetarian(w)) tags.add("vegetarian");
+    return [...tags].sort();
 }
 
 const fromMobile = (item) => ({ ...item, name: item.name.trim(), source: "mobile" });
@@ -362,4 +385,4 @@ function mergeAll({ mobileFiles, web, config = {}, reviewed = [] }) {
     return { files, reports, review: [...pairs, ...decided] };
 }
 
-module.exports = { normalizeName, looseKey, wordsKey, similarity, toMealPeriod, fromWeb, dedupeWebItems, combine, mergeStation, mergeLocation, mergeAll };
+module.exports = { normalizeName, looseKey, wordsKey, similarity, toMealPeriod, fromWeb, dedupeWebItems, combine, combineTags, mergeStation, mergeLocation, mergeAll };
