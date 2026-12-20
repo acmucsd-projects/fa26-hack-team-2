@@ -23,6 +23,12 @@ function errorHandler(err, req, res, next) {
     if (err.code === 11000) {
         return sendError(res, 409, "conflict", "That already exists");
     }
+    // MongoDB's $jsonSchema rules said no. For example, logging a personal
+    // food in a database that doesn't have the proposed Food_Logs rules yet.
+    if (err.code === 121) {
+        console.error("Document failed validation:", JSON.stringify(err.errInfo?.details ?? {}).slice(0, 500));
+        return sendError(res, 422, "rejected_by_database", "The database's schema rules don't allow this yet");
+    }
     if (err.type === "entity.parse.failed") {
         return sendError(res, 400, "invalid_json", "Request body is not valid JSON");
     }

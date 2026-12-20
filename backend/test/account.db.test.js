@@ -237,6 +237,102 @@ describe("accounts and food log", { skip: !process.env.MONGODB_URI && "MONGODB_U
         assert.equal((await phoebe("PATCH", "/api/me/log/2026-11-18/meals/nope", { servings: 1 })).status, 404);
     });
 
+    // ---- personal foods (PROPOSED schema: Foods.owner_id, optional menu_item_id) ----
+
+    let barFood;
+    let barMeal;
+
+    test("a custom item is saved as a personal food and logged in one request", async () => {
+        const { status, body } = await phoebe("POST", "/api/me/log/2026-11-19/meals", {
+            custom: { name: "  Protein bar ", calories: 210, proteinG: 20, carbsG: 22 },
+            priceCents: 250,
+            servings: 2,
+        });
+        assert.equal(status, 201);
+        barFood = body.data.foodId;
+        barMeal = body.data.mealId;
+        const [meal] = body.data.day.meals;
+        assert.equal(meal.name, "Protein bar");
+        assert.equal(meal.custom, true);
+        assert.equal(meal.menuItemId, null);
+        assert.equal(meal.locationName, null);
+        assert.deepEqual([meal.priceCents, meal.calories, meal.proteinG, meal.fatG], [500, 420, 40, null]);
+        assert.deepEqual(meal.perServing, { priceCents: 250, calories: 210, proteinG: 20, carbsG: 22, fatG: null });
+        assert.deepEqual(body.data.day.unknown, { calories: 0, macros: 1, price: 0 });
+
+        const food = await Food.findById(barFood).lean();
+        assert.equal(food.personal, true);
+        assert.equal(String(food.owner_id), String((await User.findOne({ "contact.email": "phoebe@ucsd.edu" }))._id));
+        assert.deepEqual(food.nutrition, { calorie: 2100, macros: { protein: 20000, carb: 22000 } }); // fat unknown: left out
+        assert.deepEqual(food.allergens, {});
+        const stored = (await FoodLog.findOne({ "days.2026-11-19": { $exists: true } }).lean()).days["2026-11-19"];
+        assert.equal("menu_item_id" in stored.meals[0], false);
+        assert.equal(stored.totals.calorie, 4200);
+    });
+
+    test("a saved personal food can be logged again by foodId, and is listed with its last price", async () => {
+        const again = await phoebe("POST", "/api/me/log/2026-11-20/meals", { foodId: barFood, priceCents: 275 });
+        assert.equal(again.status, 201);
+        assert.equal(again.body.data.foodId, null); // nothing new was created
+        assert.equal(again.body.data.day.meals[0].priceCents, 275);
+
+        const { body } = await phoebe("GET", "/api/me/foods");
+        assert.equal(body.data.length, 1);
+        assert.deepEqual(
+            [body.data[0].name, body.data[0].calories, body.data[0].lastPriceCents, body.data[0].timesLogged],
+            ["Protein bar", 210, 275, 2],
+        );
+    });
+
+    test("personal foods are private and never appear in menu search", async () => {
+        const other = client();
+        await other("POST", "/api/auth/login", { email: "other@ucsd.edu", password: "longenough" });
+        assert.deepEqual((await other("GET", "/api/me/foods")).body.data, []);
+        assert.equal((await other("POST", "/api/me/log/2026-11-19/meals", { foodId: barFood })).status, 404);
+        assert.equal((await other("DELETE", `/api/me/foods/${barFood}`)).status, 404);
+
+        const search = await client()("GET", "/api/menus/search?q=protein");
+        assert.equal(search.status, 200);
+        assert.equal(search.body.data.items.some((item) => item.name === "Protein bar"), false);
+    });
+
+    test("a repeated mealId logs the meal only once", async () => {
+        const mealId = "65a1b2c3d4e5f60718293a4b";
+        const body = { custom: { name: "Coffee" }, priceCents: 300, mealId };
+        const results = await Promise.all([1, 2, 3].map(() => phoebe("POST", "/api/me/log/2026-11-21/meals", body)));
+        assert.ok(results.every((r) => r.status === 201 && r.body.data.mealId === mealId));
+        const [day] = (await phoebe("GET", "/api/me/log?from=2026-11-21")).body.data;
+        assert.equal(day.meals.length, 1);
+        assert.equal(day.meals[0].calories, null);
+    });
+
+    test("deleting a personal food keeps the meals already logged", async () => {
+        assert.equal((await phoebe("DELETE", `/api/me/foods/${barFood}`)).status, 200);
+        assert.equal(await Food.exists({ _id: barFood }), null);
+        const [day] = (await phoebe("GET", "/api/me/log?from=2026-11-19")).body.data;
+        assert.equal(day.meals[0].name, "Protein bar"); // from the meal's snapshot
+        assert.equal(day.totals.calories, 420);
+        assert.equal((await phoebe("POST", "/api/me/log/2026-11-19/meals", { foodId: barFood })).status, 404);
+        assert.equal((await phoebe("DELETE", `/api/me/foods/${barMeal}`)).status, 404);
+    });
+
+    test("POST /api/me/foods saves a food without logging it", async () => {
+        const { status, body } = await phoebe("POST", "/api/me/foods", { name: "Banana", calories: 105, beverage: false });
+        assert.equal(status, 201);
+        assert.deepEqual([body.data.name, body.data.calories, body.data.proteinG, body.data.timesLogged], ["Banana", 105, null, 0]);
+    });
+
+    test("bad custom items get clear errors", async () => {
+        const post = (body) => phoebe("POST", "/api/me/log/2026-11-19/meals", body);
+        assert.equal((await post({ custom: { name: "" } })).status, 400);
+        assert.equal((await post({ custom: { name: "Bar", calories: -5 } })).status, 400);
+        assert.equal((await post({ custom: { name: "Bar", sugar: 3 } })).status, 400);
+        assert.equal((await post({ custom: { name: "Bar" }, priceCents: 2.5 })).status, 400);
+        assert.equal((await post({ custom: { name: "Bar" }, menuItemId: pizza })).status, 400);
+        assert.equal((await post({ menuItemId: pizza, priceCents: 100 })).status, 400);
+        assert.equal((await post({ menuItemId: pizza, mealId: "nope" })).status, 400);
+    });
+
     test("signing out clears the cookie", async () => {
         const { status, setCookie } = await phoebe("POST", "/api/auth/logout");
         assert.equal(status, 200);

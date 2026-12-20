@@ -12,6 +12,7 @@
     "db:validators": "node scripts/apply-validators.js",
     "db:indexes": "node scripts/create-indexes.js",
     "db:import": "node scripts/import.js",
+    "data:merge": "node scripts/merge-data.js",
     "scrape:web": "node src/scrapers/buildWebDataset.js",
     "test:scrapers": "node --test test/scrapers.test.js test/nutrition.test.js",
     "scrape:nutrition": "node src/scrapers/nutritionDownloader.js",

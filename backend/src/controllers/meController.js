@@ -1,7 +1,17 @@
 const userService = require("../services/userService");
 const logService = require("../services/logService");
+const personalFoods = require("../services/personalFoodService");
 const { parseProfileUpdate } = require("../validators/accountInput");
-const { parseDate, parseMealId, parseNewMeal, parseRange, parseServingsChange, parseWeekStart } = require("../validators/logInput");
+const {
+    parseCustomFood,
+    parseDate,
+    parseFoodId,
+    parseMealId,
+    parseNewMeal,
+    parseRange,
+    parseServingsChange,
+    parseWeekStart,
+} = require("../validators/logInput");
 const { campusDate } = require("../services/hours");
 
 // Everything here is for the signed-in user (req.userId, see requireUser).
@@ -22,11 +32,12 @@ async function log(req, res) {
     res.json({ data: await logService.getDays(req.userId, from, to) });
 }
 
-// POST /api/me/log/:date/meals { menuItemId, servings? }
+// POST /api/me/log/:date/meals
+//   { menuItemId | foodId | custom, priceCents?, servings?, mealId? } (see validators/logInput)
 async function addMeal(req, res) {
     const date = parseDate(req.params.date);
-    const { meal, day } = await logService.addMeal(req.userId, date, parseNewMeal(req.body));
-    res.status(201).json({ data: { mealId: meal, day } });
+    const { meal, foodId, day } = await logService.addMeal(req.userId, date, parseNewMeal(req.body));
+    res.status(201).json({ data: { mealId: meal, foodId, day } });
 }
 
 // PATCH /api/me/log/:date/meals/:mealId { servings }
@@ -47,4 +58,20 @@ async function week(req, res) {
     res.json({ data: await logService.getWeek(req.userId, parseWeekStart(req.query, campusDate())) });
 }
 
-module.exports = { profile, updateProfile, log, addMeal, changeMeal, removeMeal, week };
+// GET /api/me/foods: your personal foods, most recently logged first
+async function foods(req, res) {
+    res.json({ data: await personalFoods.listFoods(req.userId) });
+}
+
+// POST /api/me/foods { name, calories?, proteinG?, carbsG?, fatG?, beverage? }
+async function createFood(req, res) {
+    res.status(201).json({ data: await personalFoods.createFood(req.userId, parseCustomFood(req.body)) });
+}
+
+// DELETE /api/me/foods/:foodId
+async function deleteFood(req, res) {
+    await personalFoods.deleteFood(req.userId, parseFoodId(req.params.foodId));
+    res.json({ data: { deleted: true } });
+}
+
+module.exports = { profile, updateProfile, log, addMeal, changeMeal, removeMeal, week, foods, createFood, deleteFood };

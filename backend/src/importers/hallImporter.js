@@ -5,16 +5,28 @@
 // file's values to HT2_DB's units and "unknown" conventions. importHall writes.
 //
 // Safe to re-run. A location is matched by name, a station by name within it,
-// and a menu item by station + food name. Matched documents are updated in
-// place, so their ids stay the same. Values the file doesn't know (macros,
-// ingredients, meal period, hours, allergens of items without icons) are only
-// set on first insert, so values a teammate fills in later are not wiped.
+// and a menu item by station + food name (or one of the item's
+// `also_known_as` names, so a renamed item keeps its id). Matched documents are
+// updated in place, so their ids stay the same. Values the file doesn't know
+// (macros, ingredients, meal period, hours, allergens of items without icons)
+// are only set on first insert, so values a teammate fills in later are not wiped.
+//
+// Combined files (data/merged, from npm run data:merge) can also give, per item:
+//   db_nutrition   nutrition already in HT2_DB units (tenths of a calorie, mg)
+//   ingredients    an array of strings
+//   meal_period    one of MEAL_PERIODS
+//   beverage       true / false (otherwise worked out from the category)
+//   price_cents    null when no source knows the price (the price is left out)
+//   also_known_as  other names of the same item: the web's official name (stored
+//                  on the food, and searched), or an earlier name (so a renamed
+//                  item keeps its id)
+// Values given in the file replace the stored ones.
 const mongoose = require("mongoose");
 const Location = require("../models/Location");
 const Food = require("../models/Food");
 const MenuItem = require("../models/MenuItem");
 const { UNKNOWN_HOURS } = require("../services/hours");
-const { ALLERGENS, TAGS, DB_ALLERGEN, DAYS, LOCATION_TYPES, SCHEMA_VERSION } = require("../constants/tags");
+const { ALLERGENS, TAGS, DB_ALLERGEN, DAYS, LOCATION_TYPES, MEAL_PERIODS, SCHEMA_VERSION } = require("../constants/tags");
 
 const { ObjectId } = mongoose.Types;
 
@@ -30,6 +42,7 @@ const DRINK_CATEGORY = /beverage|drink|boba|tea|lemonade|coffee|soda|kombucha|ni
 const NOT_A_DRINK = /^(apple|banana|orange|pear|grapes|whole fruit)s?$|bowl\b/i;
 
 function isBeverage(item) {
+    if (typeof item.beverage === "boolean") return item.beverage; // given by the file
     return DRINK_CATEGORY.test(item.category) && !NOT_A_DRINK.test(item.name.trim());
 }
 
@@ -59,22 +72,41 @@ function toTenths(value) {
     return value == null ? undefined : Math.round(value * 10);
 }
 
-// A complete new Foods document for one file item.
-function toFood(item) {
+// Nutrition in HT2_DB units: from the file's db_nutrition if it has it,
+// otherwise just the calories.
+function toNutrition(item) {
+    if (item.db_nutrition) {
+        const { macros, ...rest } = item.db_nutrition;
+        return { ...rest, macros: { ...macros } };
+    }
     const nutrition = { macros: {} };
     const calorie = toTenths(item.calories);
     if (calorie !== undefined) nutrition.calorie = calorie;
+    return nutrition;
+}
 
+// The item's other names, without its own name or repeats.
+function otherNames(item) {
+    const own = item.name.trim().toLowerCase();
+    const names = (item.also_known_as ?? []).map((n) => String(n).trim()).filter((n) => n && n.toLowerCase() !== own);
+    return [...new Set(names)];
+}
+
+// A complete new Foods document for one file item.
+function toFood(item) {
     return {
         version: SCHEMA_VERSION,
         name: item.name.trim(),
         personal: false,
         beverage: isBeverage(item),
         ...(iconsKnown(item) ? iconFields(item) : unknownIconFields()),
-        ingredients: [],
-        nutrition
+        ingredients: Array.isArray(item.ingredients) ? item.ingredients : [],
+        ...(otherNames(item).length ? { also_known_as: otherNames(item) } : {}),
+        nutrition: toNutrition(item)
     };
 }
+
+const toMealPeriod = (item) => (MEAL_PERIODS.includes(item.meal_period) ? item.meal_period : "unknown");
 
 // HT2_DB has one { days, open, close } per location. Use the hall's own
 // "hours" if the file has it; otherwise span its stations' hours (earliest
@@ -156,22 +188,36 @@ async function importHall(raw) {
 
             const unknownTags = (item.tags ?? []).filter((t) => !TAGS.includes(t));
             if (unknownTags.length) problems.push(`${label}: unknown tag(s) ${unknownTags.join(", ")}`);
-            if (!Number.isInteger(item.price_cents)) problems.push(`${label}: price_cents must be a whole number`);
+            // A combined file may not know a price (null): the price is left out.
+            const priceKnown = item.price_cents != null;
+            if (priceKnown && !(Number.isInteger(item.price_cents) && item.price_cents >= 0)) {
+                problems.push(`${label}: price_cents must be a whole number`);
+            }
+            if (item.meal_period !== undefined && !MEAL_PERIODS.includes(item.meal_period)) {
+                problems.push(`${label}: unknown meal_period "${item.meal_period}"`);
+            }
 
             const food = toFood(item);
-            const menuFields = { loc_id: locId, station_id: stationId, price: item.price_cents };
+            const menuFields = { loc_id: locId, station_id: stationId, ...(priceKnown ? { price: item.price_cents } : {}) };
             await Food.validate(food).catch((e) => problems.push(`${label}: ${e.message}`));
 
-            const match = known.get(key);
+            // Stored under this name, or under an earlier one (a renamed item).
+            const match = known.get(key) ??
+                (item.also_known_as ?? []).map((name) => known.get(`${stationId}|${String(name).trim()}`)).find(Boolean);
             if (match) {
                 const set = { name: food.name, beverage: food.beverage };
                 if (iconsKnown(item)) Object.assign(set, iconFields(item));
-                if (food.nutrition.calorie !== undefined) set["nutrition.calorie"] = food.nutrition.calorie;
+                if (item.db_nutrition) set.nutrition = food.nutrition;
+                else if (food.nutrition.calorie !== undefined) set["nutrition.calorie"] = food.nutrition.calorie;
+                if (Array.isArray(item.ingredients)) set.ingredients = food.ingredients;
+                if (Array.isArray(item.also_known_as)) set.also_known_as = otherNames(item);
+                const menuSet = { ...menuFields };
+                if (item.meal_period !== undefined) menuSet.meal_period = toMealPeriod(item);
                 foodOps.push({ updateOne: { filter: { _id: match.food_id }, update: { $set: set } } });
-                menuOps.push({ updateOne: { filter: { _id: match._id }, update: { $set: menuFields } } });
+                menuOps.push({ updateOne: { filter: { _id: match._id }, update: { $set: menuSet } } });
             } else {
                 const foodId = new ObjectId();
-                const menuItem = { version: SCHEMA_VERSION, food_id: foodId, meal_period: "unknown", ...menuFields };
+                const menuItem = { version: SCHEMA_VERSION, food_id: foodId, meal_period: toMealPeriod(item), ...menuFields };
                 await MenuItem.validate(menuItem).catch((e) => problems.push(`${label}: ${e.message}`));
                 foodOps.push({ insertOne: { document: { _id: foodId, ...food } } });
                 menuOps.push({ insertOne: { document: menuItem } });
@@ -199,4 +245,4 @@ async function importHall(raw) {
     };
 }
 
-module.exports = { importHall, toFood, toLocationHours, toLocationType, isBeverage, iconsKnown };
+module.exports = { importHall, toFood, toNutrition, toLocationHours, toLocationType, isBeverage, iconsKnown };

@@ -162,3 +162,6 @@ postman/globals/workspace.globals.yaml
 
 # Local HDH scraped data
 backend/data/web/
+
+# Combined menu files (npm run data:merge); regenerate from the sources
+backend/data/merged/

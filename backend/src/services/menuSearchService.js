@@ -43,32 +43,54 @@ async function search({ keywords, location, station, exclude, diet, beverage, ma
     // Stored in tenths of a calorie. Foods with unknown calories don't match.
     if (maxCalories !== null) foodFilter["food.nutrition.calorie"] = { $lte: maxCalories * 10 };
 
-    // Every keyword must appear in the food's name, its station's name or its
-    // location's name ("pines burger" finds burgers at Pines).
+    // Every keyword must appear in the food's name, one of its other names (the
+    // HDH website's official name), its station's name or its location's name
+    // ("pines burger" finds burgers at Pines).
     const keywordFilters = keywords.map((keyword) => {
         const pattern = new RegExp(escapeRegex(keyword), "i");
         return {
             $or: [
                 { "food.name": pattern },
+                { "food.also_known_as": pattern },
                 { loc_id: { $in: locations.filter((l) => pattern.test(l.name)).map((l) => l._id) } },
                 { station_id: { $in: locations.flatMap((l) => l.stations).filter((s) => pattern.test(s.station_name)).map((s) => s.station_id) } }
             ]
         };
     });
 
-    // Relevance: 0 = every keyword starts a word in the food's name,
-    // 1 = every keyword is somewhere in the name, 2 = matched by station or location.
-    const inName = (prefix) => ({
-        $and: keywords.map((k) => ({ $regexMatch: { input: "$food.name", regex: prefix + escapeRegex(k), options: "i" } }))
+    // Relevance: 0 = every keyword starts a word in the food's name (or in one
+    // of its other names), 1 = every keyword is somewhere in it, 2 = matched by
+    // station or location.
+    // `matchedName`: the other name that matched, when the food's own name
+    // didn't match as well. The app shows it as "Did you mean <name>?", so a
+    // student who searched the website's name sees the name they order by.
+    const allIn = (input, prefix) => ({
+        $and: keywords.map((k) => ({ $regexMatch: { input, regex: prefix + escapeRegex(k), options: "i" } }))
     });
-    const rank = keywords.length ? { $cond: [inName("\\b"), 0, { $cond: [inName(""), 1, 2] }] } : { $literal: 0 };
+    const otherName = (prefix) => ({
+        $ifNull: [{ $first: { $filter: { input: { $ifNull: ["$food.also_known_as", []] }, as: "other", cond: allIn("$$other", prefix) } } }, null]
+    });
+    const ranking = keywords.length
+        ? {
+            $switch: {
+                branches: [
+                    { case: allIn("$food.name", "\\b"), then: { rank: 0, matchedName: null } },
+                    { case: { $ne: [otherName("\\b"), null] }, then: { rank: 0, matchedName: otherName("\\b") } },
+                    { case: allIn("$food.name", ""), then: { rank: 1, matchedName: null } },
+                    { case: { $ne: [otherName(""), null] }, then: { rank: 1, matchedName: otherName("") } }
+                ],
+                default: { rank: 2, matchedName: null }
+            }
+        }
+        : { $literal: { rank: 0, matchedName: null } };
 
     const [result] = await MenuItem.aggregate([
         { $match: itemFilter },
         { $lookup: { from: Food.collection.name, localField: "food_id", foreignField: "_id", as: "food" } },
         { $unwind: "$food" },
         { $match: { ...foodFilter, ...(keywordFilters.length && { $and: keywordFilters }) } },
-        { $addFields: { rank, calorieSort: { $ifNull: ["$food.nutrition.calorie", Number.MAX_SAFE_INTEGER] } } },
+        { $addFields: { ranking, calorieSort: { $ifNull: ["$food.nutrition.calorie", Number.MAX_SAFE_INTEGER] } } },
+        { $addFields: { rank: "$ranking.rank", matchedName: "$ranking.matchedName" } },
         {
             $facet: {
                 items: [{ $sort: SORTS[sort] }, { $skip: offset }, { $limit: limit }],
@@ -80,7 +102,8 @@ async function search({ keywords, location, station, exclude, diet, beverage, ma
     return {
         items: result.items.map((row) => ({
             ...toMenuItemDto(row, stationNames),
-            locationName: locationNames.get(String(row.loc_id)) ?? null
+            locationName: locationNames.get(String(row.loc_id)) ?? null,
+            matchedName: row.matchedName ?? null
         })),
         total: result.total[0]?.count ?? 0,
         limit,

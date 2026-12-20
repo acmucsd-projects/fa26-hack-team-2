@@ -1,0 +1,1535 @@
+{
+  "_about": "Close but not identical item names. Set \"same\" to true (one item: the web version wins) or false (two different items), then run npm run data:merge again. null = not checked yet (kept as two items).",
+  "pairs": [
+    {
+      "location": "ventanas",
+      "stations": [
+        "Tandoor"
+      ],
+      "mobile": "Chana Masala Side",
+      "web": "Chana Masala",
+      "similarity": 0.83,
+      "same": true
+    },
+    {
+      "location": "ventanas",
+      "stations": [
+        "Tandoor"
+      ],
+      "mobile": "Chana Masala Wrap",
+      "web": "Chana Masala",
+      "similarity": 0.83,
+      "same": false
+    },
+    {
+      "location": "ventanas",
+      "stations": [
+        "Hapi"
+      ],
+      "mobile": "Nutella Banana Crunch Handpie",
+      "web": "Banana Nutella Crunch Hand Pie",
+      "similarity": 0.96,
+      "same": true
+    },
+    {
+      "location": "canyon-vista",
+      "stations": [
+        "Fusion"
+      ],
+      "mobile": "CV Chicken Tenders Combo",
+      "web": "Chicken Tenders Combo",
+      "similarity": 0.95,
+      "same": true
+    },
+    {
+      "location": "bistro",
+      "stations": [
+        "Bistro"
+      ],
+      "mobile": "Pork Bun with Cucumber Salad",
+      "web": "Pork Bao Bun with Cucumber Salad",
+      "similarity": 0.94,
+      "same": true
+    },
+    {
+      "location": "ventanas",
+      "stations": [
+        "Soul"
+      ],
+      "mobile": "Alabama Crispy Chicken Sandwich",
+      "web": "Bama Crispy Chicken Sandwich",
+      "similarity": 0.94,
+      "same": true
+    },
+    {
+      "location": "64-degrees",
+      "stations": [
+        "Umi"
+      ],
+      "mobile": "Seared Ahi - Salmon Chirashi",
+      "web": "Seared Ahi - Salmon Chirashi Bowl",
+      "similarity": 0.92,
+      "same": true
+    },
+    {
+      "location": "64-degrees",
+      "stations": [
+        "Wok"
+      ],
+      "mobile": "Boba Oatmilk Tea",
+      "web": "Oat Milk Tea Boba",
+      "similarity": 0.92,
+      "same": true
+    },
+    {
+      "location": "bistro",
+      "stations": [
+        "Bistro"
+      ],
+      "mobile": "Boba Oatmilk Tea",
+      "web": "Oat Milk Tea Boba",
+      "similarity": 0.92,
+      "same": true
+    },
+    {
+      "location": "pines",
+      "stations": [
+        "Breeze"
+      ],
+      "mobile": "Boba Oatmilk Tea",
+      "web": "Oat Milk Tea Boba",
+      "similarity": 0.92,
+      "same": true
+    },
+    {
+      "location": "64-degrees",
+      "stations": [
+        "Umi"
+      ],
+      "mobile": "Salmon - Hamachi Chirashi",
+      "web": "Salmon - Hamachi Chirashi Bowl",
+      "similarity": 0.91,
+      "same": true
+    },
+    {
+      "location": "64-degrees",
+      "stations": [
+        "Umi"
+      ],
+      "mobile": "Spicy Tuna Tempura Shrimp Roll",
+      "web": "Spicy Tuna and Tempura Shrimp Roll",
+      "similarity": 0.91,
+      "same": true
+    },
+    {
+      "location": "ocean-view",
+      "stations": [
+        "Counter Culture"
+      ],
+      "mobile": "Nutella Chocolate Chip Cannoli",
+      "web": "Nutella and Chocolate Chip Cannoli",
+      "similarity": 0.91,
+      "same": true
+    },
+    {
+      "location": "sixth-college",
+      "stations": [
+        "Rooftop"
+      ],
+      "mobile": "Broccoli Cheese Loaded Baked Potato",
+      "web": "Broccoli Cheese Loaded Potato",
+      "similarity": 0.91,
+      "same": true
+    },
+    {
+      "location": "canyon-vista",
+      "stations": [
+        "Fusion"
+      ],
+      "mobile": "Grilled Chicken Breast Only",
+      "web": "Grilled Chicken Breast",
+      "similarity": 0.9,
+      "same": true
+    },
+    {
+      "location": "canyon-vista",
+      "stations": [
+        "Fresh"
+      ],
+      "mobile": "Strawberry Cheesecake",
+      "web": "Strawberry Cheesecake Tart",
+      "similarity": 0.9,
+      "same": true
+    },
+    {
+      "location": "ocean-view",
+      "stations": [
+        "Spice (Kosher Kitchen)"
+      ],
+      "mobile": "Chicken Shawarma Pita",
+      "web": "Chicken Shawarma Pita Wrap",
+      "similarity": 0.9,
+      "same": true
+    },
+    {
+      "location": "ventanas",
+      "stations": [
+        "Soul"
+      ],
+      "mobile": "Soul Chicken Tender Basket",
+      "web": "Chicken Tender Basket",
+      "similarity": 0.9,
+      "same": true
+    },
+    {
+      "location": "ventanas",
+      "stations": [
+        "Vibe"
+      ],
+      "mobile": "Jerked Sweet Potato Fries",
+      "web": "Jerk Sweet Potato Fries",
+      "similarity": 0.9,
+      "same": true
+    },
+    {
+      "location": "bistro",
+      "stations": [
+        "Bistro"
+      ],
+      "mobile": "Chicken Udon Stir Fry",
+      "web": "Chicken Udon Stir Fry Bowl",
+      "similarity": 0.89,
+      "same": true
+    },
+    {
+      "location": "ocean-view",
+      "stations": [
+        "Spice (Kosher Kitchen)"
+      ],
+      "mobile": "Crispy Tofu Garlic Fries",
+      "web": "Crispy Curry Tofu Garlic Fries",
+      "similarity": 0.89,
+      "same": true
+    },
+    {
+      "location": "ocean-view",
+      "stations": [
+        "Scholar's Italian"
+      ],
+      "mobile": "Old World Pepperoni Detroit Pizza",
+      "web": "Old World Pepperoni Detroit Style Pizza",
+      "similarity": 0.89,
+      "same": true
+    },
+    {
+      "location": "sixth-college",
+      "stations": [
+        "Rooftop"
+      ],
+      "mobile": "Smoked Brisket Plate",
+      "web": "Smoked Beef Brisket Plate",
+      "similarity": 0.89,
+      "same": true
+    },
+    {
+      "location": "bistro",
+      "stations": [
+        "Bistro"
+      ],
+      "mobile": "Spicy Curry Seared Tofu",
+      "web": "Spicy Curry Seared Tofu Plate",
+      "similarity": 0.88,
+      "same": true
+    },
+    {
+      "location": "bistro",
+      "stations": [
+        "Bistro"
+      ],
+      "mobile": "Tofu Udon Stir Fry",
+      "web": "Tofu Udon Stir Fry Bowl",
+      "similarity": 0.88,
+      "same": true
+    },
+    {
+      "location": "ocean-view",
+      "stations": [
+        "Counter Culture"
+      ],
+      "mobile": "Dark Chocolate Gelato",
+      "web": "Chocolate Gelato",
+      "similarity": 0.88,
+      "same": true
+    },
+    {
+      "location": "ocean-view",
+      "stations": [
+        "Spice (Kosher Kitchen)"
+      ],
+      "mobile": "Crispy Tofu Mazza Bowl",
+      "web": "Crispy Curry Tofu Mazza Bowl",
+      "similarity": 0.88,
+      "same": true
+    },
+    {
+      "location": "ocean-view",
+      "stations": [
+        "Spice (Kosher Kitchen)"
+      ],
+      "mobile": "Crispy Tofu Greek Salad",
+      "web": "Crispy Curry Tofu Greek Salad",
+      "similarity": 0.88,
+      "same": true
+    },
+    {
+      "location": "pines",
+      "stations": [
+        "Slice at Pines"
+      ],
+      "mobile": "Dark Chocolate Gelato",
+      "web": "Chocolate Gelato",
+      "similarity": 0.88,
+      "same": true
+    },
+    {
+      "location": "sixth-college",
+      "stations": [
+        "Rooftop"
+      ],
+      "mobile": "Pulled Pork Sandwich Plate",
+      "web": "Smoked Pulled Pork Sandwich Plate",
+      "similarity": 0.88,
+      "same": true
+    },
+    {
+      "location": "sixth-college",
+      "stations": [
+        "Crave"
+      ],
+      "mobile": "Chicken Asian Chopped Bowl",
+      "web": "Asian Chopped Bowl With Chicken",
+      "similarity": 0.88,
+      "same": true
+    },
+    {
+      "location": "sixth-college",
+      "stations": [
+        "Crave"
+      ],
+      "mobile": "Chicken Southwest Grain Bowl",
+      "web": "Southwest Grain Bowl With Chicken",
+      "similarity": 0.88,
+      "same": true
+    },
+    {
+      "location": "ventanas",
+      "stations": [
+        "Soul"
+      ],
+      "mobile": "Mac n Cheese with Beyond Sausage",
+      "web": "Beyond Sausage Mac n Cheese",
+      "similarity": 0.88,
+      "same": true
+    },
+    {
+      "location": "ocean-view",
+      "stations": [
+        "Spice (Kosher Kitchen)"
+      ],
+      "mobile": "Beef Kofta Kebab Pita",
+      "web": "Beef, Kofta Kebab",
+      "similarity": 0.87,
+      "same": false
+    },
+    {
+      "location": "ocean-view",
+      "stations": [
+        "Scholar's Italian"
+      ],
+      "mobile": "OV Side Caesar Salad",
+      "web": "Caesar Side Salad",
+      "similarity": 0.87,
+      "same": true
+    },
+    {
+      "location": "ocean-view",
+      "stations": [
+        "Scholar's Italian"
+      ],
+      "mobile": "Classic Red Top Detroit Pizza",
+      "web": "Classic Red Top Detroit Style Pizza",
+      "similarity": 0.87,
+      "same": true
+    },
+    {
+      "location": "sixth-college",
+      "stations": [
+        "Crave"
+      ],
+      "mobile": "Chicken Caesar Salad Bowl",
+      "web": "Caesar Salad Bowl With Chicken",
+      "similarity": 0.87,
+      "same": true
+    },
+    {
+      "location": "sixth-college",
+      "stations": [
+        "Crave"
+      ],
+      "mobile": "Tofu Southwest Grain Bowl",
+      "web": "Southwest Grain Bowl With Tofu",
+      "similarity": 0.87,
+      "same": true
+    },
+    {
+      "location": "sixth-college",
+      "stations": [
+        "Crave"
+      ],
+      "mobile": "Chicken Caesar Salad Wrap",
+      "web": "Caesar Salad Wrap With Chicken",
+      "similarity": 0.87,
+      "same": true
+    },
+    {
+      "location": "ventanas",
+      "stations": [
+        "Soul"
+      ],
+      "mobile": "Mac n Cheese with Fried Chicken",
+      "web": "Fried Chicken Mac n Cheese",
+      "similarity": 0.87,
+      "same": true
+    },
+    {
+      "location": "ventanas",
+      "stations": [
+        "Hapi"
+      ],
+      "mobile": "Sofrito Pork Handpie",
+      "web": "Fried \"Sofrito\" Pork Hand Pie",
+      "similarity": 0.87,
+      "same": true
+    },
+    {
+      "location": "bistro",
+      "stations": [
+        "Bistro"
+      ],
+      "mobile": "Chicken Thai Curry Udon Soup",
+      "web": "Chicken Curry Udon Soup",
+      "similarity": 0.86,
+      "same": true
+    },
+    {
+      "location": "ocean-view",
+      "stations": [
+        "Scholar's Pizza"
+      ],
+      "mobile": "Garlic Wild Mushroom Pizza",
+      "web": "Wild Mushroom and Garlic Pizza",
+      "similarity": 0.85,
+      "same": true
+    },
+    {
+      "location": "sixth-college",
+      "stations": [
+        "Rooftop"
+      ],
+      "mobile": "Arnold Palmer",
+      "web": "Iced Arnold Palmer",
+      "similarity": 0.85,
+      "same": true
+    },
+    {
+      "location": "sixth-college",
+      "stations": [
+        "Crave"
+      ],
+      "mobile": "Tofu Caesar Salad Wrap",
+      "web": "Caesar Salad Wrap With Tofu",
+      "similarity": 0.85,
+      "same": true
+    },
+    {
+      "location": "canyon-vista",
+      "stations": [
+        "Fusion"
+      ],
+      "mobile": "Chicken Tenders Halal",
+      "web": "Chicken Tenders",
+      "similarity": 0.84,
+      "same": true
+    },
+    {
+      "location": "club-med",
+      "stations": [
+        "Club Med"
+      ],
+      "mobile": "Tomato Red Pepper Bisque",
+      "web": "Tomato Red Pepper Gouda Bisque",
+      "similarity": 0.84,
+      "same": true
+    },
+    {
+      "location": "pines",
+      "stations": [
+        "Current"
+      ],
+      "mobile": "Thai Cooked Shrimp Salad (Pla Goong)",
+      "web": "Thai Shrimp Salad (Pla Goong)",
+      "similarity": 0.84,
+      "same": true
+    },
+    {
+      "location": "ventanas",
+      "stations": [
+        "Tandoor"
+      ],
+      "mobile": "Black Dal Maharashtra",
+      "web": "Black Dal Maharashtra Lentils",
+      "similarity": 0.84,
+      "same": true
+    },
+    {
+      "location": "64-degrees",
+      "stations": [
+        "Taqueria"
+      ],
+      "mobile": "Birria Burrito",
+      "web": "Quesabirria Burrito",
+      "similarity": 0.83,
+      "same": true
+    },
+    {
+      "location": "bistro",
+      "stations": [
+        "Bistro"
+      ],
+      "mobile": "Tofu Thai Curry Udon Soup",
+      "web": "Tofu Curry Udon Soup",
+      "similarity": 0.83,
+      "same": true
+    },
+    {
+      "location": "bistro",
+      "stations": [
+        "Bistro"
+      ],
+      "mobile": "Cucumber Salad",
+      "web": "Spicy Cucumber Salad",
+      "similarity": 0.83,
+      "same": true
+    },
+    {
+      "location": "club-med",
+      "stations": [
+        "Club Med"
+      ],
+      "mobile": "Spicy Tuna Poke Greens Bowl",
+      "web": "Spicy Tuna Poke Bowl with Greens",
+      "similarity": 0.83,
+      "same": true
+    },
+    {
+      "location": "foodworx",
+      "stations": [
+        "Foodworx Deli & Salad"
+      ],
+      "mobile": "Spicy Tuna Poke Greens Bowl",
+      "web": "Spicy Tuna Poke Bowl with Greens",
+      "similarity": 0.83,
+      "same": true
+    },
+    {
+      "location": "foodworx",
+      "stations": [
+        "Foodworx Deli & Salad"
+      ],
+      "mobile": "Lava Tofu Poke Greens Bowl",
+      "web": "Lava Tofu Poke Bowl with Greens",
+      "similarity": 0.83,
+      "same": true
+    },
+    {
+      "location": "ocean-view",
+      "stations": [
+        "Spice (Kosher Kitchen)"
+      ],
+      "mobile": "Beef Kofta Kebab Greek Salad",
+      "web": "Beef Kofta Greek Salad",
+      "similarity": 0.83,
+      "same": true
+    },
+    {
+      "location": "ocean-view",
+      "stations": [
+        "Spice (Kosher Kitchen)"
+      ],
+      "mobile": "Falafel Pita",
+      "web": "Falafel Pita Wrap",
+      "similarity": 0.83,
+      "same": true
+    },
+    {
+      "location": "ocean-view",
+      "stations": [
+        "Scholar's Italian"
+      ],
+      "mobile": "Spaghetti with Marinara",
+      "web": "Spaghetti Marinara",
+      "similarity": 0.83,
+      "same": true
+    },
+    {
+      "location": "ocean-view",
+      "stations": [
+        "Scholar's Italian"
+      ],
+      "mobile": "Spaghetti and Turkey Meatballs",
+      "web": "Spaghetti with Turkey Meatballs",
+      "similarity": 0.83,
+      "same": true
+    },
+    {
+      "location": "sixth-college",
+      "stations": [
+        "Makai"
+      ],
+      "mobile": "Makai Poke Rice Bowl",
+      "web": "Makai Poke Bowl with Rice",
+      "similarity": 0.83,
+      "same": true
+    },
+    {
+      "location": "sixth-college",
+      "stations": [
+        "Rooftop"
+      ],
+      "mobile": "Ancho Lime Chicken Plate",
+      "web": "Ancho Lime Smoked Chicken Plate",
+      "similarity": 0.83,
+      "same": true
+    },
+    {
+      "location": "ventanas",
+      "stations": [
+        "Hapi"
+      ],
+      "mobile": "Jamaican Beef Patty Handpie",
+      "web": "Jamaican Beef Hand Pie",
+      "similarity": 0.83,
+      "same": true
+    },
+    {
+      "location": "ocean-view",
+      "stations": [
+        "Spice (Kosher Kitchen)"
+      ],
+      "mobile": "Beef Kofta Kebab Mazza Bowl",
+      "web": "Beef Kofta Mazza Bowl",
+      "similarity": 0.82,
+      "same": true
+    },
+    {
+      "location": "ocean-view",
+      "stations": [
+        "Spice (Kosher Kitchen)"
+      ],
+      "mobile": "Beef Kofta Kebab Medi Plate",
+      "web": "Beef Kofta Medi Plate",
+      "similarity": 0.82,
+      "same": true
+    },
+    {
+      "location": "sixth-college",
+      "stations": [
+        "Makai"
+      ],
+      "mobile": "Cali Poke Rice Bowl",
+      "web": "Cali Poke Bowl with Rice",
+      "similarity": 0.82,
+      "same": true
+    },
+    {
+      "location": "sixth-college",
+      "stations": [
+        "Makai"
+      ],
+      "mobile": "Lava Poke Rice Bowl",
+      "web": "Lava Poke Bowl with Rice",
+      "similarity": 0.82,
+      "same": true
+    },
+    {
+      "location": "sixth-college",
+      "stations": [
+        "Rooftop"
+      ],
+      "mobile": "Pulled Pork Plate",
+      "web": "Smoked Pulled Pork Plate",
+      "similarity": 0.82,
+      "same": true
+    },
+    {
+      "location": "canyon-vista",
+      "stations": [
+        "Fusion"
+      ],
+      "mobile": "CV Plant Based Burger Combo",
+      "web": "Plant Based Smash Burger Combo",
+      "similarity": 0.81,
+      "same": true
+    },
+    {
+      "location": "club-med",
+      "stations": [
+        "Club Med"
+      ],
+      "mobile": "Ahi Tuna Poke Rice Bowl",
+      "web": "Ahi Poke Rice Bowl",
+      "similarity": 0.81,
+      "same": true
+    },
+    {
+      "location": "club-med",
+      "stations": [
+        "Club Med"
+      ],
+      "mobile": "Salmon Poke Greens Bowl",
+      "web": "Salmon Poke Bowl with Greens",
+      "similarity": 0.81,
+      "same": true
+    },
+    {
+      "location": "foodworx",
+      "stations": [
+        "Foodworx Deli & Salad"
+      ],
+      "mobile": "Salmon Poke Greens Bowl",
+      "web": "Salmon Poke Bowl with Greens",
+      "similarity": 0.81,
+      "same": true
+    },
+    {
+      "location": "sixth-college",
+      "stations": [
+        "Crave"
+      ],
+      "mobile": "Chicken Southwest Grain Wrap",
+      "web": "Southwest Grain Salad Wrap With Chicken",
+      "similarity": 0.81,
+      "same": true
+    },
+    {
+      "location": "64-degrees",
+      "stations": [
+        "64 Triton Grill"
+      ],
+      "mobile": "Chocolate Ice Cream Cake Cone",
+      "web": "Chocolate Cake Cone",
+      "similarity": 0.8,
+      "same": true
+    },
+    {
+      "location": "canyon-vista",
+      "stations": [
+        "Fresh"
+      ],
+      "mobile": "Greek Pesto Vegetable Sandwich",
+      "web": "Greek Pesto Veggies Sandwich",
+      "similarity": 0.8,
+      "same": true
+    },
+    {
+      "location": "foodworx",
+      "stations": [
+        "Foodworx Impinger"
+      ],
+      "mobile": "Pesto Chicken Pizza",
+      "web": "Personal Pesto Chicken Pizza",
+      "similarity": 0.8,
+      "same": true
+    },
+    {
+      "location": "ocean-view",
+      "stations": [
+        "Counter Culture"
+      ],
+      "mobile": "Smoked Salmon Bagel",
+      "web": "Smoked Salmon Bagel Sandwich",
+      "similarity": 0.8,
+      "same": true
+    },
+    {
+      "location": "ocean-view",
+      "stations": [
+        "Spice (Kosher Kitchen)"
+      ],
+      "mobile": "Shepards Salad",
+      "web": "Shepherds Salad",
+      "similarity": 0.8,
+      "same": true
+    },
+    {
+      "location": "sixth-college",
+      "stations": [
+        "Makai"
+      ],
+      "mobile": "Makai Poke Greens Bowl",
+      "web": "Makai Poke Bowl with Greens",
+      "similarity": 0.8,
+      "same": true
+    },
+    {
+      "location": "sixth-college",
+      "stations": [
+        "Rooftop"
+      ],
+      "mobile": "Loaded Brisket Chili Waffle Fries",
+      "web": "Brisket Chili Loaded Fries",
+      "similarity": 0.8,
+      "same": true
+    },
+    {
+      "location": "ventanas",
+      "stations": [
+        "Journey"
+      ],
+      "mobile": "Beef Kofta Bowl",
+      "web": "Beyond Beef Kofta Bowl",
+      "similarity": 0.8,
+      "same": false
+    },
+    {
+      "location": "ventanas",
+      "stations": [
+        "Vibe"
+      ],
+      "mobile": "Caribbean Mango Slaw",
+      "web": "Caribbean Mango Salsa",
+      "similarity": 0.8,
+      "same": true
+    },
+    {
+      "location": "ventanas",
+      "stations": [
+        "Tandoor"
+      ],
+      "mobile": "Chana Masala Plate",
+      "web": "Chana Masala",
+      "similarity": 0.8,
+      "same": false
+    },
+    {
+      "location": "64-degrees",
+      "stations": [
+        "64 Triton Grill"
+      ],
+      "mobile": "Black Bean Burger Combo",
+      "web": "Black Bean Chipotle Burger Combo",
+      "similarity": 0.78,
+      "same": true
+    },
+    {
+      "location": "64-degrees",
+      "stations": [
+        "64 Triton Grill"
+      ],
+      "mobile": "Triton Dog",
+      "web": "Triton Hot Dog",
+      "similarity": 0.74,
+      "same": true
+    },
+    {
+      "location": "64-degrees",
+      "stations": [
+        "64 Triton Grill"
+      ],
+      "mobile": "Chocolate Ice Cream Waffle Cone",
+      "web": "Chocolate Waffle Cone",
+      "similarity": 0.77,
+      "same": true
+    },
+    {
+      "location": "64-degrees",
+      "stations": [
+        "64 Triton Grill"
+      ],
+      "mobile": "Vanilla Ice Cream Cake Cone",
+      "web": "Vanilla Cake Cone",
+      "similarity": 0.72,
+      "same": true
+    },
+    {
+      "location": "64-degrees",
+      "stations": [
+        "64 Triton Grill"
+      ],
+      "mobile": "Vanilla Ice Cream Waffle Cone",
+      "web": "Vanilla Waffle Cone",
+      "similarity": 0.75,
+      "same": true
+    },
+    {
+      "location": "64-degrees",
+      "stations": [
+        "64 Garden Bar"
+      ],
+      "mobile": "Side Classic Caesar Salad",
+      "web": "Caesar Side Salad",
+      "similarity": 0.74,
+      "same": true
+    },
+    {
+      "location": "64-degrees",
+      "stations": [
+        "Wok"
+      ],
+      "mobile": "Spring Rolls",
+      "web": "Vegetable Spring Rolls",
+      "similarity": 0.69,
+      "same": true
+    },
+    {
+      "location": "64-degrees",
+      "stations": [
+        "Wok"
+      ],
+      "mobile": "Wok Fried Vegetables",
+      "web": "Wok Vegetables",
+      "similarity": 0.76,
+      "same": true
+    },
+    {
+      "location": "bistro",
+      "stations": [
+        "Bistro"
+      ],
+      "mobile": "Mt Fuji Salad with Chicken",
+      "web": "Mt. Fuji Salad with Thai Spiced Chicken",
+      "similarity": 0.77,
+      "same": true
+    },
+    {
+      "location": "bistro",
+      "stations": [
+        "Bistro"
+      ],
+      "mobile": "Chicken Fried Rice with Fried Egg",
+      "web": "Chicken Fried Rice",
+      "similarity": 0.71,
+      "same": true
+    },
+    {
+      "location": "bistro",
+      "stations": [
+        "Bistro"
+      ],
+      "mobile": "Shrimp Fried Rice with Fried Egg",
+      "web": "Shrimp Fried Rice",
+      "similarity": 0.7,
+      "same": true
+    },
+    {
+      "location": "bistro",
+      "stations": [
+        "Bistro"
+      ],
+      "mobile": "Sauteed Salmon",
+      "web": "Sauteed Miso Salmon",
+      "similarity": 0.79,
+      "same": true
+    },
+    {
+      "location": "bistro",
+      "stations": [
+        "Bistro"
+      ],
+      "mobile": "Cucumber Salad",
+      "web": "Pork Bao Bun with Cucumber Salad",
+      "similarity": 0.63,
+      "same": false
+    },
+    {
+      "location": "canyon-vista",
+      "stations": [
+        "Fusion"
+      ],
+      "mobile": "CV Chicken Tenders Combo",
+      "web": "Chicken Tenders",
+      "similarity": 0.79,
+      "same": false
+    },
+    {
+      "location": "canyon-vista",
+      "stations": [
+        "Fusion"
+      ],
+      "mobile": "Salmon Sandwich",
+      "web": "Grilled Salmon Sandwich",
+      "similarity": 0.79,
+      "same": true
+    },
+    {
+      "location": "canyon-vista",
+      "stations": [
+        "Fusion"
+      ],
+      "mobile": "Grilled Cheese",
+      "web": "Grilled Cheese Sandwich",
+      "similarity": 0.75,
+      "same": true
+    },
+    {
+      "location": "canyon-vista",
+      "stations": [
+        "360"
+      ],
+      "mobile": "Chicken Bowl",
+      "web": "Mongolian BBQ Chicken Bowl",
+      "similarity": 0.63,
+      "same": true
+    },
+    {
+      "location": "canyon-vista",
+      "stations": [
+        "360"
+      ],
+      "mobile": "Tofu Bowl",
+      "web": "Mongolian BBQ Tofu Bowl",
+      "similarity": 0.54,
+      "same": true
+    },
+    {
+      "location": "canyon-vista",
+      "stations": [
+        "360"
+      ],
+      "mobile": "Beef Bowl",
+      "web": "Mongolian BBQ Beef Bowl",
+      "similarity": 0.54,
+      "same": true
+    },
+    {
+      "location": "canyon-vista",
+      "stations": [
+        "360"
+      ],
+      "mobile": "Vegetable Bowl",
+      "web": "Mongolian BBQ Vegetable Bowl",
+      "similarity": 0.67,
+      "same": true
+    },
+    {
+      "location": "canyon-vista",
+      "stations": [
+        "Fresh"
+      ],
+      "mobile": "Tomato Bisque",
+      "web": "Tomato and Red Pepper Bisque",
+      "similarity": 0.59,
+      "same": true
+    },
+    {
+      "location": "club-med",
+      "stations": [
+        "Club Med"
+      ],
+      "mobile": "Meds BLT",
+      "web": "Meds BLT Sandwich",
+      "similarity": 0.6,
+      "same": true
+    },
+    {
+      "location": "club-med",
+      "stations": [
+        "Club Med"
+      ],
+      "mobile": "Ahi Poke Greens Bowl",
+      "web": "Ahi Poke Bowl with Greens",
+      "similarity": 0.78,
+      "same": true
+    },
+    {
+      "location": "club-med",
+      "stations": [
+        "Club Med"
+      ],
+      "mobile": "Spicy Tuna Poke Greens Bowl",
+      "web": "Spicy Tuna",
+      "similarity": 0.53,
+      "same": false
+    },
+    {
+      "location": "club-med",
+      "stations": [
+        "Club Med"
+      ],
+      "mobile": "Lilo Poke Greens Bowl",
+      "web": "Lilo Poke Bowl with Greens",
+      "similarity": 0.79,
+      "same": true
+    },
+    {
+      "location": "club-med",
+      "stations": [
+        "Club Med"
+      ],
+      "mobile": "Margherita Pizza",
+      "web": "Personal Margherita Pizza",
+      "similarity": 0.78,
+      "same": true
+    },
+    {
+      "location": "foodworx",
+      "stations": [
+        "Foodworx Impinger"
+      ],
+      "mobile": "Italian Panini Sub",
+      "web": "Italian Sub",
+      "similarity": 0.67,
+      "same": true
+    },
+    {
+      "location": "foodworx",
+      "stations": [
+        "Foodworx Impinger"
+      ],
+      "mobile": "Meat Lovers Pizza",
+      "web": "Personal Meat Lovers Pizza",
+      "similarity": 0.78,
+      "same": true
+    },
+    {
+      "location": "foodworx",
+      "stations": [
+        "Foodworx Deli & Salad"
+      ],
+      "mobile": "Caesar Salad",
+      "web": "Triton Caesar Salad",
+      "similarity": 0.77,
+      "same": true
+    },
+    {
+      "location": "ocean-view",
+      "stations": [
+        "Counter Culture"
+      ],
+      "mobile": "Acai Smoothie",
+      "web": "Acai & Mixed Berries Smoothie",
+      "similarity": 0.54,
+      "same": true
+    },
+    {
+      "location": "ocean-view",
+      "stations": [
+        "Counter Culture"
+      ],
+      "mobile": "Mango Power Bowl",
+      "web": "Mango Bowl",
+      "similarity": 0.67,
+      "same": true
+    },
+    {
+      "location": "ocean-view",
+      "stations": [
+        "Counter Culture"
+      ],
+      "mobile": "Gluten Free Bagel",
+      "web": "Gluten Free Everything Bagel",
+      "similarity": 0.68,
+      "same": true
+    },
+    {
+      "location": "ocean-view",
+      "stations": [
+        "Counter Culture"
+      ],
+      "mobile": "Vanilla Gelato",
+      "web": "Vanilla Bean Gelato",
+      "similarity": 0.79,
+      "same": true
+    },
+    {
+      "location": "ocean-view",
+      "stations": [
+        "Spice (Kosher Kitchen)"
+      ],
+      "mobile": "Salmon Mazza Bowl",
+      "web": "Mediterranean Salmon Mazza Bowl",
+      "similarity": 0.68,
+      "same": true
+    },
+    {
+      "location": "ocean-view",
+      "stations": [
+        "Spice (Kosher Kitchen)"
+      ],
+      "mobile": "Beef Kofta Kebab Mazza Bowl",
+      "web": "Beef, Kofta Kebab",
+      "similarity": 0.74,
+      "same": false
+    },
+    {
+      "location": "ocean-view",
+      "stations": [
+        "Spice (Kosher Kitchen)"
+      ],
+      "mobile": "Crispy Tofu Garlic Fries",
+      "web": "Garlic Fries",
+      "similarity": 0.67,
+      "same": false
+    },
+    {
+      "location": "ocean-view",
+      "stations": [
+        "Spice (Kosher Kitchen)"
+      ],
+      "mobile": "Salmon Medi Plate",
+      "web": "Mediterranean Salmon Medi Plate",
+      "similarity": 0.68,
+      "same": true
+    },
+    {
+      "location": "ocean-view",
+      "stations": [
+        "Spice (Kosher Kitchen)"
+      ],
+      "mobile": "Beef Kofta Kebab Medi Plate",
+      "web": "Beef, Kofta Kebab",
+      "similarity": 0.74,
+      "same": false
+    },
+    {
+      "location": "ocean-view",
+      "stations": [
+        "Spice (Kosher Kitchen)"
+      ],
+      "mobile": "Salmon Greek Salad",
+      "web": "Mediterranean Salmon Greek Salad",
+      "similarity": 0.7,
+      "same": true
+    },
+    {
+      "location": "ocean-view",
+      "stations": [
+        "Spice (Kosher Kitchen)"
+      ],
+      "mobile": "Beef Kofta Kebab Greek Salad",
+      "web": "Beef, Kofta Kebab",
+      "similarity": 0.72,
+      "same": false
+    },
+    {
+      "location": "ocean-view",
+      "stations": [
+        "Spice (Kosher Kitchen)"
+      ],
+      "mobile": "Crispy Tofu Pita",
+      "web": "Crispy Curry Tofu Pita Wrap",
+      "similarity": 0.74,
+      "same": true
+    },
+    {
+      "location": "ocean-view",
+      "stations": [
+        "Spice (Kosher Kitchen)"
+      ],
+      "mobile": "Roasted Garlic Hummus & Pita",
+      "web": "Hummus and Pita",
+      "similarity": 0.65,
+      "same": false
+    },
+    {
+      "location": "ocean-view",
+      "stations": [
+        "Scholar's Pizza"
+      ],
+      "mobile": "Garlic Wild Mushroom Pizza",
+      "web": "Wild Mushrooms",
+      "similarity": 0.65,
+      "same": false
+    },
+    {
+      "location": "pines",
+      "stations": [
+        "Morning Fog"
+      ],
+      "mobile": "Coconut Pani Popo",
+      "web": "Pani Popo",
+      "similarity": 0.67,
+      "same": true
+    },
+    {
+      "location": "pines",
+      "stations": [
+        "Street Eats"
+      ],
+      "mobile": "Cali Burger",
+      "web": "Cali Style Burger",
+      "similarity": 0.7,
+      "same": true
+    },
+    {
+      "location": "pines",
+      "stations": [
+        "Street Eats"
+      ],
+      "mobile": "Black Bean Burger",
+      "web": "Black Bean Chipotle Burger",
+      "similarity": 0.72,
+      "same": true
+    },
+    {
+      "location": "pines",
+      "stations": [
+        "Street Eats"
+      ],
+      "mobile": "Kalua Pork Moco Loco Plate",
+      "web": "Kalua Pork Loco Moco",
+      "similarity": 0.76,
+      "same": true
+    },
+    {
+      "location": "pines",
+      "stations": [
+        "Street Eats"
+      ],
+      "mobile": "Kalua Pork Moco Loco Plate",
+      "web": "Loco Moco",
+      "similarity": 0.43,
+      "same": false
+    },
+    {
+      "location": "pines",
+      "stations": [
+        "Street Eats"
+      ],
+      "mobile": "Loco Moco Plate",
+      "web": "Loco Moco",
+      "similarity": 0.74,
+      "same": true
+    },
+    {
+      "location": "pines",
+      "stations": [
+        "Pacific Coast Hwy"
+      ],
+      "mobile": "Baja Chicken Plate",
+      "web": "Chargrilled Baja Chicken Plate",
+      "similarity": 0.73,
+      "same": true
+    },
+    {
+      "location": "pines",
+      "stations": [
+        "Pacific Coast Hwy"
+      ],
+      "mobile": "Quinoa Nourish Bowl",
+      "web": "Nourish Tofu Quinoa Bowl",
+      "similarity": 0.78,
+      "same": true
+    },
+    {
+      "location": "pines",
+      "stations": [
+        "Pacific Coast Hwy"
+      ],
+      "mobile": "Baja Chicken Sandwich",
+      "web": "Chargrilled Baja Chicken Sandwich",
+      "similarity": 0.77,
+      "same": true
+    },
+    {
+      "location": "sixth-college",
+      "stations": [
+        "Makai"
+      ],
+      "mobile": "Lava Poke Greens Bowl",
+      "web": "Lava Poke Bowl with Greens",
+      "similarity": 0.79,
+      "same": true
+    },
+    {
+      "location": "sixth-college",
+      "stations": [
+        "Makai"
+      ],
+      "mobile": "Cali Poke Greens Bowl",
+      "web": "Cali Poke Bowl with Greens",
+      "similarity": 0.79,
+      "same": true
+    },
+    {
+      "location": "sixth-college",
+      "stations": [
+        "Makai"
+      ],
+      "mobile": "Brown Rice",
+      "web": "Steamed Brown Rice",
+      "similarity": 0.7,
+      "same": true
+    },
+    {
+      "location": "sixth-college",
+      "stations": [
+        "Rooftop"
+      ],
+      "mobile": "Pulled Pork Plate",
+      "web": "Smoked Pulled Pork Sandwich Plate",
+      "similarity": 0.62,
+      "same": false
+    },
+    {
+      "location": "sixth-college",
+      "stations": [
+        "Rooftop"
+      ],
+      "mobile": "Ancho Rib Plate",
+      "web": "Ancho Chile Rub Smoked Ribs Plate",
+      "similarity": 0.51,
+      "same": true
+    },
+    {
+      "location": "sixth-college",
+      "stations": [
+        "Rooftop"
+      ],
+      "mobile": "Sweet Tea",
+      "web": "Iced Southern Sweet Tea",
+      "similarity": 0.54,
+      "same": true
+    },
+    {
+      "location": "sixth-college",
+      "stations": [
+        "Crave"
+      ],
+      "mobile": "Ahi Asian Chopped Bowl",
+      "web": "Asian Chopped Bowl with Seared Ahi",
+      "similarity": 0.74,
+      "same": true
+    },
+    {
+      "location": "sixth-college",
+      "stations": [
+        "Crave"
+      ],
+      "mobile": "Ahi Southwest Grain Bowl",
+      "web": "Southwest Grain Bowl with Seared Ahi",
+      "similarity": 0.76,
+      "same": true
+    },
+    {
+      "location": "sixth-college",
+      "stations": [
+        "Crave"
+      ],
+      "mobile": "Ahi Caesar Salad Bowl",
+      "web": "Caesar Salad Bowl with Seared Ahi",
+      "similarity": 0.73,
+      "same": true
+    },
+    {
+      "location": "sixth-college",
+      "stations": [
+        "Crave"
+      ],
+      "mobile": "Tofu Asian Chopped Bowl",
+      "web": "Asian Chopped Bowl With Fried Tofu",
+      "similarity": 0.77,
+      "same": true
+    },
+    {
+      "location": "sixth-college",
+      "stations": [
+        "Crave"
+      ],
+      "mobile": "Tofu Caesar Salad Bowl",
+      "web": "Caesar Salad Bowl With Fried Tofu",
+      "similarity": 0.76,
+      "same": true
+    },
+    {
+      "location": "sixth-college",
+      "stations": [
+        "Crave"
+      ],
+      "mobile": "Chicken Asian Chopped Wrap",
+      "web": "Asian Chopped Salad Wrap With Chicken",
+      "similarity": 0.79,
+      "same": true
+    },
+    {
+      "location": "sixth-college",
+      "stations": [
+        "Crave"
+      ],
+      "mobile": "Ahi Asian Chopped Wrap",
+      "web": "Asian Chopped Salad Wrap with Seared Ahi",
+      "similarity": 0.67,
+      "same": true
+    },
+    {
+      "location": "sixth-college",
+      "stations": [
+        "Crave"
+      ],
+      "mobile": "Ahi Southwest Grain Wrap",
+      "web": "Southwest Grain Salad Wrap with Seared Ahi",
+      "similarity": 0.65,
+      "same": true
+    },
+    {
+      "location": "sixth-college",
+      "stations": [
+        "Crave"
+      ],
+      "mobile": "Ahi Caesar Salad Wrap",
+      "web": "Caesar Salad Wrap with Seared Ahi",
+      "similarity": 0.73,
+      "same": true
+    },
+    {
+      "location": "sixth-college",
+      "stations": [
+        "Crave"
+      ],
+      "mobile": "Tofu Asian Chopped Wrap",
+      "web": "Asian Chopped Salad Wrap With Tofu",
+      "similarity": 0.77,
+      "same": true
+    },
+    {
+      "location": "sixth-college",
+      "stations": [
+        "Crave"
+      ],
+      "mobile": "Tofu Southwest Grain Wrap",
+      "web": "Southwest Grain Salad Wrap With Tofu",
+      "similarity": 0.75,
+      "same": true
+    },
+    {
+      "location": "ventanas",
+      "stations": [
+        "Soul"
+      ],
+      "mobile": "Black Bean Burger",
+      "web": "Chipotle Black Bean Burger",
+      "similarity": 0.78,
+      "same": true
+    },
+    {
+      "location": "ventanas",
+      "stations": [
+        "Hapi"
+      ],
+      "mobile": "Pizza Pocket Handpie",
+      "web": "Pizza Pocket",
+      "similarity": 0.74,
+      "same": true
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "_about": "How the web-scraped data's names map to the mobile data's names. Mobile names are kept, so locations and stations keep their ids in the database. Used by npm run data:merge.",
+  "locations": {
+    "oceanview": "ocean-view"
+  },
+  "stations": {
+    "64-degrees": {
+      "Garden Bar": "64 Garden Bar",
+      "Triton Grill": "64 Triton Grill",
+      "Wok This Way": "Wok"
+    },
+    "bistro": {
+      "The Bistro": "Bistro",
+      "The Bistro Sushi": "Bistro Sushi"
+    },
+    "canyon-vista": {
+      "Fusion Grill": "Fusion",
+      "Quick Service": "360 Quick Service"
+    },
+    "ocean-view": {
+      "Spice": "Spice (Kosher Kitchen)"
+    },
+    "sixth-college": {
+      "Wolftown Latin": "Wolftown"
+    }
+  }
+}
