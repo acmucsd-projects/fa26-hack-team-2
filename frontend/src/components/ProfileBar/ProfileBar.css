@@ -1,0 +1,48 @@
+.profile-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-main);
+}
+
+.profile-bar-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 18px 6px 6px;
+  background: var(--bg-surface);
+  border-radius: var(--radius-full);
+}
+
+.profile-bar-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: var(--action-primary);
+  border-radius: var(--radius-full);
+  font-weight: var(--font-extrabold);
+  font-size: var(--font-size-md);
+  color: var(--text-on-dark);
+}
+
+.profile-bar-name {
+  font-weight: var(--font-semibold);
+  font-size: var(--font-size-base);
+  color: var(--text-navy);
+}
+
+.profile-bar-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  background: var(--bg-surface);
+  border: none;
+  border-radius: var(--radius-full);
+  color: var(--text-icon);
+  cursor: pointer;
+}

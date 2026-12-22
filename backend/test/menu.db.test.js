@@ -31,7 +31,7 @@ const HALL = {
             items: [
                 { category: "Mains", name: "Cheese Pizza", price_cents: 500, calories: 300, tags: ["dairy", "gluten", "wheat", "vegetarian"] },
                 { category: "Mains", name: "Tofu Bowl", price_cents: 725, calories: 450, tags: ["soy", "vegan"] },
-                { category: "Mains", name: "Shrimp Plate", price_cents: 1200, calories: 600, tags: ["shellfish"] },
+                { category: "Mains", name: "Shrimp Plate", price_cents: 1200, calories: 600, tags: ["shellfish"], also_known_as: ["Garlic Prawn Plate", "Shrimp Plate"] }, // the web's name
                 { category: "Sides", name: "Rice", price_cents: 250, calories: 49, tags: ["vegan"] }
             ]
         },
@@ -216,6 +216,19 @@ describe("HT2_DB import and menu queries", { skip: !process.env.MONGODB_URI && "
         assert.equal(items[0].name, "Grilled BLT");
         assert.equal(items.length, 5);
         await Food.collection.updateOne({ name: "Grilled BLT" }, { $set: { name: "BLT" } });
+    });
+
+    test("search finds an item by its other (website) name, and says which name matched", async () => {
+        const stored = await Food.findOne({ name: "Shrimp Plate" }).lean();
+        assert.deepEqual(stored.also_known_as, ["Garlic Prawn Plate"]); // its own name isn't repeated
+        assert.equal((await Food.findOne({ name: "Rice" }).lean()).also_known_as, undefined); // left out when there are none
+
+        const prawn = await find({ keywords: ["garlic", "prawn", "plate"] });
+        assert.deepEqual(prawn.items.map((i) => [i.name, i.matchedName]), [["Shrimp Plate", "Garlic Prawn Plate"]]);
+        assert.deepEqual((await find({ keywords: ["awn"] })).items.map((i) => i.matchedName), ["Garlic Prawn Plate"]);
+        // Its own name matched: no "did you mean".
+        assert.deepEqual((await find({ keywords: ["shrimp"] })).items.map((i) => [i.name, i.matchedName]), [["Shrimp Plate", null]]);
+        assert.deepEqual((await find({ keywords: ["rice"] })).items.map((i) => i.matchedName), [null, null]);
     });
 
     test("search filters by price, calories, drinks, allergens and location", async () => {

@@ -74,14 +74,13 @@
                   "description": "one logged meal",
                   "required": [
                     "food_id",
-                    "menu_item_id",
                     "servings",
                     "log_ts"
                   ],
                   "properties": {
                     "menu_item_id": {
                       "bsonType": "objectId",
-                      "description": "links each meal in a meal log to a specific menu item in Menu_Items"
+                      "description": "links each meal in a meal log to a specific menu item in Menu_Items. PROPOSED (test databases only): left out when the meal is a personal food, which isn't on any menu"
                     },
                     "servings": {
                       "bsonType": "number",
