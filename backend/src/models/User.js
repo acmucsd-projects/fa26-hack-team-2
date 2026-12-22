@@ -1,6 +1,7 @@
 // HT2_DB "Users" collection. MongoDB also enforces db/validators/Users.json.
 // Units: calorie goals in tenths of a calorie, other nutrition goals in
 // milligrams, money in cents. The password is only ever stored hashed.
+// An account has a password, a Google id (google_id), or both.
 const { Schema, model } = require("mongoose");
 const { SCHEMA_VERSION } = require("../constants/tags");
 const { version, amount, schemaOptions } = require("./shared");
@@ -18,7 +19,13 @@ const range = () => ({
 const userSchema = new Schema({
     version: { ...version, default: SCHEMA_VERSION },
     name: { type: String, required: true, trim: true },
-    password: { type: String, required: true }, // scrypt hash, see auth/password.js
+    // scrypt hash, see auth/password.js. Left out for an account that only
+    // signs in with Google; every account has a password or a google_id.
+    password: { type: String, required() { return !this.google_id; } },
+    // PROPOSED (test databases only): Google's id for the person ("sub" in the
+    // ID token), set once they sign in with Google. Matched on instead of the
+    // email, which can change on a Google account.
+    google_id: { type: String },
     contact: {
         email: { type: String, required: true, trim: true, lowercase: true, match: EMAIL },
         phone: { type: String, match: PHONE },
@@ -41,6 +48,8 @@ const userSchema = new Schema({
 
 // One account per email (also created by `npm run db:indexes`).
 userSchema.index({ "contact.email": 1 }, { unique: true });
+// One account per Google id; accounts without one aren't in this index.
+userSchema.index({ google_id: 1 }, { unique: true, partialFilterExpression: { google_id: { $type: "string" } } });
 
 module.exports = model("User", userSchema);
 module.exports.EMAIL = EMAIL;

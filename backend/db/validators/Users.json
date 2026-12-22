@@ -5,10 +5,21 @@
     "required": [
       "version",
       "name",
-      "password",
       "contact",
       "nutrition_goals",
       "finances"
+    ],
+    "anyOf": [
+      {
+        "required": [
+          "password"
+        ]
+      },
+      {
+        "required": [
+          "google_id"
+        ]
+      }
     ],
     "properties": {
       "version": {
@@ -23,7 +34,11 @@
       },
       "password": {
         "bsonType": "string",
-        "description": "the user's hashed password"
+        "description": "the user's hashed password. Left out for an account that only signs in with Google (PROPOSED change: it was required)"
+      },
+      "google_id": {
+        "bsonType": "string",
+        "description": "PROPOSED (test databases only): Google's id for the person (the ID token's \"sub\"), set once they sign in with Google"
       },
       "contact": {
         "bsonType": "object",
