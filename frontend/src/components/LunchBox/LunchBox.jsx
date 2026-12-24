@@ -106,7 +106,7 @@ function LunchBox({ stats, goals }) {
               goalText={goals.carbsG ? `of ${formatNumber(goals.carbsG)}g` : 'no goal set'}
               level={levelOf(stats.carbsG, goals.carbsG)}
               color="var(--bubble-yellow)"
-              pattern="plus"
+              pattern="sprinkles"
               size="sm"
               tone="ink"
             >

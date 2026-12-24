@@ -158,8 +158,8 @@
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='20'%3E%3Cpath d='M-4 14L2 8L8 14L14 8L20 14' fill='none' stroke='white' stroke-opacity='0.55' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
-.compartment-pattern-plus {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='48'%3E%3Cpath d='M7 12H17M12 7V17M19 36H29M24 31V41M-5 36H5M0 31V41' fill='none' stroke='white' stroke-opacity='0.55' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");
+.compartment-pattern-sprinkles {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Cpath d='M6 9L12 5M24 6L28 12M15 20L21 22M5 27L8 33M27 30L33 26' fill='none' stroke='white' stroke-opacity='0.55' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 
 .compartment-pattern-waves {
