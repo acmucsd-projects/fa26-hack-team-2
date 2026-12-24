@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { Navigate, useNavigate } from 'react-router-dom'
 import Button from '../components/Button/Button'
+import { getMe, updateMe } from '../api/me'
 import './Settings.css'
 
 // TODO: replace with real per-day amounts for each UCSD dining plan
@@ -36,6 +37,51 @@ const GOAL_FIELDS = [
 
 // calories per gram of each macro
 const CAL_PER_GRAM = { protein: 4, carbs: 4, fat: 9 }
+
+// ---------- turning backend data into settings, and back ----------
+
+// The backend stores each goal as { min, max }. Calories, carbs and fat are
+// limits (max); protein is a target (min). Same as the backend's defaults.
+function goalValue(goal, prefer, fallback) {
+  if (!goal) return fallback
+  const other = prefer === 'max' ? 'min' : 'max'
+  return goal[prefer] ?? goal[other] ?? fallback
+}
+
+// The backend saves money amounts, not which plan was picked, so we guess the
+// plan by matching the daily budget. If nothing matches, it's a custom plan.
+function settingsFromUser(user) {
+  const goals = user.goals ?? {}
+  const dailyCents = user.budget?.dailyCents
+  const plan = DINING_PLANS.find((p) => Math.round(p.dailyBudget * 100) === dailyCents)
+
+  return {
+    planId: plan ? plan.id : CUSTOM_PLAN_ID,
+    customMoneyLeft: !plan && user.balanceCents != null ? (user.balanceCents / 100).toFixed(2) : '',
+    budgetView: DEFAULT_SETTINGS.budgetView,
+    goals: {
+      calories: goalValue(goals.calories, 'max', DEFAULT_SETTINGS.goals.calories),
+      protein: goalValue(goals.proteinG, 'min', DEFAULT_SETTINGS.goals.protein),
+      carbs: goalValue(goals.carbsG, 'max', DEFAULT_SETTINGS.goals.carbs),
+      fat: goalValue(goals.fatG, 'max', DEFAULT_SETTINGS.goals.fat),
+    },
+  }
+}
+
+function changesFromSettings({ planId, customMoneyLeft, dailyBudget, goals }) {
+  const dailyCents = Math.round(dailyBudget * 100)
+  return {
+    goals: {
+      calories: { max: goals.calories },
+      proteinG: { min: goals.protein },
+      carbsG: { max: goals.carbs },
+      fatG: { max: goals.fat },
+    },
+    budget: { dailyCents, weeklyCents: dailyCents * 7 },
+    // "money left" only matters for a custom plan; null clears it
+    balanceCents: planId === CUSTOM_PLAN_ID ? Math.round((parseFloat(customMoneyLeft) || 0) * 100) : null,
+  }
+}
 
 function daysUntil(date) {
   const msPerDay = 1000 * 60 * 60 * 24
@@ -208,12 +254,10 @@ function DailyGoalsSection({ goals, onChangeGoal, onSuggestGoals }) {
   )
 }
 
-export default function Settings({
-  initialSettings = DEFAULT_SETTINGS,
-  onSave,
-  onSuggestGoals = () => {},
-}) {
+function SettingsForm({ initialSettings, onSave, onSuggestGoals = () => {} }) {
   const navigate = useNavigate()
+  const [isSaving, setIsSaving] = useState(false)
+  const [saveError, setSaveError] = useState('')
   const [planId, setPlanId] = useState(initialSettings.planId)
   const [customMoneyLeft, setCustomMoneyLeft] = useState(initialSettings.customMoneyLeft)
   const [budgetView, setBudgetView] = useState(initialSettings.budgetView)
@@ -236,9 +280,16 @@ export default function Settings({
     navigate('/')
   }
 
-  function handleSave() {
-    onSave?.({ planId, customMoneyLeft, budgetView, dailyBudget, goals })
-    navigate('/')
+  async function handleSave() {
+    setIsSaving(true)
+    setSaveError('')
+    try {
+      await onSave({ planId, customMoneyLeft, budgetView, dailyBudget, goals })
+      navigate('/')
+    } catch (err) {
+      setSaveError(err.message)
+      setIsSaving(false)
+    }
   }
 
   return (
@@ -277,9 +328,33 @@ export default function Settings({
         </div>
 
         <footer className="settings-footer">
-          <Button onClick={handleSave}>Save</Button>
+          {saveError && <p className="settings-error" role="alert">{saveError}</p>}
+          <Button onClick={handleSave} disabled={isSaving}>
+            {isSaving ? 'Saving…' : 'Save'}
+          </Button>
         </footer>
       </div>
     </div>
+  )
+}
+
+// Loads your saved settings from the backend, then shows the form.
+export default function Settings() {
+  const [user, setUser] = useState(null)
+  const [error, setError] = useState(null)
+
+  useEffect(() => {
+    getMe().then(setUser).catch(setError)
+  }, [])
+
+  if (error?.status === 401) return <Navigate to="/login" replace />
+  if (error) return <p className="settings-status">{error.message}</p>
+  if (!user) return <p className="settings-status">Loading…</p>
+
+  return (
+    <SettingsForm
+      initialSettings={settingsFromUser(user)}
+      onSave={(settings) => updateMe(changesFromSettings(settings))}
+    />
   )
 }
