@@ -9,6 +9,10 @@
   --text-ink: #243b6b;   /* always navy, even in dark mode (text on bright colors and the receipt) */
   --text-ink-muted: #5b6b8c; /* always gray-blue, even in dark mode */
   --text-icon: #243b6b;  /* icon lines */
+  --text-heading: #243b6b;     /* login title and typed text */
+  --text-link: #3f5f9e;        /* text links */
+  --text-placeholder: #8a93a6; /* hint text in input boxes */
+  --text-error: #b3294e;       /* form errors */
 
   /* buttons and rows */
   --action-primary: #3f5f9e;
@@ -26,6 +30,7 @@
   --bg-surface: #eef3fb;
   --bg-settings: #6b83b8;
   --bg-overlay: rgba(36, 59, 107, 0.5); /* navy at 50%, behind popups */
+  --bg-input: #ffffff;
   --white: #ffffff;
 
   /* bubble colors */
@@ -125,11 +130,17 @@
     --text-muted: #9aa6c4;
     --text-future: #9aa6c4;
     --text-icon: #e8ecf7;
+    --text-heading: #e8ecf7;
+    --text-link: #80a8e0;
+    --text-placeholder: #6b7591;
+    --text-error: #f08a9b;
 
     --action-secondary: #29324a;
 
     --bg-canvas: #121826;
     --bg-surface: #1e2638;
+    --bg-input: #151c2c;
+    --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.45);
 
     --lunchbox-frame: #34466f;
     --lunchbox-tray: #151c2c;

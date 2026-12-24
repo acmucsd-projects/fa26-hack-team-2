@@ -1,0 +1,11 @@
+.google-button {
+  min-height: 44px;
+  /* without this, Google's iframe gets a white box behind it in dark mode */
+  color-scheme: light;
+}
+
+.google-button-note {
+  font-size: var(--font-size-sm);
+  text-align: center;
+  color: var(--text-muted);
+}
