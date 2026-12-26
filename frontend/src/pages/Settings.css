@@ -328,3 +328,17 @@
     grid-template-columns: 1fr;
   }
 }
+
+.settings-status {
+  padding: 48px;
+  font-family: var(--font-main);
+  color: var(--text-muted);
+}
+
+.settings-error {
+  margin: 0 auto 0 0;
+  align-self: center;
+  font-family: var(--font-main);
+  font-size: var(--font-size-sm);
+  color: var(--action-danger);
+}

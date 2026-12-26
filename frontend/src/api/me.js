@@ -1,4 +1,4 @@
-import { apiGet, apiPost } from './client'
+import { apiGet, apiPatch, apiPost } from './client'
 
 export function getMe() {
   return apiGet('/me')
@@ -18,4 +18,10 @@ export function getWeek(start) {
 
 export function addMeal(date, menuItemId, servings = 1) {
   return apiPost(`/me/log/${date}/meals`, { menuItemId, servings })
+}
+
+// Saves changes to your account, like goals or budget.
+// Only send the parts you're changing, e.g. updateMe({ goals: { calories: { max: 2000 } } })
+export function updateMe(changes) {
+  return apiPatch('/me', changes)
 }

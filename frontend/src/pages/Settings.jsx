@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { Navigate, useNavigate } from 'react-router-dom'
 import Button from '../components/Button/Button'
+import { getMe, updateMe } from '../api/me'
 import './Settings.css'
 
 // TODO: replace with real per-day amounts for each UCSD dining plan
@@ -16,13 +17,9 @@ const DINING_PLANS = [
 
 const CUSTOM_PLAN_ID = 'custom'
 
-// Used to turn "money left" on a custom plan into a per-day amount.
-// TODO: update every quarter (or move to config).
-const QUARTER_END = new Date('2026-12-12')
-
 const DEFAULT_SETTINGS = {
   planId: 'triton',
-  customMoneyLeft: '',
+  customDailyBudget: '',
   budgetView: 'daily',
   goals: { calories: 2200, protein: 110, carbs: 275, fat: 70 },
 }
@@ -37,16 +34,54 @@ const GOAL_FIELDS = [
 // calories per gram of each macro
 const CAL_PER_GRAM = { protein: 4, carbs: 4, fat: 9 }
 
-function daysUntil(date) {
-  const msPerDay = 1000 * 60 * 60 * 24
-  return Math.max(Math.ceil((date - new Date()) / msPerDay), 1)
+// ---------- turning backend data into settings, and back ----------
+
+// The backend stores each goal as { min, max }. Calories, carbs and fat are
+// limits (max); protein is a target (min). Same as the backend's defaults.
+function goalValue(goal, prefer, fallback) {
+  if (!goal) return fallback
+  const other = prefer === 'max' ? 'min' : 'max'
+  return goal[prefer] ?? goal[other] ?? fallback
+}
+
+// The backend saves money amounts, not which plan was picked, so we guess the
+// plan by matching the daily budget. If nothing matches, it's a custom daily budget.
+function settingsFromUser(user) {
+  const goals = user.goals ?? {}
+  const dailyCents = user.budget?.dailyCents
+  const plan = DINING_PLANS.find((p) => Math.round(p.dailyBudget * 100) === dailyCents)
+
+  return {
+    planId: plan ? plan.id : CUSTOM_PLAN_ID,
+    customDailyBudget: !plan && dailyCents != null ? (dailyCents / 100).toFixed(2) : '',
+    budgetView: DEFAULT_SETTINGS.budgetView,
+    goals: {
+      calories: goalValue(goals.calories, 'max', DEFAULT_SETTINGS.goals.calories),
+      protein: goalValue(goals.proteinG, 'min', DEFAULT_SETTINGS.goals.protein),
+      carbs: goalValue(goals.carbsG, 'max', DEFAULT_SETTINGS.goals.carbs),
+      fat: goalValue(goals.fatG, 'max', DEFAULT_SETTINGS.goals.fat),
+    },
+  }
+}
+
+function changesFromSettings({ dailyBudget, goals }) {
+  const dailyCents = Math.round(dailyBudget * 100)
+  return {
+    goals: {
+      calories: { max: goals.calories },
+      proteinG: { min: goals.protein },
+      carbsG: { max: goals.carbs },
+      fatG: { max: goals.fat },
+    },
+    budget: { dailyCents, weeklyCents: dailyCents * 7 },
+  }
 }
 
 function formatMoney(amount) {
   return Number.isInteger(amount) ? `$${amount}` : `$${amount.toFixed(2)}`
 }
 
-function DiningPlanSection({ planId, customMoneyLeft, onSelectPlan, onCustomMoneyChange }) {
+function DiningPlanSection({ planId, customDailyBudget, onSelectPlan, onCustomBudgetChange }) {
   const isCustom = planId === CUSTOM_PLAN_ID
 
   return (
@@ -74,15 +109,15 @@ function DiningPlanSection({ planId, customMoneyLeft, onSelectPlan, onCustomMone
 
         {isCustom ? (
           <label className="settings-plan settings-plan-custom settings-plan-custom-active">
-            <span>Money left $</span>
+            <span>Custom daily budget $</span>
             <input
               type="number"
               min="0"
               step="0.01"
               autoFocus
               className="settings-plan-input"
-              value={customMoneyLeft}
-              onChange={(e) => onCustomMoneyChange(e.target.value)}
+              value={customDailyBudget}
+              onChange={(e) => onCustomBudgetChange(e.target.value)}
               placeholder="0.00"
             />
           </label>
@@ -94,7 +129,7 @@ function DiningPlanSection({ planId, customMoneyLeft, onSelectPlan, onCustomMone
             className="settings-plan settings-plan-custom"
             onClick={() => onSelectPlan(CUSTOM_PLAN_ID)}
           >
-            Custom · enter money left
+            Custom · enter daily budget
           </button>
         )}
       </div>
@@ -208,14 +243,12 @@ function DailyGoalsSection({ goals, onChangeGoal, onSuggestGoals }) {
   )
 }
 
-export default function Settings({
-  initialSettings = DEFAULT_SETTINGS,
-  onSave,
-  onSuggestGoals = () => {},
-}) {
+function SettingsForm({ initialSettings, onSave, onSuggestGoals = () => {} }) {
   const navigate = useNavigate()
+  const [isSaving, setIsSaving] = useState(false)
+  const [saveError, setSaveError] = useState('')
   const [planId, setPlanId] = useState(initialSettings.planId)
-  const [customMoneyLeft, setCustomMoneyLeft] = useState(initialSettings.customMoneyLeft)
+  const [customDailyBudget, setCustomDailyBudget] = useState(initialSettings.customDailyBudget)
   const [budgetView, setBudgetView] = useState(initialSettings.budgetView)
   const [goals, setGoals] = useState(initialSettings.goals)
 
@@ -224,9 +257,8 @@ export default function Settings({
 
   const dailyBudget = useMemo(() => {
     if (!isCustom) return selectedPlan?.dailyBudget ?? 0
-    const moneyLeft = parseFloat(customMoneyLeft) || 0
-    return Math.round((moneyLeft / daysUntil(QUARTER_END)) * 100) / 100
-  }, [isCustom, selectedPlan, customMoneyLeft])
+    return Math.round((parseFloat(customDailyBudget) || 0) * 100) / 100
+  }, [isCustom, selectedPlan, customDailyBudget])
 
   function handleChangeGoal(key, value) {
     setGoals((prev) => ({ ...prev, [key]: value }))
@@ -236,9 +268,16 @@ export default function Settings({
     navigate('/')
   }
 
-  function handleSave() {
-    onSave?.({ planId, customMoneyLeft, budgetView, dailyBudget, goals })
-    navigate('/')
+  async function handleSave() {
+    setIsSaving(true)
+    setSaveError('')
+    try {
+      await onSave({ planId, customDailyBudget, budgetView, dailyBudget, goals })
+      navigate('/')
+    } catch (err) {
+      setSaveError(err.message)
+      setIsSaving(false)
+    }
   }
 
   return (
@@ -259,9 +298,9 @@ export default function Settings({
         <div className="settings-sections">
           <DiningPlanSection
             planId={planId}
-            customMoneyLeft={customMoneyLeft}
+            customDailyBudget={customDailyBudget}
             onSelectPlan={setPlanId}
-            onCustomMoneyChange={setCustomMoneyLeft}
+            onCustomBudgetChange={setCustomDailyBudget}
           />
           <BudgetSection
             dailyBudget={dailyBudget}
@@ -277,9 +316,33 @@ export default function Settings({
         </div>
 
         <footer className="settings-footer">
-          <Button onClick={handleSave}>Save</Button>
+          {saveError && <p className="settings-error" role="alert">{saveError}</p>}
+          <Button onClick={handleSave} disabled={isSaving}>
+            {isSaving ? 'Saving…' : 'Save'}
+          </Button>
         </footer>
       </div>
     </div>
+  )
+}
+
+// Loads your saved settings from the backend, then shows the form.
+export default function Settings() {
+  const [user, setUser] = useState(null)
+  const [error, setError] = useState(null)
+
+  useEffect(() => {
+    getMe().then(setUser).catch(setError)
+  }, [])
+
+  if (error?.status === 401) return <Navigate to="/login" replace />
+  if (error) return <p className="settings-status">{error.message}</p>
+  if (!user) return <p className="settings-status">Loading…</p>
+
+  return (
+    <SettingsForm
+      initialSettings={settingsFromUser(user)}
+      onSave={(settings) => updateMe(changesFromSettings(settings))}
+    />
   )
 }
