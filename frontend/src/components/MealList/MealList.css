@@ -1,0 +1,548 @@
+.meal-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.meal-list-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-3);
+  padding-top: 14px;
+}
+
+/* Where the plan is kept: this browser, or the account (and "Saving…"). */
+.meal-list-storage {
+  flex-shrink: 0;
+  padding: 2px 10px;
+  background: var(--bg-card);
+  border-radius: var(--radius-full);
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-2xs);
+  color: var(--text-muted);
+  transition: background-color var(--motion-base) var(--ease-out), color var(--motion-base) var(--ease-out);
+}
+
+.meal-list-storage.is-saved {
+  background: var(--tint-ok);
+  color: var(--tint-ok-text);
+}
+
+.meal-list-storage.is-saving {
+  background: var(--action-secondary);
+  color: var(--text-navy);
+}
+
+/* A personal food, not from a dining hall menu; one the account doesn't have yet. */
+.meal-custom,
+.meal-unsaved {
+  display: inline-block;
+  margin-left: var(--space-2);
+  padding: 1px 8px;
+  background: var(--tint-warn);
+  border-radius: var(--radius-full);
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-2xs);
+  color: var(--tint-warn-text);
+  vertical-align: 1px;
+}
+
+/* The saving status and, when a change couldn't be saved, Retry. */
+.storage {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.meal-list-storage.is-unsaved,
+.meal-unsaved {
+  background: var(--tint-error);
+  color: var(--text-error);
+}
+
+.meal-list-heading {
+  margin: 0;
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.meal-list-empty {
+  margin: 0;
+  padding: 18px;
+  background: var(--bg-surface);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+/* Long menu names: keep the price and calories on one line. */
+.meal-list .row {
+  gap: var(--space-3);
+  text-align: left;
+}
+
+.meal-list .row-detail {
+  flex-shrink: 0;
+}
+
+/* ---- − / + / remove on each planned meal ---- */
+
+.meal-row {
+  position: relative;
+}
+
+/* Touch screens have no hover: the controls always sit under each row. */
+.meal-row-controls {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 6px;
+}
+
+/* With a mouse: the controls show while the row has the "is-showing" class,
+   which MealRow sets with hover-intent timing (see MealList.jsx).
+   (Only here, because phones keep a "hover" on the last tap.)
+
+   No overlapping text:
+   - The price and the controls never fade at the same time. Showing: the
+     price fades out first, then the controls fade in. Hiding: the controls
+     fade out first, then the price fades back in.
+   - The price column is always as wide as the controls (--controls-width), so
+     a long meal name wraps before it reaches the controls, whichever is
+     showing, and nothing shifts when they swap. */
+@media (hover: hover) {
+  .meal-row {
+    --controls-width: 136px;
+  }
+
+  .meal-row .row-label {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .meal-row .row-detail {
+    min-width: var(--controls-width);
+    text-align: right;
+    transition: opacity var(--motion-fast) var(--ease-out) var(--motion-fast);
+  }
+
+  .meal-row-controls {
+    position: absolute;
+    top: 50%;
+    right: 14px;
+    width: var(--controls-width);
+    justify-content: flex-end;
+    margin-top: 0;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(6px, -50%);
+    transition:
+      opacity var(--motion-fast) var(--ease-out),
+      transform var(--motion-fast) var(--ease-out);
+  }
+
+  .meal-row.is-showing .row-detail {
+    opacity: 0;
+    transition: opacity var(--motion-fast) var(--ease-out);
+  }
+
+  .meal-row.is-showing .meal-row-controls {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(0, -50%);
+    transition:
+      opacity var(--motion-fast) var(--ease-out) var(--motion-fast),
+      transform var(--motion-fast) var(--ease-out) var(--motion-fast);
+  }
+}
+
+/* A meal that was just added slides in, lit up for a moment. */
+.meal-new {
+  animation: meal-new var(--motion-sheet) var(--ease-out);
+}
+
+.meal-new :is(.row, .receipt-line) {
+  animation: meal-lit calc(var(--motion-count) * 2) var(--ease-out);
+}
+
+@keyframes meal-new {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes meal-lit {
+  from {
+    background-color: var(--just-added);
+  }
+}
+
+/* ---- edit meal popup ---- */
+
+.edit-meal-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.edit-meal-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: 12px 14px;
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+}
+
+/* Not known, or guessed: double-click to type a guess. */
+.edit-meal-field.is-editable {
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation; /* a double tap doesn't zoom */
+  transition: background-color var(--motion-fast) var(--ease-out);
+}
+
+.edit-meal-field.is-editable:hover {
+  background: var(--action-secondary);
+}
+
+.edit-meal-label {
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-3xs);
+  color: var(--text-muted);
+}
+
+.edit-meal-value {
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-lg);
+  color: var(--text-navy);
+}
+
+.edit-meal-sub {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.edit-meal-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-lg);
+}
+
+.edit-meal-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-1);
+}
+
+.edit-meal-remove,
+.edit-meal-done {
+  padding: 12px 22px;
+  border-radius: var(--radius-lg);
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-lg);
+  cursor: pointer;
+}
+
+.edit-meal-remove {
+  background: var(--bg-card);
+  border: 2px solid var(--action-danger);
+  color: var(--text-error);
+}
+
+.edit-meal-done {
+  background: var(--action-primary);
+  border: 2px solid var(--action-primary);
+  color: var(--text-on-dark);
+}
+
+@media (max-width: 480px) {
+  .edit-meal-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Sample meals from the Preview buttons. */
+.meal-list-storage.is-preview {
+  background: var(--tint-warn);
+  color: var(--tint-warn-text);
+}
+
+/* ---- guesses (a student's own value for an unknown one) ----
+   In the app's blue theme, like Daily goals in Settings. A guess is marked by
+   a dashed outline ("≈ estimate", "guess"): dashed reads as "not exact"
+   without borrowing a warning colour. */
+
+.meal-guess {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 7px;
+  border: var(--guess);
+  border-radius: var(--radius-full);
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-3xs);
+  line-height: 1.5;
+  color: var(--text-link);
+  vertical-align: 1px;
+}
+
+/* "+ Add guess": a small capsule under the calories, until the panel is wanted. */
+.edit-meal-guess-open {
+  align-self: flex-start;
+  margin-top: 6px;
+  padding: 4px 11px;
+  background: var(--action-secondary);
+  border: none;
+  border-radius: var(--radius-full);
+  font-family: var(--font-main);
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-2xs);
+  color: var(--text-navy);
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-out);
+}
+
+.edit-meal-guess-open:hover {
+  background: var(--action-secondary-hover);
+}
+
+.guess {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 14px 16px;
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+}
+
+.guess-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.guess-title {
+  font-weight: var(--font-extrabold);
+  font-size: var(--font-size-md);
+  color: var(--text-navy);
+}
+
+.guess-title span {
+  font-weight: var(--font-regular);
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.guess-tag {
+  flex-shrink: 0;
+  padding: 1px 9px;
+  border: var(--guess);
+  border-radius: var(--radius-full);
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-3xs);
+  color: var(--text-link);
+}
+
+.guess-note {
+  margin: -4px 0 0;
+  font-size: var(--font-size-2xs);
+  color: var(--text-muted);
+}
+
+.guess-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.guess-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0 var(--space-2);
+  min-height: var(--target);
+}
+
+.guess-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: var(--font-semibold);
+  font-size: var(--font-size-sm);
+  color: var(--text-navy);
+}
+
+.guess-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: var(--radius-full);
+}
+
+.guess-stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.guess-stepper input {
+  width: 5ch;
+  padding: 2px 0;
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px dashed transparent;
+  font-family: var(--font-main);
+  font-weight: var(--font-extrabold);
+  font-size: var(--font-size-lg);
+  text-align: right;
+  color: var(--text-navy);
+}
+
+/* Room for "$12.50", in every row so the buttons line up. */
+.guess-rows:has(.is-money) input {
+  width: 7ch;
+}
+
+.guess-stepper input::placeholder {
+  color: var(--text-muted);
+}
+
+.guess-stepper input:hover,
+.guess-stepper input:focus-visible {
+  outline: none;
+  border-bottom-color: var(--focus-ring);
+}
+
+.guess-unit {
+  min-width: 2.2ch;
+  font-size: var(--font-size-3xs);
+  color: var(--text-muted);
+}
+
+.guess-slider {
+  flex-basis: 100%;
+  margin: -2px 0 2px;
+}
+
+.guess-similar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding-top: 2px;
+  font-size: var(--font-size-2xs);
+  color: var(--text-muted);
+}
+
+.guess-chip {
+  padding: 3px 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-full);
+  font-family: var(--font-main);
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-2xs);
+  color: var(--text-navy);
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out);
+}
+
+.guess-chip span {
+  font-weight: var(--font-regular);
+  color: var(--text-muted);
+}
+
+.guess-chip:hover {
+  background: var(--action-secondary);
+}
+
+.guess-error {
+  margin: 0;
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-xs);
+  color: var(--text-error);
+}
+
+.guess-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-top: 2px;
+}
+
+.guess-cancel,
+.guess-remove {
+  padding: 6px 2px;
+  background: none;
+  border: none;
+  font-family: var(--font-main);
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.guess-cancel {
+  margin-right: auto;
+  color: var(--text-muted);
+}
+
+.guess-remove {
+  color: var(--text-error);
+}
+
+.goals-save.guess-save {
+  padding: 8px 20px;
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-sm);
+}
+
+/* ---- placeholder lines while a day's meals load (LoadingLines) ----
+   As tall as real lines, so the receipt doesn't jump when they arrive. */
+.receipt-skeleton,
+.meal-list-skeleton {
+  display: flex;
+  flex-direction: column;
+}
+
+.loading-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-5);
+  min-height: 48px;
+}
+
+.receipt-skeleton .loading-line {
+  border-bottom: 1.5px dashed var(--receipt-dash);
+}
+
+.meal-list-skeleton {
+  gap: var(--space-2);
+}
+
+.meal-list-skeleton .loading-line {
+  padding: 0 14px;
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+}
+
+.loading-line-name {
+  flex: 0 1 60%;
+  height: 12px;
+}
+
+.loading-line-price {
+  flex: 0 0 44px;
+  height: 12px;
+}

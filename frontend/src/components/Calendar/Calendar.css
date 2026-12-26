@@ -1,0 +1,410 @@
+/* the calendar behind "This week" (see Calendar.jsx). */
+
+.modal.modal-calendar {
+  max-width: 560px;
+}
+
+@media (max-width: 600px) {
+  .modal.modal-calendar {
+    padding-inline: 10px; /* seven days, each wide enough for a finger */
+  }
+}
+
+.calendar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0 -6px;
+  padding: 0 6px 2px;
+}
+
+.calendar-top,
+.calendar-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.calendar-today {
+  padding: 7px 16px;
+  background: var(--action-secondary);
+  border: none;
+  border-radius: var(--radius-full);
+  font-family: var(--font-main);
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-xs);
+  color: var(--text-navy);
+  cursor: pointer;
+}
+
+.calendar-today:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.calendar-arrow {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: var(--action-secondary);
+  border: none;
+  border-radius: var(--radius-full);
+  color: var(--text-navy);
+  cursor: pointer;
+}
+
+.calendar-title {
+  padding: var(--space-1) var(--space-3);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-full);
+  font-family: var(--font-main);
+  font-weight: var(--font-extrabold);
+  font-size: var(--font-size-xl);
+  color: var(--text-navy);
+  cursor: pointer;
+}
+
+.calendar-title:not(.is-static):hover {
+  background: var(--bg-card);
+}
+
+.calendar-title.is-static {
+  cursor: default;
+}
+
+/* ---- month ---- */
+
+.calendar-month {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+/* A slim handle column, then the seven days. */
+.calendar-row {
+  display: grid;
+  --pad: 2px;
+  --radius-outer: calc(var(--radius-lg) + var(--pad));
+  grid-template-columns: 28px repeat(7, minmax(0, 1fr));
+  gap: var(--space-1);
+  padding: var(--pad);
+  border-radius: var(--radius-outer);
+  transition: background-color var(--motion-fast) var(--ease-out);
+}
+
+.calendar-weekdays {
+  padding-block: 0;
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-2xs);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.calendar-row.is-selected-week {
+  background: var(--action-secondary);
+}
+
+.calendar-row:has(.calendar-week:hover),
+.calendar-row:has(.calendar-week:focus-visible) {
+  background: color-mix(in srgb, var(--action-primary) 22%, var(--bg-surface));
+}
+
+.calendar-week {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-full);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.calendar-week:hover,
+.calendar-week:focus-visible {
+  color: var(--text-navy);
+}
+
+.calendar-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 52px;
+  padding: 6px 6px 7px;
+  background: var(--bg-card);
+  border: none;
+  border-radius: calc(var(--radius-outer) - var(--pad));
+  font-family: var(--font-main);
+  color: var(--text-navy);
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out);
+}
+
+.calendar-day:hover {
+  box-shadow: inset 0 0 0 2px var(--action-secondary);
+}
+
+.calendar-day.is-future {
+  background: color-mix(in srgb, var(--bg-card) 55%, transparent);
+}
+
+.calendar-day.is-outside {
+  background: color-mix(in srgb, var(--bg-card) 45%, transparent);
+  color: var(--text-muted);
+}
+
+.calendar-day.is-outside .calendar-bars {
+  opacity: 0.45;
+}
+
+.calendar-date {
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-sm);
+  line-height: 1.2;
+}
+
+.calendar-day.is-today .calendar-date {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 22px;
+  margin-top: -2px;
+  padding: 0 var(--space-1);
+  background: var(--tile-today);
+  border-radius: var(--radius-full);
+  color: var(--text-on-dark);
+}
+
+.calendar-day.is-selected {
+  box-shadow: inset 0 0 0 2.5px var(--action-primary);
+}
+
+.calendar-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  max-width: 40px;
+}
+
+.calendar-bar {
+  height: 5px;
+  overflow: hidden;
+  background: var(--track);
+  border-radius: var(--radius-full);
+}
+
+.calendar-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+
+/* As on the day tiles: teal calories, blue budget; red stripes once over; the
+   rest hatched when some amounts aren't known. */
+.calendar-bar.is-calories > span { background: var(--cal); }
+.calendar-bar.is-budget > span { background: var(--budget); }
+.calendar-bar.is-over > span { background: var(--over-stripes); }
+.calendar-bar.is-unknown { background: var(--unknown), var(--track); }
+.calendar-day.is-future .calendar-bar:not(.is-unknown) { background: var(--bar-track); } /* on grey, as on the day tiles */
+
+/* ---- year ---- */
+
+.calendar-year {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.calendar-mini {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 9px 10px;
+  background: var(--bg-card);
+  border: none;
+  border-radius: var(--radius-lg);
+  font-family: var(--font-main);
+  color: var(--text-navy);
+  text-align: left;
+  cursor: pointer;
+}
+
+.calendar-mini:hover {
+  box-shadow: inset 0 0 0 2px var(--action-secondary);
+}
+
+.calendar-mini-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-1);
+}
+
+.calendar-mini-name {
+  font-weight: var(--font-extrabold);
+  font-size: var(--font-size-sm);
+}
+
+.calendar-mini-sum {
+  font-size: var(--font-size-3xs);
+  color: var(--text-muted);
+}
+
+.calendar-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.calendar-mini-grid > span {
+  aspect-ratio: 1;
+  border-radius: var(--radius-xs);
+}
+
+.calendar-mini-day {
+  background: var(--bg-surface);
+}
+
+/* Darker teal for more of the calorie goal; red stripes when over the day's budget. */
+.calendar-mini-day.is-logged {
+  background: color-mix(in srgb, var(--cal) var(--share, 60%), var(--bg-surface));
+}
+
+.calendar-mini-day.is-over {
+  background: var(--over-stripes);
+  box-shadow: inset 0 0 0 1px var(--over);
+}
+
+.calendar-mini-day.is-today {
+  box-shadow: 0 0 0 1.5px var(--tile-today);
+}
+
+.calendar-mini-day.is-selected {
+  box-shadow: 0 0 0 1.5px var(--action-primary);
+}
+
+/* ---- the key ---- */
+
+.calendar-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  margin: 0;
+  padding: 9px 14px;
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  list-style: none;
+  font-weight: var(--font-semibold);
+  font-size: var(--font-size-2xs);
+  color: var(--text-navy);
+}
+
+.calendar-key li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.calendar-key .calendar-key-note {
+  font-weight: var(--font-regular);
+  color: var(--text-muted);
+}
+
+.calendar-key-bar {
+  width: 20px;
+  height: 6px;
+  border-radius: var(--radius-full);
+}
+
+.calendar-key-bar.is-calories { background: var(--cal); }
+.calendar-key-bar.is-budget { background: var(--budget); }
+.calendar-key-bar.is-over { background: var(--over-stripes); }
+.calendar-key-bar.is-unknown { background: var(--unknown), var(--track); }
+
+.calendar-key-scale {
+  display: flex;
+  gap: 2px;
+}
+
+.calendar-key-scale > span,
+.calendar-key-day {
+  width: 11px;
+  height: 11px;
+  border-radius: var(--radius-xs);
+}
+
+.calendar-key-scale > span {
+  background: color-mix(in srgb, var(--cal) var(--share), var(--bg-surface));
+}
+
+.calendar-key-day {
+  background: var(--bg-surface);
+  box-shadow: inset 0 0 0 1px var(--border-control);
+}
+
+.calendar-key-day.is-over {
+  background: var(--over-stripes);
+  box-shadow: inset 0 0 0 1px var(--over);
+}
+
+/* ---- the line underneath ---- */
+
+.calendar-readout {
+  min-height: 3em; /* two lines, so pointing at a day never moves the popup */
+  margin: 0;
+  font-weight: var(--font-semibold);
+  font-size: var(--font-size-sm);
+  color: var(--text-navy);
+}
+
+.calendar-hint {
+  margin: -8px 0 0;
+  font-size: var(--font-size-2xs);
+  color: var(--text-muted);
+}
+
+/* A new month slides in from the side it came from (a short, small move). */
+.calendar-month.from-right,
+.calendar-year.from-right {
+  animation: calendar-in var(--motion-base) var(--ease-out);
+  --from: 14px;
+}
+
+.calendar-month.from-left,
+.calendar-year.from-left {
+  animation: calendar-in var(--motion-base) var(--ease-out);
+  --from: -14px;
+}
+
+@keyframes calendar-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from));
+  }
+}
+
+@media (max-width: 600px) {
+  .calendar-row {
+    grid-template-columns: 24px repeat(7, minmax(0, 1fr));
+    gap: 3px;
+  }
+
+  .calendar-day {
+    min-height: 44px;
+    padding: 5px 2px 6px;
+  }
+
+  .calendar-year {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+}

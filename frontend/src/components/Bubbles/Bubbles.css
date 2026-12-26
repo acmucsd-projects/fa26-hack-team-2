@@ -1,0 +1,352 @@
+.bubbles {
+  width: 100%;
+  max-width: 540px;
+}
+
+/* Holds the patterns; takes no space but must not be display: none. */
+.bubbles-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* The figures and their breakdown card. The page can cap its width. */
+.bubbles-stage {
+  position: relative;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.bubbles-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  justify-items: center;
+}
+
+/* ---- calories and budget: bubble <-> ring ---- */
+
+.morph-svg {
+  display: block;
+  height: auto;
+  overflow: visible;
+}
+
+.morph {
+  cursor: pointer;
+  outline: none;
+  transition: opacity var(--motion-base) var(--ease-out);
+}
+
+.morph.is-dimmed {
+  opacity: 0.4;
+}
+
+/* White outline with a shadow while its card is open. */
+.morph-halo {
+  fill: none;
+  stroke: var(--white);
+  stroke-width: 6;
+  opacity: 0;
+  filter: drop-shadow(0 6px 12px var(--shadow-ink));
+  transition: opacity var(--motion-base) var(--ease-out);
+}
+
+.morph.is-pinned .morph-halo {
+  opacity: 1;
+}
+
+.morph-focus {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 3;
+}
+
+.morph:focus-visible .morph-focus {
+  stroke: var(--text-navy);
+}
+
+.morph-percent,
+.morph-value,
+.morph-caption {
+  font-family: var(--font-main);
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.morph-percent {
+  fill: var(--white);
+  font-weight: var(--font-extrabold);
+}
+
+.morph-value {
+  fill: var(--text-navy);
+  font-weight: var(--font-extrabold);
+}
+
+.morph-value.is-over {
+  fill: var(--text-error);
+}
+
+.morph-caption {
+  fill: var(--text-muted);
+  font-weight: var(--font-semibold);
+}
+
+.morph-label {
+  fill: var(--text-navy);
+  font-family: var(--font-main);
+  font-weight: var(--font-extrabold);
+  font-size: 30px;
+  letter-spacing: 0.5px;
+  pointer-events: none;
+}
+
+/* ---- over 100%: a red outline, glow and badge ---- */
+
+.morph-over-outline {
+  fill: none;
+  stroke: var(--over);
+  stroke-width: 3.5;
+}
+
+.morph-badge rect {
+  fill: var(--over);
+  filter: drop-shadow(0 2px 4px var(--shadow-ink));
+}
+
+.morph-badge text {
+  fill: var(--text-on-dark);
+  font-family: var(--font-main);
+  font-weight: var(--font-extrabold);
+  font-size: 12px;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.morph-over-glow {
+  fill: var(--over);
+}
+
+/* ---- macros: three nested rings and a legend ---- */
+
+.macro-figure {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  transition: opacity var(--motion-base) var(--ease-out);
+}
+
+.macro-figure.is-dimmed,
+.bubbles.has-pinned .macro-legend {
+  opacity: 0.4;
+}
+
+.macro-svg {
+  display: block;
+  height: auto;
+}
+
+.macro-ring {
+  transition: opacity var(--motion-base) var(--ease-out);
+}
+
+.macro-ring.is-dimmed {
+  opacity: 0.3;
+}
+
+.macro-arc {
+  transition: stroke-dasharray var(--motion-sheet) var(--ease-out);
+}
+
+.macro-letter {
+  fill: var(--white);
+  font-family: var(--font-main);
+  font-weight: var(--font-extrabold);
+  font-size: 12px;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.macro-letter-dark {
+  fill: var(--text-ink);
+}
+
+.macro-legend {
+  justify-self: start;
+  padding-left: var(--space-1);
+  transition: opacity var(--motion-base) var(--ease-out);
+}
+
+.macro-legend ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.macro-legend li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 10px 4px 4px;
+  border-radius: var(--radius-md);
+  transition: background var(--motion-fast) var(--ease-out);
+}
+
+.macro-legend li.is-active {
+  background: var(--bg-surface);
+}
+
+.macro-dot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-full);
+  font-weight: var(--font-extrabold);
+  font-size: 11px;
+  color: var(--white);
+}
+
+.macro-legend li:nth-child(2) .macro-dot {
+  color: var(--text-ink);
+}
+
+.macro-name {
+  display: block;
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-md);
+  color: var(--text-navy);
+}
+
+.macro-value {
+  display: block;
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.macro-note {
+  max-width: 190px;
+  margin: var(--space-3) 0 0;
+  font-size: var(--font-size-2xs);
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+
+/* ---- breakdown card ---- */
+
+.bubble-popup {
+  position: absolute;
+  z-index: 5;
+  width: min(270px, 62%);
+  padding: 18px 18px 14px;
+  background: var(--bg-card);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  animation: reveal-in var(--motion-base) var(--ease-out);
+}
+
+.bubble-popup-tag {
+  position: absolute;
+  top: -14px;
+  left: 16px;
+  padding: var(--space-1) var(--space-3);
+  background: var(--bg-card);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-sm);
+  font-weight: var(--font-extrabold);
+  font-size: var(--font-size-sm);
+  color: var(--text-navy);
+}
+
+.bubble-popup-big {
+  margin: 0 0 6px;
+  font-weight: var(--font-extrabold);
+  font-size: var(--font-size-6xl);
+  line-height: 1.1;
+  color: var(--text-navy);
+}
+
+.bubble-popup-big span {
+  font-weight: var(--font-medium);
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+.bubble-popup-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 3px 0;
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+.bubble-popup-row span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bubble-popup-row span:last-child {
+  flex-shrink: 0;
+  font-weight: var(--font-bold);
+  color: var(--text-navy);
+}
+
+.bubble-popup-row-strong span:first-child {
+  font-weight: var(--font-bold);
+  color: var(--text-navy);
+}
+
+.bubble-popup hr {
+  margin: 6px 0;
+  border: none;
+  border-top: 2px solid var(--action-secondary);
+}
+
+.bubble-popup-note {
+  margin: 6px 0 0;
+  font-size: var(--font-size-2xs);
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+
+/* Narrow screens: the card sits under the figures instead of on top. */
+@media (max-width: 900px) {
+  .bubble-popup {
+    position: static;
+    width: 100%;
+    margin: 18px 0 8px;
+  }
+}
+
+/* Legend rows and rings open the macro's breakdown. */
+.macro-legend-button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  margin: -4px -10px -4px -4px;
+  padding: 4px 10px 4px 4px;
+  background: none;
+  border: none;
+  border-radius: inherit;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.macro-ring.is-clickable {
+  cursor: pointer;
+}

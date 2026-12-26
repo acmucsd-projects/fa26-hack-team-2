@@ -1,76 +1,198 @@
-.dashboard {
-  width: 100%;
-  min-height: 100vh;
-  /* the sides grow on wide screens so the content stays 1344px wide */
-  padding: 48px max(48px, calc((100% - 1344px) / 2));
-  background: var(--bg-canvas);
-  font-family: var(--font-main);
-}
+/* layout of the home screen. */
 
-.dashboard-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  margin-bottom: 24px;
-}
-
-.dashboard-heading {
+.app {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  line-height: normal;
+  gap: 14px;
+  max-width: 1340px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 28px 46px 16px;
 }
 
-.dashboard-title {
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.app-title {
+  margin: 0;
   font-weight: var(--font-extrabold);
   font-size: var(--font-size-7xl);
+  line-height: 1.2;
   color: var(--text-navy);
 }
 
-.dashboard-subtitle {
-  margin: 0;
-  font-weight: var(--font-medium);
+.app-title-short {
+  display: none;
+}
+
+.app-subtitle {
+  margin: 2px 0 0;
   font-size: var(--font-size-base);
   color: var(--text-muted);
 }
 
-.dashboard-content {
+.app-main {
   display: grid;
-  grid-template-columns: minmax(0, 864fr) minmax(320px, 440fr);
-  gap: 24px 40px;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   align-items: center;
+  gap: 40px;
+  flex: 1;
 }
 
-.dashboard-section-week-strip {
-  grid-column: 1 / -1;
+.app-main .bubbles {
+  justify-self: center;
+  margin: 0 auto;
 }
 
-.dashboard-actions {
+/* The v2 designs are wider than the current bubbles (as in the low fidelities). */
+/* With a receipt, both columns start at the top and Dashboard.jsx sets the side
+   column's top margin: centred beside the figure, rising a little as the
+   receipt grows, and still once the receipt folds (see sideOffset). */
+.app-main.is-receipt,
+.app-main.is-lunchbox-receipt {
+  align-items: start;
+}
+
+@media (min-width: 901px) {
+  .app-main.is-tray,
+  .app-main.is-lunchbox,
+  .app-main.is-receipt,
+  .app-main.is-lunchbox-receipt {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  }
+}
+
+/* Sized from the window height so the week strip stays on screen. */
+.app-main .bubbles-stage {
+  max-width: clamp(300px, 64dvh, 560px);
+}
+
+.app-side {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-}
-
-.dashboard-actions .button {
+  gap: var(--space-3);
   width: 100%;
+  max-width: 440px;
+  justify-self: center;
 }
 
-@media (max-width: 1100px) {
-  .dashboard {
-    padding: 24px;
+/* The profile menu opens under its button; keep it above the bubbles. */
+.app-header .profile-menu {
+  z-index: 10;
+  flex-shrink: 0;
+}
+
+@media (max-width: 900px) {
+  .app {
+    padding: 24px 16px 20px;
   }
 
-  .dashboard-content {
-    grid-template-columns: 1fr;
+  .app-title {
+    font-size: var(--font-size-5xl);
+  }
+
+  .app-main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+
+  .app-main .bubbles-stage {
+    max-width: 480px;
+  }
+
+  .app-side {
+    max-width: 540px;
   }
 }
 
-.dashboard-status {
-  min-height: 100vh;
-  margin: 0;
-  padding: 48px;
-  background: var(--bg-canvas);
-  font-family: var(--font-main);
-  color: var(--text-muted);
+/* ---- while the sign-in check runs (DashboardSkeleton) ----
+   Same grid as the real page, so nothing jumps when it arrives. */
+.app-skeleton .app-header > div {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.app-skeleton-title {
+  width: min(320px, 70vw);
+  height: 34px;
+}
+
+.app-skeleton-subtitle {
+  width: min(240px, 55vw);
+  height: 16px;
+}
+
+.app-skeleton-profile {
+  width: 150px;
+  height: 46px;
+  border-radius: var(--radius-full);
+}
+
+.app-skeleton-figure {
+  width: 100%;
+  aspect-ratio: 1.9;
+  max-height: 52svh;
+  border-radius: var(--radius-2xl);
+}
+
+.app-skeleton-button {
+  height: 64px;
+  border-radius: var(--radius-lg);
+}
+
+.app-skeleton-receipt {
+  height: 220px;
+  border-radius: var(--radius-md);
+}
+
+.app-skeleton-week {
+  height: 132px;
+  border-radius: var(--radius-xl);
+}
+
+/* While the Add food panel is open on a wide screen, the lunchbox folds into a
+   narrow column beside it (LunchTray's `compact`, placed inside the stage; see
+   addFoodFrame in Dashboard.jsx). The older bubbles design can't fold, so it
+   shrinks toward its left edge instead. */
+.app-main .look-stage {
+  position: relative;
+}
+
+@media (min-width: 901px) {
+  .app-main.is-current .look-stage {
+    transform-origin: left center;
+    transition: transform var(--motion-sheet) var(--ease-out);
+  }
+
+  .app-main.is-current.is-adding .look-stage {
+    transform: scale(var(--add-scale, 0.6));
+  }
+}
+
+/* Phones: the date and the profile button share the top row without running
+   past the screen's edge; a long name is cut short. */
+@media (max-width: 480px) {
+  .app-title {
+    font-size: var(--font-size-4xl);
+  }
+
+  .app-title-long {
+    display: none;
+  }
+
+  .app-title-short {
+    display: inline;
+  }
+
+  .app-header .profile-menu-name {
+    max-width: 26vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }

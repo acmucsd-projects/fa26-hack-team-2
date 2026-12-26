@@ -6,7 +6,7 @@
   width: 100%;
   padding: 10px 12px 12px;
   border: none;
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   font-family: var(--font-main);
   cursor: pointer;
 }
@@ -26,14 +26,15 @@
   flex-direction: column;
   gap: 5px;
   width: 100%;
-  padding-top: 4px;
+  padding-top: var(--space-1);
 }
 
 .day-tile-bar {
   position: relative;
   height: 8px;
-  border-radius: var(--radius-xs);
   overflow: hidden;
+  background: var(--bar-track);
+  border-radius: var(--radius-xs);
 }
 
 .day-tile-fill {
@@ -43,11 +44,19 @@
   height: 100%;
 }
 
-.day-tile-bar-calories { background: var(--bar-calories-track); }
-.day-tile-bar-calories .day-tile-fill { background: var(--bubble-teal); }
+/* Teal calories and blue budget, as everywhere. Over the goal it's red and
+   striped; with unknown amounts the rest of the bar is hatched. */
+.is-calories .day-tile-fill { background: var(--cal); }
+.is-budget .day-tile-fill { background: var(--budget); }
+.day-tile-bar.is-over .day-tile-fill { background: var(--over-stripes); }
+.day-tile-bar.is-unknown { background: var(--unknown), var(--bar-track); }
 
-.day-tile-bar-budget { background: var(--bubble-coral); }
-.day-tile-bar-budget .day-tile-fill { background: var(--bubble-blue); }
+/* As tall as the two bars. */
+.day-tile-missing {
+  height: 21px;
+  font-weight: var(--font-bold);
+  line-height: 21px;
+}
 
 .day-tile-past {
   background: var(--tile-past);
@@ -64,11 +73,8 @@
   color: var(--text-future);
 }
 
-.day-tile-future .day-tile-bar {
-  background: var(--bar-future);
-}
-
+/* the day being planned */
 .day-tile-selected {
-  outline: 3px solid var(--action-primary);
+  outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
 }

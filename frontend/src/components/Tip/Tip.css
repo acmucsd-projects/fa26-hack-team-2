@@ -1,0 +1,67 @@
+/* A label that glides along a chart (see Tip.jsx). Above popups; never in the
+   way of the pointer. */
+.tip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 30;
+  background: var(--bg-toast);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+  color: var(--text-on-dark);
+  font-family: var(--font-main);
+  pointer-events: none;
+  animation: reveal-in var(--motion-fast) var(--ease-out);
+  transition: transform var(--motion-base) var(--ease-out);
+}
+
+.tip.is-placing,
+.tip.is-placing::after {
+  transition: none;
+}
+
+/* The point under it, which stays on the mark even at the window's edge. */
+.tip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 10px;
+  height: 5px;
+  margin: -0.5px 0 0 -5px;
+  background: inherit;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform: translateX(var(--point));
+  transition: transform var(--motion-base) var(--ease-out);
+}
+
+.tip.is-below::after {
+  top: -4.5px;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.tip-content {
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  max-width: min(260px, calc(100vw - 16px));
+  padding: 6px 11px 7px;
+  line-height: 1.3;
+}
+
+.tip-title {
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.tip-note {
+  font-weight: var(--font-semibold);
+  font-size: var(--font-size-2xs);
+}
+
+@media (forced-colors: active) {
+  .tip {
+    border: 2px solid CanvasText;
+  }
+}

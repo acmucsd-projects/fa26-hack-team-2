@@ -1,0 +1,708 @@
+.add-food-day {
+  align-self: flex-start;
+  padding: 5px 14px;
+  background: var(--action-secondary);
+  border-radius: var(--radius-full);
+  font-weight: var(--font-semibold);
+  font-size: var(--font-size-sm);
+  color: var(--text-navy);
+}
+
+/* ---- search bar ---- */
+
+.add-food-search {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.add-food-search input {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-control);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-lg);
+  color: var(--text-navy);
+}
+
+.add-food-search input::placeholder {
+  color: var(--text-muted);
+}
+
+.add-food-search input:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 0;
+}
+
+.add-food-filter-toggle {
+  flex-shrink: 0;
+  padding: 0 var(--space-4);
+  background: var(--action-secondary);
+  border: none;
+  border-radius: var(--radius-md);
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-md);
+  color: var(--text-navy);
+  cursor: pointer;
+}
+
+.add-food-filter-toggle.is-open {
+  background: var(--action-primary);
+  color: var(--text-on-dark);
+}
+
+/* ---- filters ---- */
+
+.add-food-filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: 14px 16px;
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+}
+
+.add-food-label {
+  margin: 0 0 var(--space-2);
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.add-food-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 6px; /* room for each chip's 44px */
+}
+
+.add-food-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: var(--space-1) var(--space-3);
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-control);
+  border-radius: var(--radius-full);
+  font-weight: var(--font-semibold);
+  font-size: var(--font-size-sm);
+  color: var(--text-navy);
+  cursor: pointer;
+}
+
+.add-food-chip.is-on {
+  background: var(--action-primary);
+  border-color: var(--action-primary);
+  color: var(--text-on-dark);
+}
+
+/* The filters that are on, under the search box: one line, which scrolls. */
+.add-food-active {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  margin: -6px 0;
+  padding: 6px 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  > * {
+    flex-shrink: 0;
+    align-self: center;
+  }
+
+  .add-food-link {
+    margin-left: 6px;
+  }
+}
+
+.add-food-link {
+  align-self: flex-start;
+  padding: 2px 0;
+  background: none;
+  border: none;
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-sm);
+  color: var(--text-link);
+  cursor: pointer;
+}
+
+.add-food-location {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* The picked dining hall, where its row lands (see pickLocation). */
+.hall-header {
+  position: relative;
+  z-index: 1; /* over the list while it glides up */
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 8px 14px 8px 12px;
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  color: var(--text-navy);
+}
+
+/* Its stations wait for it to land. */
+.hall-header + * {
+  animation: reveal-in var(--motion-base) var(--ease-out) var(--motion-fast) backwards;
+}
+
+.hall-header .add-food-link {
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.hall-header .hall-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Narrow: the way back gets its own line, so the hall's name fits. */
+@media (max-width: 600px) {
+  .hall-header {
+    flex-wrap: wrap;
+    row-gap: var(--space-1);
+  }
+
+  .hall-header .add-food-link {
+    order: -1;
+    width: 100%;
+    text-align: left;
+  }
+}
+
+/* ---- scrolling body ---- */
+
+.add-food-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 120px;
+  margin: 0 -8px;
+  padding: 0 var(--space-2) var(--space-1);
+  overflow-y: auto;
+}
+
+.add-food-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A dining hall's menu: the first rows rise in one after another. */
+.add-food-list.is-arriving > li {
+  animation: menu-row-in var(--motion-sheet) var(--ease-out) backwards;
+}
+
+.add-food-list.is-arriving > li:nth-child(2) { animation-delay: var(--motion-step); }
+.add-food-list.is-arriving > li:nth-child(3) { animation-delay: calc(var(--motion-step) * 2); }
+.add-food-list.is-arriving > li:nth-child(4) { animation-delay: calc(var(--motion-step) * 3); }
+.add-food-list.is-arriving > li:nth-child(5) { animation-delay: calc(var(--motion-step) * 4); }
+
+@keyframes menu-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+.add-food-status {
+  margin: 0 0 var(--space-2);
+  font-weight: var(--font-semibold);
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+.add-food-note {
+  margin: -4px 0 8px;
+  font-size: var(--font-size-2xs);
+  color: var(--text-muted);
+}
+
+.add-food-error {
+  color: var(--text-error);
+  font-weight: var(--font-bold);
+}
+
+.add-food-empty {
+  margin: var(--space-4) 0;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.add-food-more {
+  margin-top: 10px;
+  padding: var(--space-3);
+  background: var(--action-secondary);
+  border: none;
+  border-radius: var(--radius-lg);
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-md);
+  color: var(--text-navy);
+  cursor: pointer;
+}
+
+/* ---- dining hall rows ---- */
+
+/* Placeholder rows while the dining halls load: the real row's padding and
+   icon, with two bars where the name and the details go. */
+.hall-skeleton {
+  cursor: default;
+}
+
+.hall-skeleton .hall-text {
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+}
+
+.hall-skeleton-icon {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+}
+
+.hall-skeleton-name {
+  width: 45%;
+  height: 14px;
+}
+
+.hall-skeleton-detail {
+  width: 70%;
+  height: 10px;
+}
+
+.hall-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: 10px 14px 10px 12px;
+  background: var(--bg-card);
+  border: none;
+  border-radius: var(--radius-lg);
+  text-align: left;
+  color: var(--text-navy);
+  cursor: pointer;
+}
+
+.hall-row:hover {
+  background: var(--action-secondary);
+}
+
+.hall-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  background: var(--action-secondary);
+  border-radius: var(--radius-full);
+}
+
+.hall-row:hover .hall-icon {
+  background: var(--bg-card);
+}
+
+.hall-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.hall-name {
+  font-weight: var(--font-semibold);
+  font-size: var(--font-size-lg);
+}
+
+.hall-detail {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.hall-open {
+  flex-shrink: 0;
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-2xs);
+  color: var(--text-muted);
+}
+
+.hall-open.is-open {
+  color: var(--status-ok);
+}
+
+.hall-chevron {
+  flex-shrink: 0;
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-2xl);
+  line-height: 1;
+}
+
+/* ---- food rows ---- */
+
+.food-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 10px 12px 10px 14px;
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+}
+
+.food-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.food-name {
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-base);
+  color: var(--text-navy);
+}
+
+.food-where {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.food-did-you-mean strong {
+  font-weight: var(--font-bold);
+  color: var(--text-navy);
+}
+
+/* "Did you mean this?": a one-line, light-blue strip across the top of the
+   card, apart from the item below it. Blue like the app's other quiet
+   controls, so it's noticed without looking like a warning. */
+.food-card {
+  overflow: hidden;
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+}
+
+.food-did-you-mean {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 5px 14px;
+  /* A step deeper than the popup's own background, so the strip reads as the
+     top of the card and not as a gap between cards. */
+  background: color-mix(in srgb, var(--action-secondary) 65%, var(--bg-card));
+  font-size: var(--font-size-2xs);
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+
+.food-did-you-mean svg {
+  flex-shrink: 0;
+  color: var(--text-link);
+}
+
+.food-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: var(--font-size-2xs);
+  color: var(--text-muted);
+}
+
+.food-tag {
+  padding: 1px 8px;
+  background: var(--bg-surface);
+  border-radius: var(--radius-full);
+  font-weight: var(--font-bold);
+  color: var(--text-navy);
+}
+
+.food-tag-diet {
+  background: var(--tint-ok);
+  color: var(--tint-ok-text);
+}
+
+.food-tag-warn {
+  background: var(--tint-warn);
+  color: var(--tint-warn-text);
+}
+
+.food-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+}
+
+.food-price {
+  font-weight: var(--font-extrabold);
+  font-size: var(--font-size-base);
+  color: var(--text-navy);
+}
+
+.food-cal {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.food-add {
+  flex-shrink: 0;
+  min-width: 82px;
+  padding: 9px 12px;
+  background: var(--action-primary);
+  border: none;
+  border-radius: var(--radius-md);
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-sm);
+  color: var(--text-on-dark);
+  cursor: pointer;
+}
+
+/* ---- tabs: Search menus / Custom item / My foods ---- */
+
+.add-food-tabs {
+  align-self: flex-start;
+}
+
+/* ---- filters: glass toggles and sliders ---- */
+
+.add-food-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 18px;
+}
+
+.add-food-filter-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.add-food-filter-wide {
+  grid-column: 1 / -1;
+}
+
+.add-food-filter-name {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.add-food-filter-name strong {
+  color: var(--text-navy);
+}
+
+.add-food-filter-item .glass-segmented {
+  background: var(--bg-surface);
+}
+
+.add-food-filter-item .glass-segment {
+  padding: 6px 10px;
+}
+
+@media (max-width: 560px) {
+  .add-food-filter-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.add-food-filter-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+
+/* ---- Custom item ---- */
+
+.custom-food {
+  gap: var(--space-3);
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0 -8px;
+  padding: 0 var(--space-2) var(--space-1);
+}
+
+.custom-food-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.custom-food-drink {
+  align-self: end;
+  padding-bottom: var(--space-3);
+}
+
+.custom-food-note {
+  margin: 0;
+}
+
+.custom-food-added {
+  margin: 0;
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-sm);
+  color: var(--status-ok);
+}
+
+.custom-food-submit {
+  width: 100%;
+}
+
+/* ---- My foods ---- */
+
+.food-tag-custom {
+  background: var(--tint-warn);
+  color: var(--tint-warn-text);
+}
+
+.food-forget {
+  padding: 0;
+  background: none;
+  border: none;
+  font-family: var(--font-main);
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-2xs);
+  color: var(--text-link);
+  cursor: pointer;
+}
+
+.food-forget:hover {
+  text-decoration: underline;
+}
+
+/* The box for a price that isn't known yet. */
+.food-price-field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-weight: var(--font-bold);
+  color: var(--text-muted);
+}
+
+.food-price-field input {
+  width: 9ch;
+  padding: var(--space-1) var(--space-2);
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-control);
+  border-radius: var(--radius-sm);
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-base);
+  color: var(--text-navy);
+}
+
+.food-price-field input::placeholder {
+  font-weight: var(--font-regular);
+  color: var(--text-muted);
+}
+
+@media (max-width: 480px) {
+  .custom-food-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .food-row {
+    flex-wrap: wrap;
+  }
+
+  .food-main {
+    flex-basis: 100%;
+  }
+
+  .food-side {
+    flex-direction: row;
+    gap: var(--space-2);
+    align-items: baseline;
+    flex: 1;
+  }
+}
+
+/* One height for all three tabs (the most the window allows, up to 820px),
+   so switching tabs never moves anything under the pointer. */
+.modal.modal-add-food {
+  height: min(820px, calc(100dvh - max(16px, 6dvh) - 16px));
+}
+
+/* Open filters scroll on their own when the popup is short (phones), so the
+   popup keeps its height and the results keep some room. */
+.add-food-filters {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+@media (max-width: 480px) {
+  .add-food-tabs .glass-segment {
+    padding: 6px 10px;
+  }
+}
+
+/* After a food is removed, "+ Add" comes back with a quick fade. */
+.food-add.is-back {
+  animation: reveal-in var(--motion-base) var(--ease-out);
+}
+
+/* ---- no scrollbar over the rows ----
+   A scrollbar drawn on top of the lists covered the right edge of the rows
+   (the price and the + Add button). The lists still scroll by wheel, touch,
+   trackpad and keyboard, and their faded top and bottom edges
+   (data-scroll-edge) show when there's more to see. */
+.add-food-body,
+.custom-food,
+.add-food-filters {
+  scrollbar-width: none;
+}
+
+.add-food-body::-webkit-scrollbar,
+.custom-food::-webkit-scrollbar,
+.add-food-filters::-webkit-scrollbar {
+  display: none;
+}
+
+/* The day and the tabs: stacked in the popup; side by side (tabs first) in
+   the wide side panel, whose height is the lunchbox's row, so the results get
+   more of it. */
+.add-food-context {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.modal-add-food.is-framed .add-food-context {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.modal-add-food.is-framed .add-food-day,
+.modal-add-food.is-framed .add-food-tabs {
+  align-self: center;
+}
+
+/* Tabs first; on a narrower panel the day wraps under them, on the left. */
+.modal-add-food.is-framed .add-food-tabs {
+  order: -1;
+}

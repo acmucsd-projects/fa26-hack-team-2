@@ -1,79 +1,123 @@
 .modal-overlay {
   position: fixed;
   inset: 0;
-  z-index: 100;
+  z-index: 20;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: var(--space-4);
   background: var(--bg-overlay);
+}
+
+.modal-overlay.is-top {
+  align-items: flex-start;
+  padding-top: max(16px, 6dvh);
+}
+
+.modal-overlay.is-top .modal {
+  max-height: calc(100dvh - max(16px, 6dvh) - 16px);
 }
 
 .modal {
   display: flex;
   flex-direction: column;
+  gap: 14px;
   width: 100%;
-  max-height: calc(100svh - 32px);
-  padding: 22px 22px 20px;
+  max-width: 540px;
+  max-height: calc(100dvh - 32px);
+  padding: 26px 28px;
   background: var(--bg-surface);
-  border-radius: var(--radius-5xl);
-  box-shadow: var(--shadow-lg);
-  font-family: var(--font-main);
-  color: var(--text-navy);
-  text-align: left;
+  border-radius: var(--radius-2xl);
+  box-shadow:
+    inset 0 1px 0 var(--edge-highlight),
+    var(--shadow-lg);
+  outline: none;
 }
 
 .modal-header {
   display: flex;
-  align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 14px;
+  align-items: flex-start;
+  gap: var(--space-4);
 }
 
 .modal-title {
-  font-size: var(--font-size-5xl);
+  margin: 0;
   font-weight: var(--font-extrabold);
+  font-size: var(--font-size-5xl);
+  color: var(--text-navy);
 }
 
 .modal-subtitle {
-  margin-top: 8px;
+  margin: 2px 0 0;
+  font-size: var(--font-size-md);
+  color: var(--text-muted);
 }
 
 .modal-close {
-  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
   padding: 0;
+  background: var(--action-secondary);
   border: none;
   border-radius: var(--radius-full);
-  background: var(--action-secondary);
   color: var(--text-navy);
-  font-size: var(--font-size-2xl);
-  line-height: 1;
   cursor: pointer;
 }
 
-.modal-body {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  scrollbar-width: none;
+/* ---- "modal-sheet": on phones, a sheet at the bottom ----
+   Inset from the edges, under the thumb (the calendar, the breakdowns, the
+   receipt). */
+@media (max-width: 600px) {
+  .modal-overlay:has(.modal-sheet) {
+    align-items: flex-end;
+    padding: 8px 8px max(8px, env(safe-area-inset-bottom));
+  }
+
+  .modal {
+    padding: 20px 16px;
+  }
+
+  .modal.modal-sheet {
+    max-height: 88dvh;
+  }
 }
 
-.modal-body::-webkit-scrollbar {
-  display: none;
+/* ---- placement="side": a panel down the right on wide screens ----
+   Same width as the page's right-hand column (the + Add food button and the
+   receipt), so it covers that column and leaves the lunchbox in view, under
+   a lighter dim. Narrow screens keep the "top" popup. */
+@media (min-width: 901px) {
+  .modal-overlay.is-side {
+    justify-content: flex-end;
+    align-items: stretch;
+    padding: var(--space-4);
+    background: var(--bg-overlay-side);
+  }
+
+  .modal-overlay.is-side .modal {
+    width: min(480px, 38vw);
+    height: auto;
+    max-height: none;
+  }
 }
 
-.modal-footer {
-  margin-top: 14px;
+/* With a frame (Modal's `frame`): placed exactly where the page asks, e.g.
+   Add food over the right-hand column, between the controls above the
+   lunchbox and the week strip below it. */
+.modal.is-framed {
+  position: fixed;
+  max-width: none;
+  max-height: none;
+  margin: 0;
 }
 
-.modal button:focus-visible,
-.modal input:focus-visible {
-  outline: 3px solid var(--bubble-blue);
-  outline-offset: 2px;
+/* The receipt's sticker hangs past the right-hand column, so it would peek
+   out beside the Add food panel: it steps out while the panel is open. */
+body:has(.modal-add-food.is-framed) .receipt-sticker {
+  visibility: hidden;
 }

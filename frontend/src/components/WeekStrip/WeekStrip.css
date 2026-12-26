@@ -5,34 +5,36 @@
   width: 100%;
   padding: 14px 24px;
   background: var(--bg-surface);
-  border-radius: var(--radius-4xl);
+  border-radius: var(--radius-xl);
   font-family: var(--font-main);
   box-sizing: border-box;
 }
 
+/* The week | "Jump to today", on another day | the week's budget | the key.
+   The button's column is always there, so nothing moves when it shows. */
 .week-strip-header {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: max-content minmax(148px, 2fr) minmax(250px, 320px) minmax(var(--space-5), 1fr) max-content;
   align-items: center;
 }
 
 .week-strip-nav {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .week-strip-arrow {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   padding: 0;
   background: var(--action-secondary);
+  color: var(--text-icon);
   border: none;
   border-radius: var(--radius-full);
-  color: var(--text-icon);
   cursor: pointer;
 }
 
@@ -49,35 +51,310 @@
 }
 
 .week-strip-legend {
+  grid-column: -2;
   display: flex;
-  gap: 20px;
+  gap: var(--space-4);
 }
 
 .week-strip-legend-item {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   font-weight: var(--font-semibold);
   font-size: var(--font-size-sm);
   color: var(--text-muted);
 }
 
 .week-strip-swatch {
-  width: 26px;
+  width: 18px;
   height: 10px;
   border-radius: var(--radius-full);
 }
 
 .week-strip-swatch-calories {
-  background: linear-gradient(to right, var(--bubble-teal) 50%, var(--bar-calories-track) 50%);
+  background: var(--cal);
 }
 
 .week-strip-swatch-budget {
-  background: linear-gradient(to right, var(--bubble-blue) 50%, var(--bubble-coral) 50%);
+  background: var(--budget);
+}
+
+.week-strip-swatch-over {
+  background: var(--over-stripes);
+}
+
+.jump-today {
+  grid-column: 2;
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 7px 14px;
+  background: var(--action-secondary);
+  border: none;
+  border-radius: var(--radius-full);
+  font-family: var(--font-main);
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-xs);
+  color: var(--text-navy);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.jump-today:hover {
+  background: var(--action-secondary-hover);
 }
 
 .week-strip-days {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 12px;
+  gap: var(--space-3);
+}
+
+/* the weekly budget bar between the week title and the legend. */
+
+.week-budget {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  grid-column: 3;
+  margin: -6px 0;
+  padding: 8px 12px 10px;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-out);
+}
+
+.week-budget:hover,
+.week-budget:focus-visible {
+  background: var(--bg-card);
+}
+
+.week-budget-text {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-xs);
+  color: var(--text-navy);
+}
+
+.week-budget-left {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: var(--font-semibold);
+  color: var(--text-muted);
+}
+
+.week-budget-bar {
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  background: var(--bar-track);
+  border-radius: var(--radius-full);
+}
+
+.week-budget-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--budget);
+  border-radius: var(--radius-full);
+  transition: transform var(--motion-sheet) var(--ease-out);
+}
+
+.week-budget.is-over .week-budget-fill {
+  background: var(--over-stripes);
+}
+
+.week-budget.is-unknown .week-budget-bar {
+  background: var(--unknown), var(--bar-track);
+}
+
+.week-budget.is-over .week-budget-left {
+  color: var(--text-error);
+}
+
+/* No room for the key as well (the calendar has it too). */
+@media (min-width: 961px) and (max-width: 1239px) {
+  .week-strip-header {
+    grid-template-columns: max-content minmax(148px, 1fr) minmax(250px, 364px);
+  }
+
+  .week-strip-legend {
+    display: none;
+  }
+}
+
+/* The budget gets its own line. */
+@media (max-width: 960px) {
+  .week-strip-header {
+    grid-template-columns: max-content minmax(0, 1fr) max-content;
+    gap: var(--space-2);
+  }
+
+  .week-budget {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin: -6px -12px;
+  }
+}
+
+/* The button takes the key's place. */
+@media (min-width: 601px) and (max-width: 800px) {
+  .jump-today {
+    justify-self: end;
+  }
+
+  .week-strip-header:has(.jump-today) .week-strip-legend {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .week-strip {
+    padding: 14px 12px;
+  }
+
+  .week-strip-days {
+    gap: 6px;
+  }
+
+  .day-tile {
+    padding: 8px 4px 10px;
+  }
+}
+
+/* ---- on phones, a floating glass bar (see WeekStrip.jsx) ---- */
+@media (max-width: 600px) {
+  .week-strip {
+    position: sticky;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    z-index: 15;
+    background: var(--glass-bar);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-2xl);
+    clip-path: inset(-48px 0 0 round var(--radius-2xl)); /* room above for "Jump to today" */
+    transition: clip-path var(--motion-sheet) var(--ease-out);
+  }
+
+  .week-strip-header {
+    transition: opacity var(--motion-base) var(--ease-out);
+  }
+
+  /* Seven days, each wide enough for a finger. */
+  .week-strip {
+    padding-inline: 10px;
+  }
+
+  .week-strip-days {
+    gap: var(--space-1);
+  }
+
+  .day-tile-selected {
+    outline-width: 2px;
+    outline-offset: 1px;
+  }
+
+  /* No room for the key here; the calendar has it. */
+  .week-strip-legend {
+    display: none;
+  }
+
+  .week-strip-header {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .jump-today {
+    position: absolute;
+    bottom: calc(100% + var(--space-2)); /* floating just above the bar */
+    left: 50%;
+    translate: -50%;
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* At the end of the page, it doesn't cover the last line above it. */
+  .app-main:has(+ .week-strip .jump-today) {
+    margin-bottom: 34px;
+  }
+
+  /* Minimized: only the day tiles show; the rest is clipped away (its space
+     stays, so nothing on the page moves). */
+  .week-strip.is-minimized {
+    clip-path: inset(var(--tuck) 0 0 0 round var(--radius-2xl));
+  }
+
+  .week-strip.is-minimized .week-strip-header {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+/* "This week" and its dates are one button that opens the calendar. */
+.week-strip-open {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin: -4px -6px;
+  padding: 4px 10px 4px 6px;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-full);
+  font-family: var(--font-main);
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-out);
+}
+
+.week-strip-open:hover,
+.week-strip-open:focus-visible {
+  background: var(--bg-card);
+}
+
+.week-strip-open-icon {
+  align-self: center;
+  color: var(--text-muted);
+}
+
+/* ---- moving between weeks (see WeekStrip.jsx and useSwipe.js) ----
+   The tiles hold still; their dates and bars slip in from the new week's side.
+   --drag: how far the week is being pulled right now. */
+.week-strip-pages {
+  --drag: 0px;
+  touch-action: pan-y; /* sideways is ours; up and down scrolls the page */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.week-strip-pages > .week-strip-days {
+  transform: translateX(var(--drag));
+  transition: transform var(--motion-base) var(--ease-out);
+}
+
+.week-strip-pages.is-dragging > .week-strip-days {
+  transition: none;
+}
+
+.week-strip .is-forward { --side: 1; }
+.week-strip .is-back { --side: -1; }
+
+.week-strip-range.is-forward,
+.week-strip-range.is-back {
+  display: inline-block;
+}
+
+.week-strip-days:is(.is-forward, .is-back) :is(.day-tile-date, .day-tile-bars),
+.week-strip-range:is(.is-forward, .is-back) {
+  animation: week-slip var(--motion-fast) var(--ease-out);
+}
+
+@keyframes week-slip {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--side) * 10px));
+  }
 }

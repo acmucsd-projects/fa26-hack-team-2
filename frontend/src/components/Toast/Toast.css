@@ -1,0 +1,108 @@
+.app-toast-area {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+
+.app-toast {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 48px;
+  max-width: min(560px, calc(100vw - 32px));
+  padding: 6px 20px;
+  background: var(--bg-toast);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-sm);
+  line-height: 1.35;
+  color: var(--text-on-dark);
+  pointer-events: auto;
+  animation: toast-in var(--motion-base) var(--ease-out);
+}
+
+.app-toast.is-leaving {
+  animation: toast-out var(--motion-sheet-out) var(--ease-exit) forwards;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.app-toast-text {
+  min-width: 0;
+}
+
+.app-toast-undo {
+  min-height: 32px;
+  margin-right: -10px;
+  padding: 4px 14px;
+  background: var(--white);
+  border: none;
+  border-radius: var(--radius-full);
+  font-weight: var(--font-extrabold);
+  font-size: var(--font-size-sm);
+  color: var(--text-ink);
+  cursor: pointer;
+}
+
+.app-toast-icon {
+  flex-shrink: 0;
+  margin-left: -8px;
+  fill: none;
+  stroke: var(--white);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The check draws itself. */
+.app-toast-check {
+  stroke-dasharray: 1;
+  animation: toast-check var(--motion-sheet) var(--ease-out) var(--motion-fast) backwards;
+}
+
+@keyframes toast-check {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+.app-toast-icon-disc {
+  stroke: none;
+}
+
+.app-toast-icon-dot {
+  fill: var(--white);
+  stroke: none;
+}
+
+.is-success .app-toast-icon-disc {
+  fill: var(--toast-ok);
+}
+
+.is-info .app-toast-icon-disc {
+  fill: var(--action-primary);
+}
+
+.is-error .app-toast-icon-disc {
+  fill: var(--over);
+}

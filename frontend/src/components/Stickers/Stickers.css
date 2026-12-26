@@ -1,0 +1,30 @@
+.sticker {
+  position: absolute;
+  z-index: 3;
+  display: block;
+  width: 44px;
+  height: 44px;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px var(--shadow-ink));
+}
+
+.sticker svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Stuck on at an angle, like a real sticker. */
+.sticker-smiley svg {
+  transform: rotate(-8deg);
+}
+
+.sticker-star svg {
+  transform: rotate(12deg);
+}
+
+/* All macros hit: the star lights up. */
+.sticker-star.is-shining svg {
+  transform: rotate(30deg) scale(1.1);
+  transition: transform var(--motion-base) var(--ease-out);
+}

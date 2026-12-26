@@ -1,0 +1,86 @@
+.qty {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-shrink: 0;
+}
+
+/* − and + (and remove): the same button everywhere (Settings, a meal's popup,
+   guesses too), with a 44px reach (index.css). */
+.step-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: var(--action-secondary);
+  border: none;
+  border-radius: var(--radius-full);
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-xl);
+  line-height: 1;
+  color: var(--text-navy);
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
+}
+
+.step-btn:hover:not(:disabled) {
+  background: var(--action-secondary-hover);
+}
+
+.step-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.qty-remove {
+  margin-left: var(--space-2);
+  color: var(--text-error);
+}
+
+.step-btn.qty-remove:hover {
+  background: var(--action-danger);
+  color: var(--white);
+}
+
+.qty-count {
+  display: inline-block;
+  overflow: hidden;
+  min-width: 28px;
+  text-align: center;
+  font-family: var(--font-main);
+  font-weight: var(--font-extrabold);
+  font-size: var(--font-size-base);
+  color: var(--text-navy);
+}
+
+/* The count rolls with the press: up for +, down for −. */
+.qty-roll-up,
+.qty-roll-down {
+  display: inline-block;
+}
+
+.qty-roll-up {
+  animation: qty-roll-up var(--motion-fast) var(--ease-out);
+}
+
+.qty-roll-down {
+  animation: qty-roll-down var(--motion-fast) var(--ease-out);
+}
+
+@keyframes qty-roll-up {
+  from {
+    opacity: 0;
+    transform: translateY(60%);
+  }
+}
+
+@keyframes qty-roll-down {
+  from {
+    opacity: 0;
+    transform: translateY(-60%);
+  }
+}
+
