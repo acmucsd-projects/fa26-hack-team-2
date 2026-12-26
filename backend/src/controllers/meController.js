@@ -21,7 +21,7 @@ async function profile(req, res) {
     res.json({ data: await userService.getProfile(req.userId) });
 }
 
-// PATCH /api/me { name?, phone?, goals?, budget?, balanceCents? }
+// PATCH /api/me { name?, phone?, goals?, budget?, balanceCents?, diningPlan? }
 async function updateProfile(req, res) {
     res.json({ data: await userService.updateProfile(req.userId, parseProfileUpdate(req.body)) });
 }
