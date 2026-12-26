@@ -4,8 +4,21 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="light only" />
-    <title>frontend</title>
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // The look before the first paint (see src/lib/theme.js, which takes over).
+      try {
+        var theme = localStorage.getItem('ht2-theme')
+        var contrast = localStorage.getItem('ht2-contrast')
+      } catch (e) {}
+      if (theme !== 'light' && theme !== 'dark') theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+      if (contrast !== 'standard' && contrast !== 'high') contrast = matchMedia('(prefers-contrast: more)').matches ? 'high' : 'standard'
+      if (matchMedia('(forced-colors: active)').matches) contrast = 'high'
+      document.documentElement.dataset.theme = theme
+      document.documentElement.style.colorScheme = theme
+      document.documentElement.dataset.contrast = contrast
+    </script>
+    <title>Meal planner</title>
   </head>
   <body>
     <div id="root"></div>

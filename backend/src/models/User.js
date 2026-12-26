@@ -3,7 +3,7 @@
 // milligrams, money in cents. The password is only ever stored hashed.
 // An account has a password, a Google id (google_id), or both.
 const { Schema, model } = require("mongoose");
-const { SCHEMA_VERSION } = require("../constants/tags");
+const { DINING_PLANS, SCHEMA_VERSION } = require("../constants/tags");
 const { version, amount, schemaOptions } = require("./shared");
 
 // Same patterns as the database rules.
@@ -22,9 +22,9 @@ const userSchema = new Schema({
     // scrypt hash, see auth/password.js. Left out for an account that only
     // signs in with Google; every account has a password or a google_id.
     password: { type: String, required() { return !this.google_id; } },
-    // PROPOSED (test databases only): Google's id for the person ("sub" in the
-    // ID token), set once they sign in with Google. Matched on instead of the
-    // email, which can change on a Google account.
+    // Google's id for the person ("sub" in the ID token), set once they sign
+    // in with Google. Matched on instead of the email, which can change on a
+    // Google account.
     google_id: { type: String },
     contact: {
         email: { type: String, required: true, trim: true, lowercase: true, match: EMAIL },
@@ -38,6 +38,9 @@ const userSchema = new Schema({
     },
     finances: {
         balance: amount, // dining dollars left, cents
+        // The dining plan the student picked. Left out when they set their own
+        // budget instead. The budget itself is always in `goals`.
+        plan: { type: String, enum: DINING_PLANS },
         goals: {
             type: new Schema({ daily: amount, weekly: amount, monthly: amount, yearly: amount }, { _id: false, minimize: false }),
             required: true,

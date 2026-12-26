@@ -1,0 +1,431 @@
+/* Design v3E: the day's meals as a till receipt, in place of the meal list.
+   The lines work like the list's rows: hover for − / + / remove, click to edit. */
+
+/* The paper is light in dark mode too, so what sits on it keeps the light
+   colours: the names below are set back to their light values here. */
+.receipt,
+.modal.modal-receipt {
+  --receipt-ink: #1f2b45;
+  --receipt-faint: #59637d;
+  --receipt-green: #0f6e57;
+  --receipt-over: #b5213a; /* 4.5:1+ on the paper, light and dark */
+  --text-navy: #243b6b;
+  --text-muted: #536285;
+  --text-link: #3f5f9e;
+  --text-error: #b3294e;
+  --action-secondary: #c5d3ee;
+  --action-secondary-hover: #b6c7ea;
+  --bg-card: #ffffff;
+  --focus-ring: #3f5f9e;
+  --track: var(--shadow-ink);
+  color-scheme: light;
+}
+
+.receipt {
+  position: relative;
+  width: 100%;
+  /* Shadow around the torn edge too (box-shadow would follow the box). */
+  filter: drop-shadow(0 6px 14px var(--shadow-ink));
+}
+
+.receipt-paper {
+  --tooth: 12px;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 18px calc(16px + var(--tooth) / 2);
+  background: var(--receipt-paper);
+  font-family: var(--font-receipt);
+  font-size: var(--font-size-2xs);
+  color: var(--receipt-ink);
+  /* The torn bottom edge: a row of small teeth. */
+  -webkit-mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth) / 2) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--tooth) calc(var(--tooth) / 2) repeat-x;
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth) / 2) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--tooth) calc(var(--tooth) / 2) repeat-x;
+  /* It comes out from the top when it first appears. */
+  animation: receipt-print var(--motion-count) var(--ease-out);
+}
+
+@keyframes receipt-print {
+  from {
+    clip-path: inset(0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+.receipt-head,
+.receipt-total,
+.receipt-budget,
+.receipt-left,
+.receipt-line-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.receipt-head {
+  padding-bottom: 10px;
+  border-bottom: 1.5px dashed var(--receipt-dash);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.receipt-head > span:last-child {
+  flex-shrink: 0;
+  font-weight: 400;
+  color: var(--receipt-faint);
+}
+
+/* Saved, saving, not saved. */
+.receipt-storage {
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--receipt-faint);
+  transition: color var(--motion-base) var(--ease-out);
+}
+
+.receipt-storage.is-saved {
+  color: var(--receipt-green);
+}
+
+.receipt-storage.is-unsaved,
+.receipt-unsaved {
+  font-weight: 700;
+  color: var(--receipt-over);
+}
+
+.receipt .load-failed {
+  margin: 0;
+  padding: var(--space-3) 0;
+  text-transform: uppercase;
+}
+
+.receipt-empty {
+  margin: 0;
+  padding: 14px 0;
+  color: var(--receipt-faint);
+}
+
+/* ---- item lines ---- */
+
+.receipt-lines {
+  display: flex;
+  flex-direction: column;
+}
+
+.receipt-row {
+  position: relative;
+  border-bottom: 1.5px dashed var(--receipt-dash);
+}
+
+.receipt-line {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  margin: 0;
+  padding: 10px 4px;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-xs);
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation; /* a double tap doesn't zoom */
+  transition: background-color var(--motion-fast) var(--ease-out);
+}
+
+.receipt-line:hover {
+  background: rgba(63, 95, 158, 0.06);
+}
+
+.receipt-name {
+  min-width: 0;
+  font-weight: 600;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.receipt-qty {
+  color: var(--receipt-faint);
+}
+
+.receipt-price {
+  flex-shrink: 0;
+  font-weight: 600;
+}
+
+.receipt-sub {
+  color: var(--receipt-faint);
+}
+
+/* With a mouse: the price fades and − / + / remove appear on the line (the
+   timing comes from MealRow's hover intent, as on the list). */
+@media (hover: hover) {
+  .receipt-row .receipt-price {
+    min-width: var(--controls-width);
+    text-align: right;
+    transition: opacity var(--motion-fast) var(--ease-out) var(--motion-fast);
+  }
+
+  .receipt-row.is-showing .receipt-price {
+    opacity: 0;
+    transition: opacity var(--motion-fast) var(--ease-out);
+  }
+
+  .receipt-row .meal-row-controls {
+    right: 0;
+  }
+}
+
+/* Touch screens: the controls sit under each line. */
+@media (hover: none) {
+  .receipt-row .meal-row-controls {
+    margin: -4px 0 8px;
+  }
+}
+
+/* ---- totals ---- */
+
+.receipt-totals {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: var(--space-3);
+}
+
+.receipt-total {
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.receipt-budget {
+  color: var(--receipt-faint);
+}
+
+.receipt-left {
+  margin-top: var(--space-1);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--receipt-green);
+  transition: color var(--motion-base) var(--ease-out);
+}
+
+.receipt-left.is-over {
+  color: var(--receipt-over);
+}
+
+.receipt-unknown {
+  margin: 2px 0 0;
+  color: var(--receipt-faint);
+}
+
+/* The smiley sticker on the receipt's top-right corner. */
+.receipt-sticker {
+  top: -18px;
+  right: -14px;
+}
+
+/* The sticker reaches 30px in from the paper's right edge, over the header's
+   corner. With the paper's own 16-18px side padding, 20px more keeps the date
+   clear of it (the dashed line under the header still runs the full width). */
+.receipt .receipt-head {
+  padding-right: 20px;
+}
+
+.receipt-storage.is-preview {
+  color: #a26200;
+}
+
+/* ---- the full receipt, in a focused view ----
+   A click on the paper or its title opens it. A long receipt shows only its
+   latest lines on the page, with a "more" line for the rest. */
+
+.receipt-paper.is-expandable {
+  cursor: pointer;
+}
+
+.receipt-paper.is-expandable .receipt-row,
+.receipt-paper.is-expandable button {
+  cursor: pointer;
+}
+
+.receipt-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  width: 100%;
+  min-height: 30px;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: none;
+  border-bottom: 1.5px dashed var(--receipt-dash);
+  font: inherit;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--text-link);
+  cursor: pointer;
+  transition: color var(--motion-fast) var(--ease-out);
+}
+
+.receipt-more:hover {
+  color: var(--receipt-ink);
+}
+
+/* The title, as a button. */
+.receipt-open {
+  padding: 0;
+  background: none;
+  border: none;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* The arrow leans the way it points when hovered: "this opens". */
+.receipt-more-arrow {
+  display: inline-block;
+  transition: transform var(--motion-base) var(--ease-out);
+}
+
+.receipt-paper.is-expandable:hover .receipt-open .receipt-more-arrow,
+.receipt-open:focus-visible .receipt-more-arrow,
+.receipt-more:hover .receipt-more-arrow,
+.receipt-more:focus-visible .receipt-more-arrow {
+  transform: translate(2px, -2px);
+}
+
+/* The focused view: the paper itself is the popup. */
+.modal.modal-receipt {
+  --tooth: 12px;
+  max-width: 440px;
+  gap: 10px;
+  padding: 22px 22px calc(18px + var(--tooth) / 2);
+  background: var(--receipt-paper);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  font-family: var(--font-receipt);
+  font-size: var(--font-size-2xs);
+  color: var(--receipt-ink);
+  -webkit-mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth) / 2) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--tooth) calc(var(--tooth) / 2) repeat-x;
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth) / 2) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--tooth) calc(var(--tooth) / 2) repeat-x;
+}
+
+.modal-receipt .modal-title {
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  color: var(--receipt-ink);
+}
+
+.modal-receipt .modal-subtitle {
+  font-family: inherit;
+  font-size: var(--font-size-2xs);
+  letter-spacing: 0.04em;
+  color: var(--receipt-faint);
+}
+
+.receipt-sort {
+  align-self: flex-start;
+  font-family: var(--font-main);
+}
+
+/* Lines slide to their new places (useReorder), over each other, so each has
+   the paper behind it. */
+.receipt-view-lines .receipt-row {
+  background: var(--receipt-paper);
+}
+
+.receipt-view-lines {
+  position: relative; /* its lines are measured from it */
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  margin: 0 -6px;
+  padding: 0 6px;
+  overflow-y: auto;
+  border-top: 1.5px dashed var(--receipt-dash);
+}
+
+.receipt-group + .receipt-group {
+  margin-top: 6px;
+}
+
+.receipt-group-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 10px 0 0;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--receipt-faint);
+}
+
+/* The dotted leader between a hall's name and its subtotal. */
+.receipt-leader {
+  flex: 1;
+  border-bottom: 1.5px dotted var(--receipt-dash);
+  transform: translateY(-3px);
+}
+
+.receipt-group .receipt-line {
+  padding-left: var(--space-3);
+}
+
+/* A hall's heading fades in while the lines make room for it. */
+.receipt-group-head {
+  animation: reveal-in var(--motion-base) var(--ease-out);
+}
+
+/* Phones: down to the bottom edge, as if it's still printing. */
+@media (max-width: 600px) {
+  .modal-overlay:has(.modal-receipt) {
+    padding-bottom: 0;
+  }
+}
+
+/* ---- compact on the page ----
+   The page receipt must fit beside the tray (Dashboard.jsx works out how many lines
+   fit), so it's a little tighter than the focused view: the saving status
+   sits under the title, and lines and totals use less space. */
+.receipt-head > span:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.receipt-paper {
+  padding: 14px 16px calc(12px + var(--tooth) / 2);
+}
+
+.receipt-paper .receipt-head {
+  padding-bottom: var(--space-2);
+}
+
+.receipt-paper .receipt-line {
+  padding: 7px 4px;
+}
+
+.receipt-paper .receipt-totals {
+  gap: 3px;
+  padding-top: var(--space-2);
+}
+
+.receipt-paper .receipt-left {
+  margin-top: 2px;
+}

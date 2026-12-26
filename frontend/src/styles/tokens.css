@@ -3,62 +3,91 @@
 :root {
   /* text colors */
   --text-navy: #243b6b;
-  --text-muted: #5b6b8c;
+  --text-muted: #536285; /* 4.8:1 on the page background, 4.5:1+ on every tint */
   --text-on-dark: #ffffff;
-  --text-future: #8a93a6;
+  --text-future: #545d72; /* 4.7:1 on a future day's tile */
   --text-ink: #243b6b;   /* always navy, even in dark mode (text on bright colors and the receipt) */
-  --text-ink-muted: #5b6b8c; /* always gray-blue, even in dark mode */
   --text-icon: #243b6b;  /* icon lines */
-  --text-heading: #243b6b;     /* login title and typed text */
   --text-link: #3f5f9e;        /* text links */
-  --text-placeholder: #8a93a6; /* hint text in input boxes */
   --text-error: #b3294e;       /* form errors */
 
   /* buttons and rows */
   --action-primary: #3f5f9e;
   --action-secondary: #c5d3ee;
   --action-danger: #b3294e;
+  --action-secondary-hover: #b6c7ea;
+  --focus-ring: #3f5f9e;    /* outline of the focused control, and the chosen day */
+  --track: rgba(36, 59, 107, 0.12); /* empty part of a slider */
 
   /* status */
-  --status-ok: #2f9e6b;
+  --status-ok: #217a53; /* 5.3:1 on white, for "Open now" and "Added" */
   --status-good: #0f6e57;  /* "LEFT TODAY" on the receipt */
-  --status-over: #c7283d;  /* over-budget stickers and text */
-  --status-over-line: #d6283d; /* red outline on a compartment that's over */
+  --tint-ok: #d9f0e5;       /* small green notes */
+  --tint-ok-text: #1c6b47;
+  --tint-warn: #fbe9c8;     /* small amber notes */
+  --tint-warn-text: #7a4d00;
+  --tint-error: #fbe1e6;    /* small red notes, with --text-error */
 
   /* backgrounds */
   --bg-canvas: #dde6f5;
   --bg-surface: #eef3fb;
-  --bg-settings: #6b83b8;
   --bg-overlay: rgba(36, 59, 107, 0.5); /* navy at 50%, behind popups */
-  --bg-input: #ffffff;
+  --bg-overlay-light: rgba(36, 59, 107, 0.3); /* behind small popups */
+  --bg-overlay-side: rgba(36, 59, 107, 0.18); /* behind the Add food side panel */
+  --bg-card: #ffffff;  /* rows and input boxes inside a popup */
+  --bg-panel: #f8faff; /* Settings sections */
+  --bg-toast: #243b6b; /* messages at the bottom of the page */
+  --toast-ok: #217a53; /* the disc behind their check */
+  --glass-menu: rgba(255, 255, 255, 0.86); /* see-through surfaces, over a blur */
+  --glass-popover: rgba(238, 243, 251, 0.94);
+  --glass-bar: rgba(238, 243, 251, 0.9);
+  --sheen: rgba(255, 255, 255, 0.55); /* light sweeping over loading placeholders */
   --white: #ffffff;
 
-  /* bubble colors */
-  --bubble-yellow: #f2b94b;
-  --bubble-teal: #1fa3a8;
-  --bubble-coral: #f0795b;
-  --bubble-blue: #2f6fe4;
-  --bubble-pink: #e0457b;
+  /* what the numbers are: one color each, everywhere they show. Marks (bars,
+     dots, sliders) are 3:1 or more against the page and the cards. */
+  --cal: #178f94;     /* calories: teal */
+  --budget: #2f6fe4;  /* money: blue */
+  --protein: #e0457b; /* pink */
+  --carbs: #b87f0f;   /* yellow */
+  --fat: #dd6444;     /* coral */
+  --over: #d6283d;    /* past a goal: red, always with stripes or words too */
+  --over-stripes: repeating-linear-gradient(135deg, var(--over) 0 3px, var(--bg-card) 3px 5px);
+  /* how sure a number is: a real one is solid, an unknown one is hatched (and
+     says "unknown", never 0), a student's guess is dashed (and says "~"). */
+  --unknown: repeating-linear-gradient(135deg, var(--text-muted) 0 1.5px, transparent 1.5px 5px);
+  --guess: 1px dashed var(--text-link);
+  --shade-toward: white; /* smaller pieces of a breakdown bar are lighter */
+  --sticker-ring: var(--white); /* edge of the smiley and star stickers */
 
   /* lunch box */
+  /* What fills each compartment. Its text is navy in light mode and white in
+     dark mode, so the shades are lighter here and deeper there (4.3:1 or more). */
+  --cal-fill: #4fbcc0;
+  --budget-fill: #7ea8f5;
+  --protein-fill: #f08bae;
+  --carbs-fill: #f2b94b;
+  --fat-fill: #f59a82;
   --lunchbox-frame: #80a8e0;
   --lunchbox-tray: #dbe5f7;
   --lunchbox-latch: #5e6b8a;
   --lunchbox-handle: #5f6b8a;
   --compartment-tint: 35%; /* how strong the empty part of a compartment is */
-  --compartment-label: var(--text-ink); /* small name ("calories") in light compartments */
+  --compartment-label: var(--text-ink); /* text on a compartment */
+  --compartment-label-on: var(--white); /* text on a label in that color */
   --compartment-label-shadow: none;
+  --just-added: rgba(247, 201, 72, 0.45); /* a meal that was just added, for a moment */
+  --lunchbox-shine: rgba(255, 255, 255, 0.7); /* thin highlight along the top */
 
   /* receipt */
-  --receipt-paper: #ffffff;
+  --receipt-paper: #fffefa;
   --receipt-dash: rgba(91, 107, 140, 0.6);
 
   /* day tiles */
   --tile-past: #b7c7e8;
   --tile-today: #243b6b;
   --tile-future: #d5dae4;
-  --bar-calories-track: var(--bubble-yellow); /* empty part of the calories bar */
-  --bar-future: var(--white); /* bars on days that haven't happened */
+  --bar-track: var(--white); /* what's left of a goal, on a day tile and the weekly bar */
 
   /* font */
   --font-main: "Nunito", sans-serif;
@@ -86,75 +115,298 @@
   --font-size-5xl: 28px;     /* popup titles */
   --font-size-6xl: 32px;     /* big number in hover popups */
   --font-size-7xl: 34px;     /* page title */
-  --font-size-display: 64px; /* big budget amount */
 
   /* big numbers inside the lunch box */
-  --font-size-lunchbox-sm: 30px; /* protein, carbs, fat */
-  --font-size-lunchbox-md: 36px; /* budget */
-  --font-size-lunchbox-lg: 44px; /* calories */
+  --font-size-lunchbox-label: 20px; /* section names */
+  --font-size-lunchbox-macro: 40px; /* protein, carbs, fat; goals are half */
+  --font-size-lunchbox-main: 56px;  /* calories, budget */
+
+  /* spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --target: 44px; /* the least a finger needs */
 
   /* corners */
-  --radius-xs: 4px;    /* thin bars */
-  --radius-sm: 10px;   /* selected toggle option */
-  --radius-md: 12px;   /* rows, input boxes */
-  --radius-lg: 14px;   /* dining hall rows, Delete button */
-  --radius-xl: 16px;   /* main buttons, day tiles */
-  --radius-2xl: 20px;  /* profile menu */
-  --radius-3xl: 22px;  /* Settings sections */
-  --radius-4xl: 24px;  /* week panel */
-  --radius-5xl: 28px;  /* popups */
-  --radius-6xl: 32px;  /* Settings card */
-  --radius-7xl: 36px;  /* lunch box */
+  --radius-xs: 4px;     /* bars */
+  --radius-sm: 8px;     /* small controls */
+  --radius-md: 12px;    /* rows, input boxes */
+  --radius-lg: 16px;    /* cards, main buttons, day tiles */
+  --radius-xl: 24px;    /* panels: the week, Settings' sections, menus */
+  --radius-2xl: 28px;   /* popups */
   --radius-full: 999px; /* pills and circles */
+  /* A box inside a rounded box: its corner is the outer one minus the gap
+     between them. Set --radius-outer and --pad on the outer box, then use
+     border-radius: calc(var(--radius-outer) - var(--pad)). */
+
+  /* edges */
+  --border-hairline: color-mix(in oklab, var(--text-navy) 12%, transparent); /* between things */
+  --border-control: #6b80ae; /* around an input box: 3:1 or more */
+  --edge-highlight: transparent; /* a thin light along the top of a raised dark surface */
 
   /* shadows */
-  --shadow-sm: 0 3px 8px rgba(36, 59, 107, 0.2);    /* hover labels */
-  --shadow-md: 0 8px 24px rgba(36, 59, 107, 0.22);  /* profile menu */
-  --shadow-lg: 0 16px 40px rgba(36, 59, 107, 0.25); /* popups */
-  --shadow-lunchbox: 0 8px 8px rgba(18, 38, 79, 0.16);
-  --shadow-receipt: 0 4px 6px rgba(18, 38, 79, 0.12);
+  --shadow-ink: rgba(36, 59, 107, 0.18);
+  --shadow-sm: 0 2px 8px var(--shadow-ink);   /* cards, labels, thumbs */
+  --shadow-md: 0 6px 20px var(--shadow-ink);  /* messages, menus, the lunchbox */
+  --shadow-lg: 0 14px 40px var(--shadow-ink); /* popups */
+
+  /* see-through surfaces (the phone's week bar, menus, small popups) */
+  --glass-blur: blur(12px) saturate(1.4);
+
+  /* motion
+     A few lengths and two curves for everything that moves. lib/motion.js reads
+     them for animations made in code. Reduce Motion (below) makes them all
+     instant, so a component needs no rule of its own for it. */
+  --motion-fast: 120ms;      /* press, hover, a label swapping */
+  --motion-base: 200ms;      /* tabs, messages, rows moving */
+  --motion-sheet: 300ms;     /* popups, the lunchbox folding and unfolding */
+  --motion-sheet-out: 140ms; /* a popup going away */
+  --motion-count: 600ms;     /* a number counting to its new value, the page arriving */
+  --motion-step: 40ms;       /* between one row or bar and the next, when several arrive */
+  --ease-out: cubic-bezier(0.2, 0.9, 0.25, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
 }
 
 /*
   Dark mode.
-  When the computer is set to dark mode, these values replace the ones above,
-  but only inside an element with the class "dark-mode-ok".
-  Only pages that have a dark design get that class (right now, just the Dashboard).
-  Components don't need to change: they already use the tokens.
+  <html data-theme="dark"> is set by lib/theme.js, from the choice in Settings >
+  Display (match the device, light or dark). These values then replace the ones
+  above on every page. Components don't need to change: they already use the
+  tokens, so use a token (never a plain color) in new styles too.
+  The receipt keeps light colors on its paper (see MealList/Receipt.css).
 */
-@media (prefers-color-scheme: dark) {
-  .dark-mode-ok {
-    color-scheme: dark;
+:root[data-theme="dark"] {
+  --text-navy: #e8ecf7;
+  --text-muted: #9aa6c4;
+  --text-future: #9aa6c4;
+  --text-icon: #e8ecf7;
+  --text-link: #8fb3ea;
+  --text-error: #f08a9b;
 
-    --text-navy: #9aa6c4;
-    --text-muted: #9aa6c4;
-    --text-future: #9aa6c4;
-    --text-icon: #e8ecf7;
-    --text-heading: #e8ecf7;
-    --text-link: #80a8e0;
-    --text-placeholder: #6b7591;
-    --text-error: #f08a9b;
+  --action-secondary: #29324a;
+  --action-secondary-hover: #354060;
+  --focus-ring: #8fb3ea;
+  --track: rgba(255, 255, 255, 0.16);
 
-    --action-secondary: #29324a;
+  --status-ok: #7fd3ab;
+  --tint-ok: #1b4033;
+  --tint-ok-text: #9be3c1;
+  --tint-warn: #463814;
+  --tint-warn-text: #f5d28a;
+  --tint-error: #4a2029;
 
-    --bg-canvas: #121826;
-    --bg-surface: #1e2638;
-    --bg-input: #151c2c;
-    --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.45);
+  --bg-canvas: #121826;
+  --bg-surface: #1e2638;
+  --bg-overlay: rgba(5, 8, 15, 0.62);
+  --bg-overlay-light: rgba(5, 8, 15, 0.45);
+  --bg-overlay-side: rgba(5, 8, 15, 0.22);
+  --bg-card: #151c2c;
+  --bg-panel: #232c42;
+  --bg-toast: #354060;
+  --glass-menu: rgba(41, 50, 74, 0.92);
+  --glass-popover: rgba(30, 38, 56, 0.96);
+  --glass-bar: rgba(30, 38, 56, 0.91); /* 4.5:1 for its text, even over the receipt */
+  --sheen: rgba(255, 255, 255, 0.07);
+  --shadow-ink: rgba(0, 0, 0, 0.42);
+  --border-control: #7585b0;
+  --edge-highlight: rgba(255, 255, 255, 0.08);
 
-    --lunchbox-frame: #34466f;
-    --lunchbox-tray: #151c2c;
-    --lunchbox-latch: #9aa6c4;
-    --lunchbox-handle: #3a4566;
-    --compartment-tint: 62%;
-    --compartment-label: var(--white);
-    --compartment-label-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --cal: #1fa3a8;
+  --budget: #4a82ee;
+  --carbs: #f2b94b;
+  --fat: #f0795b;
 
-    --receipt-paper: #e9e3d4;
+  --cal-fill: #137c80;
+  --budget-fill: #2f6fe4;
+  --protein-fill: #d13a6e;
+  --carbs-fill: #a56f12;
+  --fat-fill: #c9502f;
+  --lunchbox-frame: #34466f;
+  --lunchbox-tray: #151c2c;
+  --lunchbox-latch: #9aa6c4;
+  --lunchbox-handle: #3a4566;
+  --lunchbox-shine: rgba(255, 255, 255, 0.06);
+  --compartment-tint: 62%;
+  --compartment-label: var(--white);
+  --compartment-label-on: var(--text-ink);
+  --compartment-label-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
 
-    --tile-past: #29324a;
-    --tile-future: #29324a;
-    --bar-calories-track: #29324a;
-    --bar-future: #1e2638;
+  --receipt-paper: #e9e3d4;
+
+  --tile-past: #29324a;
+  --tile-future: #29324a;
+  --bar-track: #121826;
+}
+
+/*
+  High contrast.
+  <html data-contrast="high"> is set by lib/theme.js, from the choice in
+  Settings > Display (match the device, standard or high). It works with either
+  theme, so there are two sets of colors here; borders, patterns and the rest
+  are in contrast.css. Every pair below was measured:
+    - text is 7:1 or more on every background it can sit on (WCAG AAA, 1.4.6)
+    - lines, control edges, chart colors and the focus ring are 3:1 or more
+      (WCAG 1.4.11); calories and budget also differ in lightness
+    - the dark set stops short of pure white on pure black, which can glare
+*/
+:root[data-contrast="high"] {
+  --font-regular: 500; /* thin strokes look fainter than their color */
+
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --glass-menu: var(--bg-surface); /* nothing see-through */
+  --glass-popover: var(--bg-surface);
+  --glass-bar: var(--bg-surface);
+  --glass-blur: none;
+  --edge-highlight: transparent;
+  --border-hairline: var(--line);
+  --border-control: var(--line);
+  --sheen: transparent;
+  --bg-overlay-side: transparent; /* the lunchbox beside Add food stays as clear as ever */
+  --lunchbox-shine: transparent;
+  --compartment-tint: 0%;
+  --compartment-label: var(--text-navy);
+  --compartment-label-on: var(--bg-card);
+  --compartment-label-shadow: none;
+  --sticker-ring: var(--text-ink);
+
+  --text-future: var(--text-muted);
+  --text-icon: var(--text-navy);
+  --focus-ring: var(--text-navy);
+  --receipt-paper: var(--bg-card);
+  --receipt-dash: var(--line);
+  --bar-track: var(--bg-card);
+  --track: var(--bg-card);
+  --tint-ok: var(--bg-card);
+  --tint-ok-text: var(--status-ok);
+  --tint-warn: var(--bg-card);
+  --tint-warn-text: var(--text-navy);
+  --tint-error: var(--bg-card);
+}
+
+:root[data-theme="light"][data-contrast="high"] {
+  --text-navy: #0b1533;
+  --text-muted: #2f3b5c;
+  --text-ink: #0b1533;
+  --text-link: #0a3fa6;
+  --text-error: #980a2b;
+  --status-ok: #0a5234;
+  --status-good: #0a5234;
+  --over: #a3001f;
+
+  --action-primary: #1d3a7d;
+  --action-secondary: #dfe7f8;
+  --action-secondary-hover: #c6d5f3;
+  --action-danger: #980a2b;
+
+  --bg-canvas: #f3f6fc;
+  --bg-surface: #ffffff;
+  --bg-panel: #ffffff;
+  --bg-toast: #0b1533;
+  --bg-overlay: rgba(11, 21, 51, 0.72);
+  --bg-overlay-light: rgba(11, 21, 51, 0.72);
+
+  --line: #33456f; /* edges of buttons, boxes and cards */
+  --focus-line: #0b1533; /* the focused control: a dark ring... */
+  --focus-gap: #ffd60a;  /* ...with yellow inside it, so it's not mistaken for "selected" */
+
+  --cal: #00888d;
+  --budget: #10308f;
+  --carbs: #8f5f00;
+  --protein: #b3124f;
+  --fat: #b3330f;
+  --shade-toward: #7c8bb0;
+
+  --cal-fill: #00888d;
+  --budget-fill: #2f6fe4;
+  --protein-fill: #d6336c;
+  --carbs-fill: #b87a00;
+  --fat-fill: #d9532c;
+  --lunchbox-frame: #33456f;
+  --lunchbox-tray: #ffffff;
+  --lunchbox-latch: #0b1533;
+  --lunchbox-handle: #33456f;
+
+  --tile-past: #ffffff;
+  --tile-today: #0b1533;
+  --tile-future: #ffffff;
+}
+
+/* Here a filled control is light with dark text on it (--text-on-dark), so a
+   chosen option stands out from the dark ones around it. */
+:root[data-theme="dark"][data-contrast="high"] {
+  --text-navy: #f6f8ff;
+  --text-muted: #ccd5ea;
+  --text-on-dark: #04060c;
+  --text-ink: #0b1533;
+  --text-link: #a9c8ff;
+  --text-error: #ffb3c0;
+  --status-ok: #8fe8bf;
+  --status-good: #8fe8bf;
+  --over: #ffb3c0;
+
+  --action-primary: #a9c8ff;
+  --action-secondary: #1b2540;
+  --action-secondary-hover: #2b3860;
+  --action-danger: #ffb3c0;
+
+  --bg-canvas: #04060c;
+  --bg-surface: #0b101c;
+  --bg-panel: #0b101c;
+  --bg-card: #05070d;
+  --bg-toast: #a9c8ff;
+  --bg-overlay: rgba(0, 0, 0, 0.78);
+  --bg-overlay-light: rgba(0, 0, 0, 0.78);
+
+  --line: #8a9dcb;
+  --focus-line: #ffd60a;
+  --focus-gap: #04060c;
+
+  --cal: #7ff0e8;
+  --budget: #4c80ff;
+  --carbs: #ffcb5c;
+  --protein: #ff8fb5;
+  --fat: #ff9d80;
+
+  --cal-fill: #1fa3a8;
+  --budget-fill: #4c80ff;
+  --protein-fill: #e0457b;
+  --carbs-fill: #d19526;
+  --fat-fill: #f0795b;
+  --lunchbox-frame: #6f84b5;
+  --lunchbox-tray: #04060c;
+  --lunchbox-latch: #ccd5ea;
+  --lunchbox-handle: #6f84b5;
+  --sticker-ring: var(--white);
+
+  --tile-past: #0b101c;
+  --tile-today: #a9c8ff;
+  --tile-future: #0b101c;
+}
+
+/* ======== what the device asks for ========
+   The rest follows from these values. "Increase contrast" and Windows contrast
+   themes are data-contrast="high" above (lib/theme.js). */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 1ms;
+    --motion-base: 1ms;
+    --motion-sheet: 1ms;
+    --motion-sheet-out: 1ms;
+    --motion-count: 1ms;
+    --motion-step: 0ms;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-theme] {
+    --glass-menu: var(--bg-surface);
+    --glass-popover: var(--bg-surface);
+    --glass-bar: var(--bg-surface);
+    --glass-blur: none;
   }
 }

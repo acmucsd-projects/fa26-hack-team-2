@@ -38,14 +38,12 @@ const flagOrUnknown = { type: Boolean, default: null }; // null = unknown
 const foodSchema = new Schema({
     version,
     name: { type: String, required: true, trim: true },
-    // PROPOSED (test databases only): other names of the same item, e.g. the
-    // HDH website's official name when `name` is the mobile app's. Searched
-    // too. Left out when there are none.
+    // Other names of the same item, e.g. the HDH website's official name when
+    // `name` is the mobile app's. Searched too. Left out when there are none.
     also_known_as: { type: [String], default: undefined },
     personal: flag, // true = entered by a student, false = from HDH
-    // PROPOSED (test databases only): who entered a personal food. Left out
-    // for HDH foods. Personal foods have no Menu_Items, so menu search and
-    // the importer never see them.
+    // Who entered a personal food. Left out for HDH foods. Personal foods have
+    // no Menu_Items, so menu search and the importer never see them.
     owner_id: { type: Schema.Types.ObjectId, ref: "User" },
     beverage: flag,
     wellness: flagOrUnknown,

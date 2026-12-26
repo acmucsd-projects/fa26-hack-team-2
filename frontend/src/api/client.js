@@ -1,57 +1,44 @@
-// Small fetch wrapper for our backend.
-// The backend answers { data } on success and { error: { code, message } }
-// on failure (see backend/README.md). These helpers return `data` or throw
-// an ApiError, so callers only deal with the happy path + one catch.
-//
-// In dev, Vite proxies /api to the backend on :3001 (see vite.config.js).
-// For a deployed build, set VITE_API_URL to the backend's origin.
-
-const BASE_URL = import.meta.env.VITE_API_URL ?? ''
+// All requests to the backend go through here. Paths are relative, so Vite's
+// proxy (vite.config.js) forwards them to the backend, and the sign-in cookie
+// (httpOnly, set by the backend) rides along automatically.
 
 export class ApiError extends Error {
-  constructor(message, { status, code } = {}) {
-    super(message)
-    this.name = 'ApiError'
+  constructor(message, status, code, options) {
+    super(message, options)
     this.status = status
     this.code = code
   }
 }
 
-async function request(path, { method = 'GET', body, signal } = {}) {
-  let res
+export async function request(method, path, { params = {}, body, signal } = {}) {
+  const query = new URLSearchParams()
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== null && value !== undefined && value !== '') query.set(key, value)
+  }
+  const url = query.size ? `${path}?${query}` : path
+
+  let response
   try {
-    res = await fetch(`${BASE_URL}/api${path}`, {
+    response = await fetch(url, {
       method,
       signal,
-      headers: body ? { 'Content-Type': 'application/json' } : undefined,
-      body: body ? JSON.stringify(body) : undefined,
+      headers: body === undefined ? undefined : { 'content-type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
     })
-  } catch (err) {
-    if (err.name === 'AbortError') throw err
-    throw new ApiError("Couldn't reach the server. Is the backend running?", { code: 'network' })
+  } catch (error) {
+    if (error.name === 'AbortError') throw error
+    throw new ApiError('Can’t connect. Check your internet and try again.', 0, 'offline', { cause: error })
   }
 
-  const json = await res.json().catch(() => null)
-  // In dev, the Vite proxy answers with a bare 5xx when the backend is down.
-  if (!json && res.status >= 500) {
-    throw new ApiError("Couldn't reach the server. Is the backend running?", {
-      status: res.status,
-      code: 'network',
-    })
-  }
-  if (!res.ok || !json || json.error) {
-    throw new ApiError(json?.error?.message ?? `Request failed (${res.status})`, {
-      status: res.status,
-      code: json?.error?.code,
-    })
+  const json = await response.json().catch(() => null)
+  if (!response.ok || !json || json.error) {
+    throw new ApiError(
+      json?.error?.message ?? 'Something went wrong on our side. Try again in a moment.',
+      response.status,
+      json?.error?.code ?? 'unknown',
+    )
   }
   return json.data
 }
 
-export function apiGet(path, options) {
-  return request(path, options)
-}
-
-export function apiPost(path, body, options) {
-  return request(path, { ...options, method: 'POST', body })
-}
+export const get = (path, params, signal) => request('GET', path, { params, signal })

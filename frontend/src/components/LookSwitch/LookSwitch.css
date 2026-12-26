@@ -1,0 +1,92 @@
+/* Design tools (shown with ?dev): the design switch and the preview buttons. */
+
+.look-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.look-switch,
+.look-demo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.look-switch {
+  padding: var(--space-1);
+  background: var(--bg-surface);
+  border-radius: var(--radius-full);
+}
+
+.look-switch-label {
+  padding: 0 6px 0 8px;
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-2xs);
+  color: var(--text-muted);
+}
+
+.look-demo-button {
+  padding: 6px 14px;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-full);
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-xs);
+  color: var(--text-navy);
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
+}
+
+/* Apple: group related toolbar items on one shared background. The preview
+   actions sit together in one bar; "Back to my day" stands apart. */
+.look-demo {
+  padding: var(--space-1);
+  background: var(--bg-surface);
+  border-radius: var(--radius-xl);
+}
+
+.look-demo-button:hover {
+  background: var(--action-secondary);
+}
+
+.look-demo-button.is-back {
+  margin-left: 6px; /* a fixed space: it ends the preview, a different kind of action */
+  background: var(--tile-today);
+  color: var(--text-on-dark);
+}
+
+.look-demo-note {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--font-size-2xs);
+  color: var(--text-muted);
+  text-align: right;
+}
+
+/* A new design fades in when switched to. */
+.look-stage {
+  width: 100%;
+  min-width: 0;
+  justify-self: center;
+  animation: reveal-in var(--motion-base) var(--ease-out);
+}
+
+@media (max-width: 900px) {
+  .look-bar {
+    justify-content: flex-start;
+  }
+
+  .look-demo-note {
+    text-align: left;
+  }
+}
+
+/* The design choice is a glass segmented control inside the pill. */
+.look-switch .glass-segmented {
+  --pad: 0px;
+  background: transparent;
+}

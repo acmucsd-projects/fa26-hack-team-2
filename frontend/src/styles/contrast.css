@@ -1,0 +1,874 @@
+/*
+  High contrast: everything besides its colors (those are in tokens.css).
+
+  <html data-contrast="high"> comes from lib/theme.js: chosen in Settings >
+  Display, or asked for by the device ("Increase contrast" on a Mac or iPhone,
+  a contrast theme on Windows).
+
+  What it changes, and why:
+    - Every box and control has a visible edge. Soft shadows and tints of blue
+      are the first thing to disappear with low vision or in sunlight.
+    - Nothing is told by color alone: days ahead and switched-off buttons are
+      dashed, links are underlined, a switch that is on has a check. ("Over" is
+      striped and unknown amounts are hatched at every contrast: tokens.css.)
+    - Text sits on flat color: no patterns, gradients, glass, shadows or fades.
+    - The focused control has a two-color ring that shows on any background.
+
+  Loaded last (main.jsx). Edges are outlines drawn inside the box, so switching
+  this on hardly moves anything.
+*/
+
+:root[data-contrast="high"] {
+  -webkit-font-smoothing: auto;
+
+  body {
+    -webkit-font-smoothing: auto; /* thicker strokes on a Mac */
+  }
+
+  /* ======== edges ======== */
+
+  :where(
+      .modal,
+      .week-strip,
+      .day-tile,
+      .profile-menu-trigger,
+      .profile-menu-dropdown,
+      .login-card,
+      .login-note,
+      .receipt-paper,
+      .settings-card,
+      .settings-guest,
+      .settings-suggest,
+      .settings-suggest-panel,
+      .hall-header,
+      .hall-row,
+      .food-row,
+      .food-card,
+      .add-food-day,
+      .add-food-filters,
+      .week-fact,
+      .week-chart,
+      .calendar-day,
+      .calendar-mini,
+      .calendar-key,
+      .edit-meal-field,
+      .guess
+    ) {
+    outline: 2px solid var(--line);
+    outline-offset: -2px;
+  }
+
+  :where(
+      .glass-segmented:not(.is-loose),
+      .add-food-filter-toggle:not(.is-open),
+      .add-food-more,
+      .modal-close,
+      .step-btn,
+      .retry,
+      .week-strip-open,
+      .week-strip-arrow,
+      .week-budget,
+      .calendar-arrow,
+      .calendar-title:not(.is-static),
+      .calendar-today,
+      .jump-today,
+      .settings-plan:not(.settings-plan-custom),
+      .settings-theme,
+      .edit-meal-guess-open,
+      .app-toast-undo
+    ) {
+    outline: 2px solid var(--line);
+    outline-offset: -2px;
+  }
+
+  .glass-segmented.is-loose .glass-segment:not(.is-on) {
+    border-color: var(--line);
+  }
+
+  /* Numbers that can be typed over look like boxes too. */
+  :where(.settings-stepper input, .guess-stepper input) {
+    outline: 1.5px solid var(--line);
+    border-radius: var(--radius-xs);
+  }
+
+  .settings-stepper input {
+    width: calc(5.4ch + 8px);
+    padding-inline: var(--space-1);
+  }
+
+  .guess-stepper input {
+    width: calc(5ch + 8px);
+    padding-inline: var(--space-1);
+  }
+
+  .food-card .food-row {
+    outline: none; /* the card around it has the edge */
+  }
+
+  .food-did-you-mean {
+    border-bottom: 2px solid var(--line);
+  }
+
+  .profile-menu-divider {
+    background: var(--line);
+  }
+
+  .breakdown-list li + li {
+    border-color: var(--line);
+  }
+
+  .food-tag,
+  .meal-custom {
+    outline: 1.5px solid currentColor;
+    outline-offset: -1.5px;
+  }
+
+  ::placeholder {
+    color: var(--text-muted);
+    opacity: 1;
+  }
+
+  /* ======== the focused control ======== */
+
+  :focus-visible {
+    outline: 3px solid var(--focus-line);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--focus-gap);
+  }
+
+  .modal:focus-visible {
+    outline: 2px solid var(--line);
+    outline-offset: -2px;
+    box-shadow: none;
+  }
+
+  /* The real input is invisible; the ring goes on what's drawn. */
+  .glass-slider:has(.glass-input:focus-visible) .glass-thumb,
+  .glass-switch input:focus-visible ~ .glass-switch-track {
+    outline: 3px solid var(--focus-line);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--focus-gap);
+  }
+
+  .login-input:focus-visible,
+  .guess-stepper input:focus-visible {
+    border-color: var(--line);
+  }
+
+  /* ======== flat: no shadows, gradients, glass or fades ======== */
+
+  .week-strip {
+    box-shadow: none;
+  }
+
+  .receipt,
+  .sticker {
+    filter: none;
+  }
+
+  .shimmer-text {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+    animation: none;
+  }
+
+  .skeleton {
+    background: transparent;
+    outline: 2px dashed var(--line);
+    outline-offset: -2px;
+  }
+
+  .skeleton::after {
+    display: none;
+  }
+
+  /* Lists end in a clean cut, with a scrollbar beside them (not over them). */
+  [data-scroll-edge] {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .add-food-body,
+  .add-food-filters,
+  .custom-food,
+  .settings-scroll,
+  .calendar,
+  .week-breakdown,
+  .breakdown,
+  .receipt-view-lines {
+    scrollbar-width: auto;
+
+    &::-webkit-scrollbar {
+      display: block;
+      width: 10px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: var(--line);
+      border-radius: var(--radius-sm);
+    }
+  }
+
+  /* ======== links and buttons ======== */
+
+  .add-food-link,
+  .settings-link,
+  .week-more,
+  .food-forget,
+  .receipt-more,
+  .guess-cancel,
+  .guess-remove,
+  .login-show,
+  .login-switch button {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+  }
+
+  .step-btn.qty-remove:hover {
+    color: var(--text-on-dark);
+  }
+
+  /* Can't be used right now: dashed, not faded. */
+  .calendar-today:disabled,
+  .step-btn:disabled,
+  .settings-small-button:disabled,
+  .goals-save:disabled,
+  .login-submit:disabled {
+    background: transparent;
+    outline: 2px dashed var(--line);
+    outline-offset: -2px;
+    opacity: 1;
+    color: var(--text-muted);
+  }
+
+  .settings-theme.is-on {
+    outline: 4px solid var(--text-navy);
+    outline-offset: -4px;
+    border-color: transparent;
+  }
+
+  .settings-plan-custom.is-on {
+    border-color: var(--action-primary);
+  }
+
+  /* ---- option bars, sliders, switches ---- */
+
+  .glass-segmented:not(.is-loose) {
+    --radius-outer: 20px; /* so the edge also fits options that wrap onto two rows */
+  }
+
+  /* There at once, instead of gliding over the words. */
+  .glass-chosen {
+    transition: none;
+  }
+
+  .glass-track {
+    box-shadow: inset 0 0 0 1.5px var(--line);
+  }
+
+  .glass-thumb {
+    background: var(--bg-card);
+    border: 3px solid var(--text-navy);
+  }
+
+  .glass-switch-track {
+    border: 2px solid var(--line);
+  }
+
+  .glass-switch-thumb {
+    display: grid;
+    place-items: center;
+    background: var(--text-navy);
+  }
+
+  .glass-switch input:checked ~ .glass-switch-thumb {
+    background: var(--text-on-dark);
+
+    &::after {
+      content: "";
+      width: 14px;
+      height: 14px;
+      background: var(--action-primary);
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+  }
+
+  /* ======== the lunchbox ========
+     Flat, strong colors, with the numbers on a plain label stuck on top. No
+     fill can be 3:1 against the empty part and also leave 7:1 for text on both
+     sides of its surface, so the text gets a background of its own. */
+
+  .lunchbox .tray {
+    box-shadow: none;
+  }
+
+  .tray-wrap:not(.is-compact) .tray-text {
+    position: absolute;
+    inset: 0;
+    width: fit-content;
+    height: fit-content;
+    margin: auto;
+    padding: 6px 14px 7px;
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+  }
+
+  /* The narrow column: the name on one label, the numbers on another. */
+  .is-compact {
+    .tray-head,
+    .tray-value,
+    .tray-caption {
+      background: var(--bg-card);
+    }
+
+    .tray-head {
+      justify-self: start;
+      margin-left: -10px;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+    }
+
+    .tray-value {
+      margin-right: -10px;
+      padding: 2px 10px 0;
+      border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    }
+
+    .tray-cell .tray-caption {
+      margin: 0 -10px 0 0;
+      padding: 1px 10px 4px;
+      border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+    }
+  }
+
+  .tray-cell-inner {
+    background: var(--empty);
+  }
+
+  .tray.is-v3 .tray-cell-inner {
+    border: 3px solid var(--line);
+  }
+
+  .tray-cell.is-over .tray-cell-inner {
+    border: 5px solid var(--over);
+
+    &::after {
+      display: none;
+    }
+  }
+
+  .tray-tag {
+    background: var(--text-navy);
+    color: var(--bg-card);
+  }
+
+  .tray-tag.is-over {
+    background: var(--over);
+    color: var(--bg-card);
+  }
+
+  /* What a food would add: stripes of the section's color up to a dashed line. */
+  .tray-ghost,
+  .tray-ghost.is-over {
+    background: repeating-linear-gradient(135deg, var(--fill) 0 5px, transparent 5px 11px);
+    border-top: 3px dashed var(--text-navy);
+  }
+
+  .tray-ghost.is-over {
+    border-top: 5px solid var(--over);
+  }
+
+  .tray-cell.is-previewing .tray-caption {
+    justify-self: stretch;
+    background: var(--text-navy);
+    color: var(--bg-card);
+  }
+
+  .tray-cell.is-preview-over .tray-caption {
+    background: var(--over);
+  }
+
+  .lunchbox-latch {
+    box-shadow: none;
+  }
+
+  .flying-dot {
+    border-color: var(--text-navy);
+    box-shadow: none;
+  }
+
+  /* ======== days and weeks ======== */
+
+  .day-tile-future {
+    outline-style: dashed;
+  }
+
+  .day-tile-selected {
+    outline: 4px solid var(--text-navy);
+    outline-offset: 2px;
+    box-shadow: inset 0 0 0 2px var(--line);
+
+    &:focus-visible {
+      box-shadow:
+        inset 0 0 0 2px var(--line),
+        0 0 0 9px var(--focus-gap);
+      outline-color: var(--focus-line);
+    }
+  }
+
+  /* Room between the text and the edges these two don't usually have. */
+  .week-strip-open {
+    padding-left: var(--space-3);
+  }
+
+  .week-budget {
+    margin-bottom: 0;
+    padding-bottom: var(--space-2);
+    padding-top: 6px;
+  }
+
+  /* Bars: an outlined track, so an empty one still shows. */
+  .day-tile-bar,
+  .week-budget-bar,
+  .week-group-track,
+  .calendar-bar,
+  .settings-mix {
+    background: var(--bg-card);
+    outline: 1.5px solid var(--line);
+  }
+
+  .day-tile-today .day-tile-bar {
+    outline-color: var(--text-on-dark);
+  }
+
+  .week-strip-swatch-over,
+  .week-key-swatch.is-over,
+  .calendar-key-bar.is-over,
+  .calendar-key-day.is-over,
+  .calendar-mini-day.is-over,
+  .week-day-over {
+    box-shadow: inset 0 0 0 1.5px var(--over);
+  }
+
+  /* ---- the calendar ---- */
+
+  .calendar-day:hover,
+  .calendar-mini:hover {
+    box-shadow: inset 0 0 0 4px var(--line);
+  }
+
+  .calendar-day.is-future {
+    background: transparent;
+    outline-style: dashed;
+  }
+
+  .calendar-day.is-outside {
+    background: transparent;
+    outline: none;
+    opacity: 1;
+    color: var(--text-muted);
+
+    .calendar-date {
+      font-weight: var(--font-regular);
+    }
+
+    .calendar-bars {
+      opacity: 1;
+    }
+  }
+
+  .calendar-day.is-selected {
+    outline: 4px solid var(--text-navy);
+    outline-offset: -4px;
+    box-shadow: none;
+  }
+
+  .calendar-row.is-selected-week {
+    background: var(--action-secondary);
+    outline: 2px solid var(--line);
+  }
+
+  .calendar-week {
+    color: var(--text-navy);
+  }
+
+  .calendar-mini-day {
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .calendar-mini-day.is-today,
+  .calendar-mini-day.is-selected {
+    outline: 2px solid var(--text-navy);
+  }
+
+  .calendar-key-day,
+  .calendar-key-scale > span {
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  /* ---- the week's spending ---- */
+
+  .week-chart-budget {
+    border-color: var(--text-navy);
+    opacity: 1;
+  }
+
+  .week-key-line {
+    border-color: var(--text-navy);
+  }
+
+  .week-day.is-future .week-day-bar {
+    opacity: 1;
+  }
+
+  .week-day.is-future .week-day-spent {
+    background: var(--bg-card);
+    box-shadow: inset 0 0 0 2px var(--budget);
+  }
+
+  /* ---- one figure's foods ---- */
+
+  .breakdown-bar {
+    margin-top: var(--space-1); /* or the scrolling area cuts its edge off */
+    background: var(--bg-card);
+    outline: 2px solid var(--line);
+    outline-offset: 1px;
+  }
+
+  .breakdown-bar.is-over .breakdown-goal::after {
+    box-shadow: 0 0 0 2px var(--bg-card);
+  }
+
+  .breakdown-dot.is-unknown {
+    border: 2px dashed var(--text-navy);
+  }
+
+  /* ======== the receipt ========
+     It follows the theme here (elsewhere its paper is always light), so a dark
+     page has no bright patch on it. */
+
+  .receipt,
+  .modal.modal-receipt {
+    --receipt-ink: var(--text-navy);
+    --receipt-faint: var(--text-muted);
+    --receipt-green: var(--status-good);
+    --receipt-over: var(--over);
+    --text-navy: inherit;
+    --text-muted: inherit;
+    --text-link: inherit;
+    --text-error: inherit;
+    --action-secondary: inherit;
+    --action-secondary-hover: inherit;
+    --bg-card: inherit;
+    --focus-ring: inherit;
+    --track: inherit;
+    color-scheme: inherit;
+  }
+
+  .receipt-paper,
+  .modal.modal-receipt {
+    -webkit-mask: none; /* no torn edge: the outline goes all the way round */
+    mask: none;
+  }
+
+  .receipt-storage.is-preview {
+    color: var(--receipt-faint);
+  }
+
+  /* ======== messages, stickers, the log-in page ======== */
+
+  .app-toast-icon {
+    stroke: var(--bg-toast);
+  }
+
+  .app-toast-icon .app-toast-icon-disc {
+    fill: var(--text-on-dark);
+  }
+
+  .app-toast-icon-dot {
+    fill: var(--bg-toast);
+  }
+
+  .login {
+    --login-page: var(--bg-canvas);
+    --login-card: var(--bg-surface);
+    --login-shadow: none;
+    --login-ink: var(--text-navy);
+    --login-muted: var(--text-muted);
+    --login-field: var(--bg-card);
+    --login-field-border: var(--line);
+    --login-placeholder: var(--text-muted);
+    --login-line: var(--line);
+    --login-link: var(--text-link);
+    --login-button: var(--action-primary);
+    --login-button-hover: var(--action-primary);
+  }
+
+  .login-error {
+    color: var(--text-error);
+  }
+
+  .login-submit:focus-visible {
+    outline-offset: 2px;
+  }
+
+  /* Google draws its own button in a frame, so its edge goes around that. */
+  .google-button-frame {
+    outline: 2px solid var(--line);
+    border-radius: var(--radius-full);
+  }
+
+  .is-rectangular .google-button-frame {
+    border-radius: var(--radius-xs);
+  }
+
+  .google-button .google-button-standin {
+    border: 2px solid var(--line);
+  }
+
+  body:has(.login) {
+    background: var(--bg-canvas);
+  }
+}
+
+@media (max-width: 900px) {
+  :root[data-contrast="high"] {
+    .week-budget {
+      margin-inline: 0;
+    }
+
+    /* The days are closer together here. */
+    .day-tile-selected {
+      outline-width: 3px;
+      outline-offset: 1px;
+    }
+  }
+}
+
+/* The log-in card fills the screen here. */
+@media (max-width: 480px) {
+  :root[data-contrast="high"] .login-card {
+    outline: none;
+  }
+}
+
+@media (max-width: 600px) {
+  :root[data-contrast="high"] .tray-wrap:not(.is-compact) {
+    .tray-text {
+      padding: 4px 7px 5px;
+    }
+
+    /* The tag goes on the label too, above the name. */
+    .tray-head {
+      flex-direction: column-reverse;
+      gap: 2px;
+    }
+
+    .tray-tag {
+      position: static;
+      translate: none;
+    }
+  }
+
+  :root[data-contrast="high"] {
+    .calendar-bars {
+      max-width: 32px;
+    }
+  }
+
+  /* The week bar is cut to its rounded shape, and to just its days while
+     scrolling down, so its edge is drawn to match. */
+  :root[data-contrast="high"] .week-strip.is-minimized {
+    outline: none;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: var(--tuck) 0 0;
+      border: 2px solid var(--line);
+      border-radius: var(--radius-2xl);
+      pointer-events: none;
+    }
+  }
+}
+
+/* ======== a contrast theme on Windows ========
+   The device replaces every color with a few of its own, and removes shadows
+   and gradients. Outlines and text are taken care of; what's left are the parts
+   that say something with their fill, which are given the theme's own colors. */
+@media (forced-colors: active) {
+  :root[data-theme][data-contrast="high"] {
+    --line: CanvasText;
+    --focus-line: Highlight;
+    --focus-gap: Canvas;
+  }
+
+  :root[data-contrast="high"] {
+    --over-stripes: repeating-linear-gradient(135deg, CanvasText 0 3px, Canvas 3px 5.5px);
+
+    /* Told apart by their fill until now. */
+    .button:not(:focus-visible),
+    .goals-save:not(:focus-visible),
+    .food-add:not(:focus-visible),
+    .edit-meal-done:not(:focus-visible),
+    .settings-small-button:not(:focus-visible),
+    .login-submit:not(:focus-visible),
+    .profile-menu-avatar,
+    .app-toast {
+      outline: 2px solid;
+      outline-offset: -2px;
+    }
+
+    .week-strip-open-icon,
+    .profile-menu-chevron,
+    .profile-menu-item svg,
+    .food-did-you-mean svg {
+      color: inherit;
+    }
+
+    .tray-liquid,
+    .tray-ghost,
+    .tray-splash span,
+    .day-tile-fill,
+    .week-budget-fill,
+    .calendar-bar > span,
+    .week-day-spent,
+    .week-day-over,
+    .week-group-track > span,
+    .week-strip-swatch,
+    .week-key-swatch,
+    .calendar-key-bar,
+    .calendar-key-day.is-over,
+    .calendar-mini-day.is-over,
+    .glass-fill,
+    .settings-mix span,
+    .breakdown-piece {
+      forced-color-adjust: none;
+    }
+
+    .tray-liquid,
+    .day-tile-fill,
+    .week-budget-fill,
+    .calendar-bar > span,
+    .week-day-spent,
+    .week-group-track > span,
+    .week-strip-swatch,
+    .week-key-swatch,
+    .calendar-key-bar {
+      background: Highlight;
+    }
+
+    /* Their color comes from the component itself. */
+    .glass-fill,
+    .settings-mix span,
+    .breakdown-piece {
+      background: Highlight !important;
+    }
+
+    .breakdown-goal,
+    .glass-switch .glass-switch-thumb {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+
+    .tray-ghost,
+    .tray-ghost.is-over {
+      background: repeating-linear-gradient(135deg, Highlight 0 5px, Canvas 5px 11px);
+      border-top-color: CanvasText;
+    }
+
+    .day-tile-bar.is-over .day-tile-fill,
+    .week-budget.is-over .week-budget-fill,
+    .calendar-bar.is-over > span,
+    .week-strip-swatch-over,
+    .week-key-swatch.is-over,
+    .week-day-over,
+    .calendar-key-bar.is-over,
+    .calendar-key-day.is-over,
+    .calendar-mini-day.is-over {
+      background: var(--over-stripes);
+    }
+
+    .week-strip-swatch-over,
+    .week-key-swatch.is-over,
+    .calendar-key-bar.is-over,
+    .calendar-key-day.is-over,
+    .calendar-mini-day.is-over,
+    .week-day-over {
+      box-shadow: inset 0 0 0 1.5px CanvasText;
+    }
+
+    /* The browser puts a box of its own behind all text here, and the one
+       behind a big number covers the word above it. These have a label already. */
+    .tray-text {
+      --bg-card: Canvas;
+      --text-navy: CanvasText;
+      --text-muted: CanvasText;
+      --over: CanvasText;
+      forced-color-adjust: none;
+      color: CanvasText;
+    }
+
+    /* Pictures of the light and dark page. */
+    .settings-theme-art {
+      forced-color-adjust: none;
+    }
+
+    /* Chosen, or on: the theme's "selected" pair. */
+    .glass-chosen,
+    .glass-switch input:checked ~ .glass-switch-track,
+    .day-tile-today,
+    .calendar-day.is-today .calendar-date,
+    .week-day.is-today .week-day-name,
+    .add-food-chip.is-on,
+    .settings-plan.is-on {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+
+    .glass-chosen .glass-segment {
+      forced-color-adjust: none;
+      color: HighlightText;
+    }
+
+    .glass-switch input:checked ~ .glass-switch-thumb {
+      background: HighlightText;
+
+      &::after {
+        background: Highlight;
+      }
+    }
+
+    .day-tile-today .day-tile-bar {
+      background: Canvas;
+      outline-color: HighlightText;
+    }
+
+    .calendar-mini-day.is-logged:not(.is-over),
+    .calendar-key-scale > span {
+      forced-color-adjust: none;
+      background: color-mix(in srgb, Highlight var(--share, 60%), Canvas);
+    }
+
+    /* Shadows are gone, so these need a border. */
+    .tray-tag,
+    .glass-track,
+    .calendar-mini-day,
+    .calendar-key-day {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+
+    /* Shapes cut from a solid color. */
+    .settings-error::before,
+    .login-error::before,
+    .guess-error::before,
+    .add-food-error::before {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
+}

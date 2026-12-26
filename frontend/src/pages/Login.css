@@ -1,127 +1,213 @@
-.login-page {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 100svh;
-  padding: 32px 20px;
-  background: var(--bg-canvas);
+/* The log-in page (and Page not found, E404.jsx): one card in the middle of
+   the page with a smiley stuck on its top-right corner. Light or dark follows
+   the app's theme (lib/theme.js); the colours below are the only difference. Type and
+   corners come from styles/tokens.css. */
+
+.login {
+  --login-page: var(--bg-canvas);
+  --login-card: var(--bg-surface);
+  --login-shadow: 0 18px 44px var(--shadow-ink);
+  --login-ink: var(--text-navy);
+  --login-muted: var(--text-muted);
+  --login-field: var(--white);
+  --login-field-border: var(--border-control);
+  --login-placeholder: #677391; /* 4.7:1 on the field */
+  --login-line: var(--action-secondary);
+  --login-link: var(--action-primary);
+  --login-button: var(--action-primary);
+  --login-button-hover: #34518a;
+
+  color-scheme: light;
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: var(--space-6) var(--space-4);
+  background: var(--login-page);
+  color: var(--login-ink);
+}
+
+:root[data-theme="dark"] .login {
+  --login-page: #121826;
+  --login-card: #1f2539;
+  --login-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+  --login-ink: #f4f6fb;
+  --login-muted: #b9c1d4; /* 8:1 on the card */
+  --login-field: #131929;
+  --login-placeholder: #8790a6; /* 5:1 on the field */
+  --login-line: #2e3652;
+  --login-link: #93b2ff; /* 7:1 on the card */
+  --login-button: #4a62a3;
+  --login-button-hover: #5670b4;
+
+  color-scheme: dark;
 }
 
 .login-card {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  width: 100%;
-  max-width: 460px;
-  padding: 40px 40px 36px;
-  background: var(--bg-surface);
-  border-radius: var(--radius-6xl);
-  box-shadow: var(--shadow-lg);
-  line-height: normal;
+  gap: 26px;
+  width: min(100%, 464px);
+  padding: 44px 40px 38px;
+  background: var(--login-card);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--login-shadow);
 }
 
+/* The smiley, stuck over the card's top-right corner (its wrapper takes no
+   room in the card). */
 .login-sticker {
-  position: absolute;
-  top: -20px;
-  right: -19px;
-  width: 69px;
-  height: 69px;
+  display: contents;
 }
 
-.login-title {
-  color: var(--text-heading);
+.login-sticker .sticker {
+  top: -14px;
+  right: -12px;
+  width: 54px;
+  height: 54px;
 }
 
-.login-subtitle {
-  margin-top: 6px;
+.login-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.login-card-title {
+  margin: 0;
+  font-weight: var(--font-extrabold);
+  font-size: var(--font-size-7xl);
+  line-height: 1.1;
+  color: var(--login-ink);
+}
+
+.login-card-subtitle {
+  margin: 0;
   font-size: var(--font-size-md);
-  color: var(--text-muted);
+  line-height: 1.5;
+  color: var(--login-muted);
 }
 
-/* form */
+/* ---- email and password ---- */
 
 .login-form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-}
-
-.login-form .button {
-  width: 100%;
-  margin-top: 8px;
+  gap: 18px;
 }
 
 .login-field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-2);
 }
 
 .login-field label {
-  font-size: var(--font-size-xs);
   font-weight: var(--font-bold);
-  color: var(--text-muted);
+  font-size: var(--font-size-xs);
+  color: var(--login-muted);
 }
 
 .login-input {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 16px;
-  background: var(--bg-input);
-  border: 2px solid var(--action-secondary);
+  width: 100%;
+  height: 54px;
+  padding: 0 var(--space-4);
+  background: var(--login-field);
+  border: 1.5px solid var(--login-field-border);
   border-radius: var(--radius-md);
-}
-
-.login-input:focus-within {
-  border-color: var(--text-link);
-}
-
-.login-input input {
-  flex: 1;
-  min-width: 0;
-  padding: 14px 0;
-  border: none;
-  outline: none;
-  background: none;
+  font: inherit;
   font-size: var(--font-size-lg);
-  font-weight: var(--font-semibold);
-  line-height: normal;
-  color: var(--text-heading);
+  color: var(--login-ink);
+  transition: border-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out);
 }
 
-.login-input input::placeholder {
-  color: var(--text-placeholder);
-  opacity: 1;
+.login-input[aria-invalid] {
+  border-color: var(--text-error);
+}
+
+.login-input::placeholder {
+  color: var(--login-placeholder);
+}
+
+.login-input:focus-visible {
+  outline: none;
+  border-color: var(--login-link);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--login-link) 25%, transparent);
+}
+
+/* "Show" sits inside the password box, on the right. */
+.login-password {
+  position: relative;
+}
+
+.login-password .login-input {
+  padding-right: 72px;
 }
 
 .login-show {
-  padding: 0;
-  border: none;
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  min-width: 52px;
+  height: 36px;
+  padding: 0 var(--space-2);
   background: none;
-  font-size: var(--font-size-sm);
+  border: none;
+  border-radius: var(--radius-sm);
+  font: inherit;
   font-weight: var(--font-bold);
-  color: var(--text-link);
+  font-size: var(--font-size-sm);
+  color: var(--login-link);
+  transform: translateY(-50%);
   cursor: pointer;
 }
 
-.login-error {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-semibold);
-  color: var(--text-error);
+.login-show:hover {
+  background: color-mix(in srgb, var(--login-link) 12%, transparent);
 }
 
-/* "or" with a line on each side */
+.login-show:focus-visible {
+  outline: 2px solid var(--login-link);
+  outline-offset: 0;
+}
 
+.login-submit {
+  width: 100%;
+  height: 70px;
+  margin-top: var(--space-2);
+  background: var(--login-button);
+  border: none;
+  border-radius: var(--radius-lg);
+  font: inherit;
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-3xl);
+  color: var(--text-on-dark);
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-out);
+}
+
+.login-submit:hover:not(:disabled) {
+  background: var(--login-button-hover);
+}
+
+.login-submit:focus-visible {
+  outline: 3px solid var(--login-link);
+  outline-offset: 3px;
+}
+
+.login-submit:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+/* "or", with a thin line on each side. */
 .login-divider {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
+  margin: 0;
   font-size: var(--font-size-xs);
-  font-weight: var(--font-semibold);
-  color: var(--text-muted);
+  color: var(--login-muted);
 }
 
 .login-divider::before,
@@ -129,18 +215,110 @@
   content: '';
   flex: 1;
   height: 1px;
-  background: var(--action-secondary);
+  background: var(--login-line);
 }
 
-.login-footer {
+/* ---- Google ---- */
+
+.login-providers {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.login-hint {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  line-height: 1.5;
+  text-align: center;
+  color: var(--login-muted);
+}
+
+/* "Signed out": a small green note, with the check the app's messages have. */
+.login-note {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 7px 16px;
+  background: var(--tint-ok);
+  border-radius: var(--radius-full);
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-sm);
+  color: var(--tint-ok-text);
+}
+
+.login-error {
+  margin: 0;
+  font-weight: var(--font-bold);
   font-size: var(--font-size-sm);
   text-align: center;
-  color: var(--text-muted);
+  color: var(--text-error);
 }
 
-.login-footer a {
-  margin-left: 2px;
+/* "New here? Create an account", at the bottom of the card. */
+.login-switch {
+  margin: -2px 0 0;
+  font-size: var(--font-size-sm);
+  text-align: center;
+  color: var(--login-muted);
+}
+
+.login-switch button {
+  padding: 0;
+  background: none;
+  border: none;
+  font: inherit;
   font-weight: var(--font-bold);
-  color: var(--text-link);
-  text-decoration: none;
+  color: var(--login-link);
+  cursor: pointer;
+}
+
+.login-switch button:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.login-switch button:focus-visible {
+  outline: 2px solid var(--login-link);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+
+/* Page not found: just the title, a line and the button. */
+.login-404 .login-card-subtitle {
+  margin-bottom: var(--space-1);
+}
+
+@media (max-width: 480px) {
+  .login {
+    padding: 0;
+    place-items: stretch;
+  }
+
+  .login-card {
+    width: 100%;
+    min-height: 100dvh;
+    padding: 40px 24px 28px;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .login-sticker .sticker {
+    top: 14px;
+    right: 16px;
+  }
+}
+
+/* The narrowest phones: the note goes below the smiley. */
+@media (max-width: 350px) {
+  .login-note {
+    margin-top: 36px;
+  }
+}
+
+/* Past the page's edges (overscroll), the same background. */
+:root[data-theme="dark"] body:has(.login) {
+  background: #121826;
 }
