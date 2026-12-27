@@ -45,8 +45,3 @@ export async function request(method, path, { params = {}, body, signal } = {}) 
 }
 
 export const get = (path, params, signal) => request('GET', path, { params, signal })
-
-// The old pages' calls, until they're replaced.
-export const apiGet = (path, { signal } = {}) => request('GET', `/api${path}`, { signal })
-export const apiPost = (path, body, { signal } = {}) => request('POST', `/api${path}`, { body, signal })
-export const apiPatch = (path, body, { signal } = {}) => request('PATCH', `/api${path}`, { body, signal })

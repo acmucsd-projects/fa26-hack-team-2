@@ -55,7 +55,7 @@ function toward(card, source) {
   return `translate(${dx}px, ${dy}px) scale(${Math.max(0.05, from.width / to.width)}, ${Math.max(0.05, from.height / to.height)})`
 }
 
-function Modal({ title, subtitle, className = '', placement = 'center', frame, onClosing, onDoubleClick, onClose, footer, children }) {
+function Modal({ title, subtitle, className = '', placement = 'center', frame, onClosing, onDoubleClick, onClose, children }) {
   const titleId = useId()
   const [place, setPlace] = useState(() => frame?.() ?? null)
   const frameRef = useRef(frame)
@@ -219,7 +219,6 @@ function Modal({ title, subtitle, className = '', placement = 'center', frame, o
           </button>
         </div>
         {children}
-        {footer /* the old Add food popup's buttons, until it's replaced */}
       </div>
     </div>,
     document.body,

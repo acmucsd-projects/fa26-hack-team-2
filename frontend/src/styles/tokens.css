@@ -260,26 +260,3 @@
     --glass-blur: none;
   }
 }
-
-/* The old pages' names, until they're replaced. */
-:root {
-  --bg-input: var(--bg-card);
-  --bg-settings: #6b83b8;
-  --bubble-blue: #2f6fe4;
-  --bubble-coral: #f0795b;
-  --bubble-pink: #e0457b;
-  --bubble-teal: #1fa3a8;
-  --bubble-yellow: #f2b94b;
-  --font-size-display: 64px;
-  --radius-3xl: 22px;
-  --radius-4xl: 24px;
-  --radius-5xl: 28px;
-  --radius-6xl: 32px;
-  --radius-7xl: 36px;
-  --shadow-receipt: 0 4px 6px rgba(18, 38, 79, 0.12);
-  --status-over: #c7283d;
-  --status-over-line: #d6283d;
-  --text-heading: var(--text-navy);
-  --text-ink-muted: #5b6b8c;
-  --text-placeholder: var(--text-muted);
-}
