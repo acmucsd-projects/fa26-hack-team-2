@@ -1,0 +1,334 @@
+/* The controls shared by every page: GlassSlider, GlassSegmented and
+   GlassSwitch, then the see-through panels and the fade at the end of a list.
+   Thumbs and the chosen option are solid. */
+
+/* ======== slider ======== */
+
+.glass-slider {
+  --thumb: 26px;
+  /* the thumb's middle: it stays inside the track at both ends */
+  --at: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--share));
+  position: relative;
+  height: var(--target);
+  touch-action: pan-y;
+}
+
+.glass-track,
+.glass-fill {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  height: 6px;
+  border-radius: var(--radius-full);
+  transform: translateY(-50%);
+}
+
+.glass-track {
+  right: 0;
+  background: var(--track);
+}
+
+.glass-fill {
+  width: var(--at);
+  background: var(--tint);
+}
+
+.glass-thumb {
+  position: absolute;
+  top: 50%;
+  left: var(--at);
+  width: var(--thumb);
+  height: var(--thumb);
+  background: var(--white);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-sm);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* The real input: invisible, on top, with a thumb as wide as the drawn one
+   so they line up. */
+.glass-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: grab;
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+}
+
+.glass-input:active {
+  cursor: grabbing;
+}
+
+.glass-input::-webkit-slider-thumb {
+  width: var(--thumb);
+  height: var(--target);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.glass-input::-moz-range-thumb {
+  width: var(--thumb);
+  height: var(--target);
+  border: none;
+  background: transparent;
+}
+
+.glass-slider:has(.glass-input:focus-visible) .glass-thumb {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ======== segmented control ======== */
+
+.glass-segmented {
+  --radius-outer: var(--radius-full);
+  --pad: 3px;
+  --seg-inner-r: calc(var(--radius-outer) - var(--pad));
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: var(--pad);
+  background: var(--action-secondary);
+  border-radius: var(--radius-outer);
+}
+
+.glass-segment {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  min-height: 32px;
+  padding: 6px 14px;
+  background: transparent;
+  border: none;
+  border-radius: var(--seg-inner-r);
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-xs);
+  text-align: center;
+  color: var(--text-navy);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* A finger gets the full 44px: the reach goes past the bar's own edge. */
+.glass-segment::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: var(--target);
+  transform: translateY(-50%);
+}
+
+.glass-segment:not(.is-on):hover {
+  color: var(--text-link);
+}
+
+/* The same row in the chosen colors, cut to the chosen option. */
+.glass-chosen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: inherit;
+  padding: inherit;
+  background: var(--action-primary);
+  pointer-events: none;
+  transition: clip-path var(--motion-base) var(--ease-out);
+}
+
+.glass-chosen .glass-segment {
+  color: var(--text-on-dark);
+}
+
+.glass-chosen.is-dragging {
+  transition: none;
+}
+
+.glass-segmented:has(.is-dragging) {
+  cursor: grabbing;
+}
+
+/* "Loose": separate chips (e.g. a dining hall's stations) instead of one bar. */
+.glass-segmented.is-loose {
+  --pad: 0px;
+  gap: 6px;
+  background: transparent;
+}
+
+.glass-segmented.is-loose .glass-segment {
+  flex: 0 1 auto;
+  padding: 6px 12px;
+  border: 1.5px solid var(--border-control);
+  border-radius: var(--radius-full);
+  font-weight: var(--font-semibold);
+  font-size: var(--font-size-sm);
+  white-space: normal;
+}
+
+.glass-segmented.is-loose .glass-chosen .glass-segment {
+  border-color: transparent;
+}
+
+/* On phones: one row that scrolls sideways (see [data-scroll-edge="x"]). The bar
+   itself is 44px tall there, since a scrolling row clips the reach around it. */
+@media (max-width: 600px) {
+  .glass-segmented:not(.is-loose) {
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .glass-segmented:not(.is-loose) .glass-segment {
+    flex-shrink: 0;
+    min-height: 38px;
+  }
+
+  .glass-segmented:not(.is-loose) .glass-chosen {
+    right: auto;
+    flex-wrap: nowrap;
+    width: max-content;
+    min-width: 100%;
+  }
+
+  /* Separate chips wrap instead, so none is hidden; a finger's 44px apart. */
+  .glass-segmented.is-loose {
+    row-gap: var(--space-2);
+  }
+
+  .glass-segmented.is-loose .glass-segment {
+    min-height: 36px;
+  }
+}
+
+/* On wider screens nothing is out of sight, so nothing fades. */
+@media (min-width: 601px) {
+  .glass-segmented[data-scroll-edge] {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+/* ======== on/off switch ======== */
+
+.glass-switch-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--target);
+  font-weight: var(--font-semibold);
+  font-size: var(--font-size-sm);
+  color: var(--text-navy);
+  cursor: pointer;
+}
+
+.glass-switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 48px;
+  height: 28px;
+}
+
+.glass-switch input {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.glass-switch-track {
+  position: absolute;
+  inset: 0;
+  background: var(--border-control);
+  border-radius: var(--radius-full);
+  transition: background-color var(--motion-base) var(--ease-out);
+}
+
+.glass-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 24px;
+  height: 24px;
+  background: var(--white);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--motion-base) var(--ease-out);
+}
+
+.glass-switch input:checked ~ .glass-switch-track {
+  background: var(--action-primary);
+}
+
+.glass-switch input:checked ~ .glass-switch-thumb {
+  transform: translateX(20px);
+}
+
+.glass-switch input:focus-visible ~ .glass-switch-track {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.glass-switch-note {
+  display: block;
+  font-weight: var(--font-regular);
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+/* ======== see-through panels ========
+   The profile menu, and the small popups that come out of a control (a
+   figure's breakdown, a meal's edit popup), over a lighter dim. Nearly solid,
+   with one light blur behind them (--glass-*: solid with "reduce transparency"
+   and in high contrast). */
+.profile-menu-dropdown,
+.modal.modal-popover {
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+.profile-menu-dropdown {
+  background: var(--glass-menu);
+}
+
+.modal.modal-popover {
+  background: var(--glass-popover);
+}
+
+.modal-overlay:has(.modal-popover) {
+  background: var(--bg-overlay-light);
+}
+
+/* ======== scroll edge effect ========
+   Scrolling areas marked
+   data-scroll-edge fade their content at an edge only while there's more to
+   scroll that way (nothing is faded at rest at the top). lib/glass.js sets
+   --edge-top / --edge-bottom (0 to 22px) from the scroll position. */
+[data-scroll-edge] {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--edge-top, 0px), #000 calc(100% - var(--edge-bottom, 0px)), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 var(--edge-top, 0px), #000 calc(100% - var(--edge-bottom, 0px)), transparent 100%);
+}
+
+/* The same for a row that scrolls sideways. */
+[data-scroll-edge="x"] {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--edge-left, 0px), #000 calc(100% - var(--edge-right, 0px)), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 var(--edge-left, 0px), #000 calc(100% - var(--edge-right, 0px)), transparent 100%);
+}
