@@ -18,6 +18,7 @@ import {
 } from '../../lib/dining'
 import { changeGoal, macroCalories, macroLimit } from '../../lib/macros'
 import { THEMES, setTheme, useThemeChoice } from '../../lib/theme'
+import '../AddFood/AddFoodModal.css'
 import './SettingsModal.css'
 
 // Settings, as in the Settings design: three cards.
