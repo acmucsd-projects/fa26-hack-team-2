@@ -22,9 +22,9 @@ const userSchema = new Schema({
     // scrypt hash, see auth/password.js. Left out for an account that only
     // signs in with Google; every account has a password or a google_id.
     password: { type: String, required() { return !this.google_id; } },
-    // PROPOSED (test databases only): Google's id for the person ("sub" in the
-    // ID token), set once they sign in with Google. Matched on instead of the
-    // email, which can change on a Google account.
+    // Google's id for the person ("sub" in the ID token), set once they sign
+    // in with Google. Matched on instead of the email, which can change on a
+    // Google account.
     google_id: { type: String },
     contact: {
         email: { type: String, required: true, trim: true, lowercase: true, match: EMAIL },

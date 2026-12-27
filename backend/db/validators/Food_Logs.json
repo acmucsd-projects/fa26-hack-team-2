@@ -80,7 +80,7 @@
                   "properties": {
                     "menu_item_id": {
                       "bsonType": "objectId",
-                      "description": "links each meal in a meal log to a specific menu item in Menu_Items. PROPOSED (test databases only): left out when the meal is a personal food, which isn't on any menu"
+                      "description": "links each meal in a meal log to a specific menu item in Menu_Items. Left out when the meal is a personal food, which isn't on any menu"
                     },
                     "servings": {
                       "bsonType": "number",

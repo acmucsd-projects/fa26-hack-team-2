@@ -139,16 +139,16 @@ Signing in sets an httpOnly cookie (`ht2_session`, 7 days). Every `/api/me` rout
 - Dates are `YYYY-MM-DD`. "Today" and "this week" use campus (Pacific) time.
 - `mealId` (optional, 24 hex characters) lets the client pick the new meal's id, so a retried request doesn't log the meal twice.
 
-### Personal foods (custom items): PROPOSED schema change
+### Personal foods (custom items)
 
 A custom item is a `Foods` document with `personal: true` (the field the schema doc already has), so only its name is required and unknown values are left out like any other food. It has no `Menu_Items`, so menu search and the importer never see it, and only its owner can list, log or delete it. Foods has no price, so the price is kept on each logged meal's `snapshot`.
 
-This needs two rule changes that are **only applied to test databases** (`HT2_DB_test*`, `HT2_DB_sample`) until the team agrees. They're already in `db/validators`, so **don't run `npm run db:validators` against `HT2_DB`** until then:
+Two rules allow this (in `db/validators`, and live in `HT2_DB` since Dec 25, 2026):
 
 - `Foods`: new optional `owner_id` (the user who entered a personal food).
 - `Food_Logs`: `menu_item_id` is no longer required on a meal (a personal food isn't on a menu).
 
-Against `HT2_DB` as it is, logging a personal food is refused with 422 `rejected_by_database`, and nothing is written.
+Against a database without them, logging a personal food is refused with 422 `rejected_by_database`, and nothing is written.
 
 ## Layout
 
@@ -206,7 +206,7 @@ Matching:
 - **Items**, within a station: the same name ignoring case, punctuation and "&"/"and"; or the same name ignoring a trailing count "(2)", plurals, spaces and word order ("Handpie" = "Hand Pie", "Pepperoni Personal Pizza" = "Personal Pepperoni Pizza").
 - **Close names** ("Chicken Udon Stir Fry" / "Chicken Udon Stir Fry Bowl") are never merged automatically. They're listed in `data/merge/review.json`: set `"same"` to `true` (one item) or `false` (two items) and run the merge again. Until then they stay two items.
 
-**Search by the website's name.** A matched item keeps the mobile name, and the importer stores the web's official name on the food as `also_known_as` (PROPOSED field, test databases only so far; added to the model and `db/validators/Foods.json`, not yet to the schema doc). `/api/menus/search` matches keywords against it too, and a result found that way has `matchedName` set to the website name. The app shows that as "Did you mean Boba Oatmilk Tea?" when a student searched "Oat Milk Tea Boba". Because the stored name is the mobile one, the importer still matches items that were imported from the mobile data, so ids are kept.
+**Search by the website's name.** A matched item keeps the mobile name, and the importer stores the web's official name on the food as `also_known_as` (in the model and `db/validators/Foods.json`, not yet in the schema doc). `/api/menus/search` matches keywords against it too, and a result found that way has `matchedName` set to the website name. The app shows that as "Did you mean Boba Oatmilk Tea?" when a student searched "Oat Milk Tea Boba". Because the stored name is the mobile one, the importer still matches items that were imported from the mobile data, so ids are kept.
 
 Other details:
 

@@ -239,7 +239,7 @@ describe("accounts and food log", { skip: !process.env.MONGODB_URI && "MONGODB_U
         assert.equal((await phoebe("PATCH", "/api/me/log/2026-11-18/meals/nope", { servings: 1 })).status, 404);
     });
 
-    // ---- personal foods (PROPOSED schema: Foods.owner_id, optional menu_item_id) ----
+    // ---- personal foods (Foods.owner_id, optional menu_item_id) ----
 
     let barFood;
     let barMeal;

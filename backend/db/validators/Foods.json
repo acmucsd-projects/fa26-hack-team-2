@@ -26,7 +26,7 @@
       },
       "also_known_as": {
         "bsonType": "array",
-        "description": "PROPOSED (test databases only): other names of the same item, such as the official name on the HDH website when the mobile app's name is used. Left out when there are none.",
+        "description": "other names of the same item, such as the official name on the HDH website when the mobile app's name is used. Left out when there are none.",
         "items": {
           "bsonType": "string"
         }
@@ -37,7 +37,7 @@
       },
       "owner_id": {
         "bsonType": "objectId",
-        "description": "PROPOSED (test databases only): for a personal food, the user who entered it; left out for HDH foods"
+        "description": "for a personal food, the user who entered it; left out for HDH foods"
       },
       "beverage": {
         "bsonType": "bool",
