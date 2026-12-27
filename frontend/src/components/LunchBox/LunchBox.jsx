@@ -11,7 +11,7 @@ import './LunchBox.css'
 // outline and a sticker saying by how much.
 //   - adding food: the numbers count up and the compartments rise.
 //   - pointed at or focused, a compartment says what's left in place of the
-//     goal.
+//     goal; a click opens its breakdown.
 //   - a day that couldn't be loaded: empty compartments with a "–", never a 0.
 //   - a total with a student's guess in it: "~1,500".
 
@@ -31,7 +31,7 @@ const BOTTOM = [
 const clamp = (share) => Math.min(Math.max(share, 0), 1)
 
 // `level`: how full it is. `share`: how much of the goal is used (can pass 1).
-function Compartment({ box, level: target, over = false, value, spoken, goalText, status, children }) {
+function Compartment({ box, level: target, over = false, value, spoken, goalText, status, onOpen, children }) {
   // It fills up from empty when the page opens.
   const [level, setLevel] = useState(0)
   useEffect(() => {
@@ -44,7 +44,14 @@ function Compartment({ box, level: target, over = false, value, spoken, goalText
       className={`compartment compartment-${box.size}`}
       style={{ '--fill': box.fill, '--level': level }}
       tabIndex={0}
-      role="img"
+      role={onOpen ? 'button' : 'img'}
+      onClick={onOpen && (() => onOpen(box.key))}
+      onKeyDown={(event) => {
+        if (onOpen && (event.key === 'Enter' || event.key === ' ')) {
+          event.preventDefault()
+          onOpen(box.key)
+        }
+      }}
       aria-label={`${box.key}: ${spoken} ${goalText}, ${status}`}
     >
       <div className={`compartment-box compartment-pattern-${box.pattern}${over ? ' compartment-over' : ''}`}>
@@ -87,7 +94,7 @@ function standing(have, goal, { format, unit = '', minimum }, atLeast) {
   return `${format(-gap)}${unit} over`
 }
 
-function LunchBox({ goals, totals, dayWord, loaded = true }) {
+function LunchBox({ goals, totals, dayWord, loaded = true, onOpenBreakdown }) {
   const wrap = useRef(null)
 
   // On load it slides up into place.
@@ -122,6 +129,7 @@ function LunchBox({ goals, totals, dayWord, loaded = true }) {
         spoken={approximately(format(totals[total]), sure)}
         goalText={goalText}
         status={goal > 0 ? standing(totals[total], goal, { format, unit, minimum }, sure.atLeast) : goalText}
+        onOpen={onOpenBreakdown}
       >
         {sticker}
       </Compartment>

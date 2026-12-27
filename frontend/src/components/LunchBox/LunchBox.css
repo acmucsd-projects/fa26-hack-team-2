@@ -68,8 +68,13 @@
 .compartment {
   position: relative; /* so stickers can sit on its corner */
   min-width: 0;
+  touch-action: manipulation; /* a double tap doesn't zoom */
   border-radius: var(--radius-xl);
   outline: none;
+}
+
+.compartment[role="button"] {
+  cursor: pointer;
 }
 
 .compartment:focus-visible {

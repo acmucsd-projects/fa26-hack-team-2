@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import AddFoodModal from '../components/AddFood/AddFoodModal'
+import Breakdown from '../components/Breakdown/Breakdown'
 import Button from '../components/Button/Button'
 import LunchBox from '../components/LunchBox/LunchBox'
 import MealList from '../components/MealList/MealList'
@@ -47,7 +48,7 @@ import './Login.css'
 import './Dashboard.css'
 
 // The home screen (route "/"): the day's lunchbox and receipt, the week strip,
-// Add food and Settings, wired to the backend. It needs a signed-in account (food log, profile and personal foods
+// Add food, Settings and each figure's breakdown, wired to the backend. It needs a signed-in account (food log, profile and personal foods
 // in MongoDB, every change saved in the background, see lib/useWriteQueue.js);
 // without one it sends you to /login. What couldn't be loaded shows as a dash
 // with a Retry, never as 0 or "nothing logged".
@@ -213,7 +214,9 @@ function Dashboard() {
   const [notices, setNotices] = useState([])
   const [lastSearch, setLastSearch] = useState(null) // where Add food was left
   const [guesses, setGuesses] = useState(loadGuesses)
+  const [breakdown, setBreakdown] = useState(null) // 'calories' | 'budget' | 'protein' | 'carbs' | 'fat'
   const [editingId, setEditingId] = useState(null) // the meal in the edit popup
+  const [editGuess, setEditGuess] = useState(null) // ...with its guess box open, on this field (from the breakdown's "Add a guess")
 
   useEffect(() => savePlan(guestPlan), [guestPlan])
   useEffect(() => saveGoals(guestGoals), [guestGoals])
@@ -516,7 +519,7 @@ function Dashboard() {
   // or a week not loaded before): show placeholders, not "nothing planned".
   const dayLoading = !dayKnown && !weekFailed
 
-  // ---- guesses ----
+  // ---- guesses, and the breakdown behind each figure ----
 
   // A guess for one serving of a meal's unknown price, calories or macros. Empty
   // values remove that guess.
@@ -529,6 +532,14 @@ function Dashboard() {
       return next
     })
     notify(Object.values(values).some((v) => v != null) ? 'Guess saved (in this browser)' : 'Guess removed')
+  }
+
+  // From the breakdown: a food's row opens its edit popup (`guess`: a field to
+  // guess there, e.g. 'calories').
+  function editFromBreakdown(mealId, guess = null) {
+    setBreakdown(null)
+    setEditGuess(guess)
+    setEditingId(mealId)
   }
 
   // The receipt: the selected day's meals and totals.
@@ -666,6 +677,7 @@ function Dashboard() {
             totals={dayTotals}
             dayWord={dayWord}
             loaded={dayKnown}
+            onOpenBreakdown={setBreakdown}
           />
         </div>
 
@@ -676,7 +688,11 @@ function Dashboard() {
             dayLabel={dayLabel}
             meals={shownMeals}
             editingId={editingId}
-            onEditingIdChange={setEditingId}
+            onEditingIdChange={(id) => {
+              setEditGuess(null)
+              setEditingId(id)
+            }}
+            openGuess={editGuess}
             onSaveGuess={saveGuess}
             storage={storage}
             onRetry={() => queue.retry()}
@@ -719,6 +735,17 @@ function Dashboard() {
           onDecrease={decreaseFood}
           onRemove={removeFood}
           onClose={() => setModal(null)}
+        />
+      )}
+
+      {breakdown && (
+        <Breakdown
+          kind={breakdown}
+          meals={shownMeals}
+          goals={goals}
+          dayLabel={isToday ? 'Today' : dayLabel}
+          onEditMeal={editFromBreakdown}
+          onClose={() => setBreakdown(null)}
         />
       )}
 
