@@ -10,7 +10,8 @@
   box-sizing: border-box;
 }
 
-/* The week | the week's budget | the key. */
+/* The week | "Jump to today", on another day | the week's budget | the key.
+   The button's column is always there, so nothing moves when it shows. */
 .week-strip-header {
   display: grid;
   grid-template-columns: max-content minmax(148px, 2fr) minmax(250px, 320px) minmax(var(--space-5), 1fr) max-content;
@@ -76,6 +77,28 @@
 
 .week-strip-swatch-budget {
   background: linear-gradient(to right, var(--bar-budget) 50%, var(--bar-budget-track) 50%);
+}
+
+.jump-today {
+  grid-column: 2;
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 7px 14px;
+  background: var(--action-secondary);
+  border: none;
+  border-radius: var(--radius-full);
+  font-family: var(--font-main);
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-xs);
+  color: var(--text-navy);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.jump-today:hover {
+  background: var(--action-secondary-hover);
 }
 
 .week-strip-days {
@@ -172,6 +195,17 @@
   }
 }
 
+/* The button takes the key's place. */
+@media (min-width: 601px) and (max-width: 800px) {
+  .jump-today {
+    justify-self: end;
+  }
+
+  .week-strip-header:has(.jump-today) .week-strip-legend {
+    display: none;
+  }
+}
+
 @media (max-width: 900px) {
   .week-strip {
     padding: 14px 12px;
@@ -197,7 +231,7 @@
     backdrop-filter: var(--glass-blur);
     border: 1px solid var(--border-hairline);
     border-radius: var(--radius-2xl);
-    clip-path: inset(0 round var(--radius-2xl));
+    clip-path: inset(-48px 0 0 round var(--radius-2xl)); /* room above for "Jump to today" */
     transition: clip-path var(--motion-sheet) var(--ease-out);
   }
 
@@ -228,6 +262,19 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .jump-today {
+    position: absolute;
+    bottom: calc(100% + var(--space-2)); /* floating just above the bar */
+    left: 50%;
+    translate: -50%;
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* At the end of the page, it doesn't cover the last line above it. */
+  .app-main:has(+ .week-strip .jump-today) {
+    margin-bottom: 34px;
+  }
+
   /* Minimized: only the day tiles show; the rest is clipped away (its space
      stays, so nothing on the page moves). */
   .week-strip.is-minimized {
@@ -246,8 +293,25 @@
   gap: var(--space-3);
 }
 
-/* ---- moving between weeks (see WeekStrip.jsx) ----
-   The tiles hold still; their dates and bars slip in from the new week's side. */
+/* ---- moving between weeks (see WeekStrip.jsx and useSwipe.js) ----
+   The tiles hold still; their dates and bars slip in from the new week's side.
+   --drag: how far the week is being pulled right now. */
+.week-strip-pages {
+  --drag: 0px;
+  touch-action: pan-y; /* sideways is ours; up and down scrolls the page */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.week-strip-pages > .week-strip-days {
+  transform: translateX(var(--drag));
+  transition: transform var(--motion-base) var(--ease-out);
+}
+
+.week-strip-pages.is-dragging > .week-strip-days {
+  transition: none;
+}
+
 .week-strip .is-forward { --side: 1; }
 .week-strip .is-back { --side: -1; }
 

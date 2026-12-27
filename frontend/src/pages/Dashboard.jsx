@@ -938,6 +938,8 @@ function Dashboard() {
         onPrevWeek={() => shiftWeek(-1)}
         onNextWeek={() => shiftWeek(1)}
         onDayClick={(day) => setSelectedKey(day.key)}
+        today={isToday ? null : selectedKey < todayKey ? 'ahead' : 'behind'}
+        onToday={() => setSelectedKey(todayKey)}
         onOpenBudget={() => setModal('week')}
       />
 

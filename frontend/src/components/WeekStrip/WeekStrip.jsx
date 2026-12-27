@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import DayTile from '../DayTile/DayTile'
 import { approximately, formatMoney } from '../../lib/plan'
 import Icon from '../Icon/Icon'
+import useSwipe from './useSwipe'
 import './WeekStrip.css'
 
 // the weekly budget bar (spent in the week vs the weekly budget). It opens the
@@ -80,10 +81,13 @@ function useMinimizeOnScroll() {
   return minimized
 }
 
-// Changing week (the arrows): the tiles stay where they
+// Changing week (the arrows, a swipe): the tiles stay where they
 // are and only what's on them changes, slipping in a few pixels from the side
 // the new week is on. The dates in the title move the same way.
-function WeekStrip({ weekKey, name, rangeLabel, days, weekBudget, onPrevWeek, onNextWeek, onDayClick, onOpenBudget }) {
+//
+// today: where today is from the selected day, 'ahead' | 'behind' (null: it's the
+// selected one). On another day "Jump to today" shows, its arrow pointing there.
+function WeekStrip({ weekKey, name, rangeLabel, days, weekBudget, today, onPrevWeek, onNextWeek, onDayClick, onToday, onOpenBudget }) {
   const minimized = useMinimizeOnScroll()
   // Tucked in, the top part is clipped away rather than removed, so the page's
   // height never changes (which would nudge the scroll position). --tuck is
@@ -99,9 +103,17 @@ function WeekStrip({ weekKey, name, rangeLabel, days, weekBudget, onPrevWeek, on
     return () => observer.disconnect()
   }, [])
 
+  const pages = useRef(null)
+  useSwipe(pages, { onPrev: onPrevWeek, onNext: onNextWeek })
   const [week, setWeek] = useState({ key: weekKey, way: '' })
   if (week.key !== weekKey) setWeek({ key: weekKey, way: weekKey > week.key ? 'is-forward' : 'is-back' })
   const { way } = week
+
+  // The button goes away with the click, so focus moves on to today's tile.
+  function jumpToToday() {
+    onToday()
+    requestAnimationFrame(() => pages.current?.querySelector('.day-tile-today')?.focus({ preventScroll: true }))
+  }
 
   return (
     <div className={`week-strip${minimized ? ' is-minimized' : ''}`} style={{ '--tuck': `${tuck}px` }}>
@@ -120,6 +132,14 @@ function WeekStrip({ weekKey, name, rangeLabel, days, weekBudget, onPrevWeek, on
           </button>
         </div>
 
+        {today && (
+          <button type="button" className="jump-today reveal" onClick={jumpToToday}>
+            {today === 'behind' && <Icon name="arrow-left" size={14} />}
+            Jump to today
+            {today === 'ahead' && <Icon name="arrow-right" size={14} />}
+          </button>
+        )}
+
         {weekBudget && <WeeklyBudget {...weekBudget} inline={name.inline} onOpen={onOpenBudget} />}
 
         <div className="week-strip-legend">
@@ -134,7 +154,7 @@ function WeekStrip({ weekKey, name, rangeLabel, days, weekBudget, onPrevWeek, on
         </div>
       </div>
 
-      <div className="week-strip-pages">
+      <div className="week-strip-pages" ref={pages}>
         <div key={weekKey} className={`week-strip-days ${way}`}>
           {days.map((day) => (
             <DayTile
