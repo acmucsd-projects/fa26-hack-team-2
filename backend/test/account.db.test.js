@@ -159,6 +159,28 @@ describe("accounts and food log", { skip: !process.env.MONGODB_URI && "MONGODB_U
         assert.equal((await phoebe("PATCH", "/api/me", { email: "new@ucsd.edu" })).status, 400);
     });
 
+    test("the dining plan is saved by id, next to the budget", async () => {
+        assert.equal((await phoebe("GET", "/api/me")).body.data.diningPlan, null); // accounts from before the field
+
+        const picked = await phoebe("PATCH", "/api/me", { diningPlan: "triton-gold", budget: { dailyCents: 2800, weeklyCents: 19600 } });
+        assert.equal(picked.status, 200);
+        assert.equal(picked.body.data.diningPlan, "triton-gold");
+        assert.equal(picked.body.data.budget.dailyCents, 2800);
+        const stored = async () => (await User.findOne({ "contact.email": "phoebe@ucsd.edu" }).lean()).finances;
+        assert.equal((await stored()).plan, "triton-gold");
+
+        // Other changes leave it alone; a plan that doesn't exist is refused.
+        assert.equal((await phoebe("PATCH", "/api/me", { name: "Phoebe Y" })).body.data.diningPlan, "triton-gold");
+        assert.equal((await phoebe("PATCH", "/api/me", { diningPlan: "Triton Gold" })).status, 400);
+
+        const own = await phoebe("PATCH", "/api/me", { diningPlan: null, budget: { dailyCents: 2500, weeklyCents: 17500 } });
+        assert.equal(own.body.data.diningPlan, null);
+        assert.ok(!("plan" in (await stored()))); // left out, not null
+
+        // MongoDB's own rule refuses an unknown plan too.
+        await assert.rejects(User.collection.updateOne({ "contact.email": "phoebe@ucsd.edu" }, { $set: { "finances.plan": "gold" } }), { code: 121 });
+    });
+
     test("an empty range comes back as empty days", async () => {
         const { body } = await phoebe("GET", "/api/me/log?from=2026-11-15&to=2026-11-16");
         assert.deepEqual(body.data.map((d) => [d.date, d.meals.length, d.totals.calories]), [["2026-11-15", 0, 0], ["2026-11-16", 0, 0]]);

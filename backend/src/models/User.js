@@ -3,7 +3,7 @@
 // milligrams, money in cents. The password is only ever stored hashed.
 // An account has a password, a Google id (google_id), or both.
 const { Schema, model } = require("mongoose");
-const { SCHEMA_VERSION } = require("../constants/tags");
+const { DINING_PLANS, SCHEMA_VERSION } = require("../constants/tags");
 const { version, amount, schemaOptions } = require("./shared");
 
 // Same patterns as the database rules.
@@ -38,6 +38,9 @@ const userSchema = new Schema({
     },
     finances: {
         balance: amount, // dining dollars left, cents
+        // The dining plan the student picked. Left out when they set their own
+        // budget instead. The budget itself is always in `goals`.
+        plan: { type: String, enum: DINING_PLANS },
         goals: {
             type: new Schema({ daily: amount, weekly: amount, monthly: amount, yearly: amount }, { _id: false, minimize: false }),
             required: true,

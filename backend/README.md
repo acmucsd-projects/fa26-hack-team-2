@@ -122,8 +122,8 @@ Signing in sets an httpOnly cookie (`ht2_session`, 7 days). Every `/api/me` rout
 | POST | `/api/auth/register` | `{ name, email, password, phone? }` | 201, the user, signed in. Password 8–200 characters; phone like `+1 (858) 555-0123` |
 | POST | `/api/auth/login` | `{ email, password }` | the user, signed in |
 | POST | `/api/auth/logout` | | `{ signedOut: true }`, cookie cleared |
-| GET | `/api/me` | | `{ id, name, email, phone, goals, budget, balanceCents }` |
-| PATCH | `/api/me` | any of `name`, `phone`, `goals`, `budget`, `balanceCents` | the updated user. `null` clears an optional value |
+| GET | `/api/me` | | `{ id, name, email, phone, goals, budget, balanceCents, diningPlan, signIn }` |
+| PATCH | `/api/me` | any of `name`, `phone`, `goals`, `budget`, `balanceCents`, `diningPlan` | the updated user. `null` clears an optional value |
 | GET | `/api/me/log?from=&to=` | | one entry per date (default today on campus, at most 62 days): `{ date, totals, unknown, meals }` |
 | POST | `/api/me/log/:date/meals` | one of `{ menuItemId }`, `{ foodId, priceCents? }`, `{ custom, priceCents? }`, plus `servings?`, `mealId?` | 201, `{ mealId, foodId, day }` (`foodId`: the personal food a `custom` meal created) |
 | PATCH | `/api/me/log/:date/meals/:mealId` | `{ servings }` | the updated day |
@@ -134,6 +134,7 @@ Signing in sets an httpOnly cookie (`ht2_session`, 7 days). Every `/api/me` rout
 | DELETE | `/api/me/foods/:foodId` | | `{ deleted: true }`. Meals already logged keep their name and numbers |
 
 - `goals`: `{ calories, proteinG, carbsG, fatG }`, each `{ min, max }`. `budget`: `{ dailyCents, weeklyCents, monthlyCents, yearlyCents }`. New accounts start with 2,200 cal, 110 g protein, 275 g carbs, 70 g fat, and $20 a day / $140 a week.
+- `diningPlan`: the plan's id (`triton-gold`, `triton-blue`, `triton`, `sun-god-gold`, `sun-god-blue`, `triton-community` or `custom`), or null when the student set their own budget. It only records the choice, in `finances.plan`; send the `budget` with it.
 - A day's `totals` are `{ calories, proteinG, carbsG, fatG, spentCents }`. `unknown` counts meals whose calories, macros or price aren't known, since those are left out of the totals.
 - Each meal: `{ id, menuItemId, foodId, custom, name, locationName, stationName, servings, loggedAt, priceCents, calories, proteinG, carbsG, fatG, perServing }`, with price and nutrition for the servings logged (`perServing`: the same for one serving). `custom` is true for a personal food; its `menuItemId`, `locationName` and `stationName` are null.
 - Dates are `YYYY-MM-DD`. "Today" and "this week" use campus (Pacific) time.

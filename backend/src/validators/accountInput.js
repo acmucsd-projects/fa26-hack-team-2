@@ -1,3 +1,4 @@
+const { DINING_PLANS } = require("../constants/tags");
 const { EMAIL, PHONE } = require("../models/User");
 const { badRequest } = require("../utils/httpError");
 
@@ -85,11 +86,12 @@ const BUDGET_KEYS = ["dailyCents", "weeklyCents", "monthlyCents", "yearlyCents"]
 //   name, phone,
 //   goals:  { calories: { min, max }, proteinG: { min, max }, carbsG: {...}, fatG: {...} },
 //   budget: { dailyCents, weeklyCents, monthlyCents, yearlyCents },
-//   balanceCents
+//   balanceCents,
+//   diningPlan: one of DINING_PLANS (constants/tags.js)
 // }
 function parseProfileUpdate(body) {
     object(body, "the changes");
-    onlyKeys(body, ["name", "phone", "goals", "budget", "balanceCents"]);
+    onlyKeys(body, ["name", "phone", "goals", "budget", "balanceCents", "diningPlan"]);
     const update = {};
 
     if (body.name !== undefined) update.name = text(body.name, "name", { max: 80 });
@@ -130,6 +132,13 @@ function parseProfileUpdate(body) {
         const cents = amountOrNull(body.balanceCents, "balanceCents");
         if (cents !== null && !Number.isInteger(cents)) throw badRequest("balanceCents must be whole cents");
         update.balanceCents = cents;
+    }
+
+    if (body.diningPlan !== undefined) {
+        if (body.diningPlan !== null && !DINING_PLANS.includes(body.diningPlan)) {
+            throw badRequest(`diningPlan must be one of ${DINING_PLANS.join(", ")}, or null`);
+        }
+        update.diningPlan = body.diningPlan;
     }
 
     if (!Object.keys(update).length) throw badRequest("Nothing to change");

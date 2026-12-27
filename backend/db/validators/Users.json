@@ -156,6 +156,18 @@
             "multipleOf": 1,
             "minimum": 0
           },
+          "plan": {
+            "enum": [
+              "triton-gold",
+              "triton-blue",
+              "triton",
+              "sun-god-gold",
+              "sun-god-blue",
+              "triton-community",
+              "custom"
+            ],
+            "description": "the UCSD dining plan the user picked. Left out when they set their own budget"
+          },
           "goals": {
             "bsonType": "object",
             "description": "The user's finance goals, including daily, weekly, monthly, or yearly spend",

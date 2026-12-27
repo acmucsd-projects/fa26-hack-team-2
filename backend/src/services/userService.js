@@ -41,6 +41,7 @@ function toUserDto(doc) {
         ),
         budget: Object.fromEntries(Object.entries(BUDGET_FIELDS).map(([key, field]) => [key, budget[field] ?? null])),
         balanceCents: doc.finances?.balance ?? null,
+        diningPlan: doc.finances?.plan ?? null,
         // How this account can sign in (Settings uses it).
         signIn: { password: Boolean(doc.password), google: Boolean(doc.google_id) },
     };
@@ -140,6 +141,7 @@ async function updateProfile(userId, changes) {
     }
     for (const [key, value] of Object.entries(changes.budget ?? {})) put(`finances.goals.${BUDGET_FIELDS[key]}`, value);
     if (changes.balanceCents !== undefined) put("finances.balance", changes.balanceCents);
+    if (changes.diningPlan !== undefined) put("finances.plan", changes.diningPlan);
 
     const update = {};
     if (Object.keys(set).length) update.$set = set;
