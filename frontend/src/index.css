@@ -1,72 +1,240 @@
-/*
-  Global base styles.
-  Colors, fonts, radii, etc. live in ./styles/tokens.css.
-
-  The app only has a light theme. `color-scheme: light` tells the browser
-  not to apply its own dark styling (dark scrollbars, form controls,
-  default backgrounds) when the OS/browser prefers dark mode.
-*/
-:root {
-  color-scheme: light only;
-
-  font-family: var(--font-main);
-  font-size: var(--font-size-base);
-  font-weight: var(--font-regular);
-  line-height: 1.45;
-  color: var(--text-navy);
-  background: var(--bg-canvas);
-
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
+/* base page styles. Colors, fonts and sizes come from styles/tokens.css. */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
 
+:root {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
 body {
   margin: 0;
-  min-height: 100svh;
   background: var(--bg-canvas);
-}
-
-#root {
-  width: 100%;
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-}
-
-h1,
-h2,
-h3 {
-  margin: 0;
-  font-family: var(--font-main);
   color: var(--text-navy);
-}
-
-h1 {
-  font-size: var(--font-size-7xl);
-  font-weight: var(--font-extrabold);
-}
-
-h2 {
-  font-size: var(--font-size-2xl);
-  font-weight: var(--font-bold);
-}
-
-p {
-  margin: 0;
+  font-family: var(--font-main);
+  font-size: var(--font-size-base);
+  /* Every digit the same width, so prices, calories, counts and dates line up
+     and don't shift sideways when they change. */
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
 }
 
 button,
 input,
-select,
-textarea {
-  font: inherit;
-  color: inherit;
+select {
+  font-family: inherit;
+  font-variant-numeric: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- loading placeholders ----
+   .skeleton: a soft block in the shape of what's coming, with a wide, faint
+   light sweeping across it (2s, eased, staggered by --i), so it reads as
+   "loading" without flicker. When the content arrives it fades in.
+   .shimmer-text: a status line ("Searching…") with a slow sweep of darker
+   ink; both ends stay readable (4.5:1+). Reduce Motion: no sweep. */
+.skeleton {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--action-secondary) 55%, transparent);
+  border-radius: var(--radius-sm);
+}
+
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, var(--sheen) 50%, transparent 100%);
+  transform: translateX(-100%);
+  animation: skeleton-sweep 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+@keyframes skeleton-sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Waits 300ms before showing, so a fast load never flashes a placeholder. */
+.skeleton-delayed {
+  animation: reveal-in var(--motion-base) var(--ease-out) 300ms both;
+}
+
+/* Real content replacing a placeholder fades in instead of snapping. */
+.reveal {
+  animation: reveal-in var(--motion-base) var(--ease-out) both;
+}
+
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.shimmer-text {
+  color: var(--text-muted);
+  background: linear-gradient(100deg, var(--text-muted) 40%, var(--text-navy) 50%, var(--text-muted) 60%) 0 0 / 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer-text 2s linear infinite;
+}
+
+@keyframes shimmer-text {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+
+/* The two loops above have no end to jump to, so Reduce Motion stops them.
+   (Everything else gets there by itself: see the motion tokens.) */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after,
+  .shimmer-text {
+    animation: none;
+  }
+
+  .shimmer-text {
+    -webkit-text-fill-color: currentColor;
+    background: none;
+  }
+}
+
+/* ---- couldn't load ----
+   Says so, with a way to try again. Never shown as 0 or "nothing logged". */
+.load-failed {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.retry {
+  min-height: 32px;
+  padding: 4px 14px;
+  background: var(--action-secondary);
+  border: none;
+  border-radius: var(--radius-full);
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-xs);
+  color: var(--text-navy);
+  cursor: pointer;
+}
+
+.retry:hover {
+  background: var(--action-secondary-hover);
+}
+
+/* ---- main buttons ----
+   (Every button gives a little under the finger: lib/glass.js.) */
+.button,
+.goals-save,
+.edit-meal-done,
+.settings-small-button {
+  transition: background-color var(--motion-fast) var(--ease-out);
+
+  &:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--action-primary) 88%, var(--text-navy));
+  }
+}
+
+/* ---- finger-sized reach ----
+   Small controls keep their size and take a press from 44px around them. */
+:where(
+    .step-btn,
+    .modal-close,
+    .retry,
+    .app-toast-undo,
+    .week-strip-arrow,
+    .week-strip-open,
+    .calendar-arrow,
+    .calendar-today,
+    .jump-today,
+    .calendar-title,
+    .week-more,
+    .receipt-open,
+    .receipt-more,
+    .food-forget,
+    .edit-meal-guess-open,
+    .guess-chip,
+    .guess-cancel,
+    .guess-remove,
+    .settings-link,
+    .add-food-link,
+    .add-food-chip,
+    .food-add,
+    .login-show,
+    .login-switch button
+  ) {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, var(--target));
+    height: max(100%, var(--target));
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* ---- error messages ----
+   The same everywhere: a warning icon, so an error never depends on its red
+   colour alone, and a short fade. A message next to a form field is tied to
+   it (aria-describedby), and the field is marked aria-invalid. */
+.settings-error,
+.login-error,
+.guess-error,
+.add-food-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  animation: reveal-in var(--motion-base) var(--ease-out) both;
+}
+
+.login-error {
+  justify-content: center;
+}
+
+.add-food-error {
+  display: inline-flex;
+}
+
+.settings-error::before,
+.login-error::before,
+.guess-error::before,
+.add-food-error::before {
+  content: "";
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-top: 0.1em;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0zm0 3.5a1 1 0 0 0-1 1v4.2a1 1 0 0 0 2 0V4.5a1 1 0 0 0-1-1zm0 7.3a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0zm0 3.5a1 1 0 0 0-1 1v4.2a1 1 0 0 0 2 0V4.5a1 1 0 0 0-1-1zm0 7.3a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
