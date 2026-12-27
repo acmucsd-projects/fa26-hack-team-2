@@ -1,7 +1,7 @@
 .over-sticker {
   display: inline-block;
   padding: 7px 14px;
-  background: var(--status-over);
+  background: var(--over);
   border: 3px solid var(--white);
   border-radius: var(--radius-full);
   font-family: var(--font-main);

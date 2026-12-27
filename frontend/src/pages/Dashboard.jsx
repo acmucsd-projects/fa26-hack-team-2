@@ -1,160 +1,743 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
-import ProfileBar from '../components/ProfileBar/ProfileBar'
-import LunchBox from '../components/LunchBox/LunchBox'
+import AddFoodModal from '../components/AddFood/AddFoodModal'
 import Button from '../components/Button/Button'
-import Receipt from '../components/Receipt/Receipt'
+import LunchBox from '../components/LunchBox/LunchBox'
+import MealList from '../components/MealList/MealList'
+import ProfileMenu from '../components/ProfileMenu/ProfileMenu'
+import SettingsModal from '../components/SettingsModal/SettingsModal'
+import Toasts from '../components/Toast/Toast'
 import WeekStrip from '../components/WeekStrip/WeekStrip'
-import AddFoodPopup from '../components/AddFoodPopup/AddFoodPopup'
-import { addFoodLog } from '../api/foodLogs'
-import { logout } from '../api/auth'
-import useHomeData from '../hooks/useHomeData'
+import * as accountApi from '../api/account'
+import { saveDining } from '../lib/dining'
+import { loadGuesses, saveGuesses, withGuesses } from '../lib/guesses'
+import { budgetMood, play, timing } from '../lib/motion'
+import { useToday } from '../lib/useToday'
+import { useWriteQueue } from '../lib/useWriteQueue'
+import {
+  addDays,
+  approximately,
+  changeMeals,
+  formatDay,
+  formatMoney,
+  formatNumber,
+  fromKey,
+  fromServerMeal,
+  goalsFromUser,
+  goalsToProfile,
+  loadDietDefaults,
+  loadGoals,
+  loadMyFoods,
+  loadPlan,
+  newId,
+  percent,
+  planKey,
+  saveDietDefaults,
+  saveGoals,
+  saveMyFoods,
+  savePlan,
+  toCustomMeal,
+  toKey,
+  toMeal,
+  totals,
+  weekName,
+  weekOf,
+} from '../lib/plan'
+import './Login.css'
 import './Dashboard.css'
 
-// The line under the date, like "840 cal and $1.80 left today".
-function daySummary(day, goals) {
-  const when = day.state === 'today' ? 'today' : 'that day'
-  const parts = []
+// The home screen (route "/"): the day's lunchbox and receipt, the week strip,
+// Add food and Settings, wired to the backend. It needs a signed-in account (food log, profile and personal foods
+// in MongoDB, every change saved in the background, see lib/useWriteQueue.js);
+// without one it sends you to /login. What couldn't be loaded shows as a dash
+// with a Retry, never as 0 or "nothing logged".
 
-  if (goals.calories) {
-    const left = Math.round(goals.calories - day.totals.calories)
-    parts.push({ text: `${Math.abs(left).toLocaleString()} cal`, isOver: left < 0 })
-  }
-  if (goals.budgetCents) {
-    const left = goals.budgetCents - day.totals.spentCents
-    parts.push({ text: `$${(Math.abs(left) / 100).toFixed(2)}`, isOver: left < 0 })
-  }
+const EMPTY = []
+const MAX_SERVINGS = 20 // the backend's limit for one logged meal
 
-  if (parts.length === 0) return ''
-  if (parts.every((part) => !part.isOver)) {
-    return `${parts.map((part) => part.text).join(' and ')} left ${when}`
-  }
-  return `${parts.map((part) => `${part.text} ${part.isOver ? 'over' : 'left'}`).join(' and ')} ${when}`
-}
-
-function Dashboard({ extraSections = [] }) {
-  const navigate = useNavigate()
-  const { data, error, isLoading, reload, prevWeek, nextWeek } = useHomeData()
-  const [isAddFoodOpen, setIsAddFoodOpen] = useState(false)
-  const [selectedDate, setSelectedDate] = useState(null)
-
-  if (error?.status === 401) return <Navigate to="/login" replace />
-  if (isLoading) return <p className="dashboard-status dark-mode-ok">Loading…</p>
-  if (error) {
-    return (
-      <div className="dashboard-status dark-mode-ok">
-        <p>{error.message}</p>
-        <button type="button" onClick={reload}>Try again</button>
-      </div>
-    )
-  }
-
-  const { user, goals, week } = data
-  const activeDay =
-    week.days.find((day) => day.date === selectedDate) ??
-    week.days.find((day) => day.state === 'today') ??
-    week.days[0]
-
-  async function handleAddFood(entry) {
-    try {
-      await addFoodLog(entry)
-      await reload()
-    } catch (err) {
-      alert(err.message)
-      throw err
-    }
-  }
-
-  async function handleSignOut() {
-    try {
-      await logout()
-    } finally {
-      navigate('/login')
-    }
-  }
-
-  // Config-driven section registry for easy reordering or extending.
-  // Order matters: the grid lays sections out in this order
-  // (lunch box left, Add food + receipt right, week strip full-width underneath).
-  const sections = [
-    {
-      id: 'lunch-box',
-      Component: LunchBox,
-      props: { stats: activeDay.totals, goals },
-    },
-    {
-      id: 'actions',
-      Component: DayActions,
-      props: {
-        day: activeDay,
-        goals,
-        onAddFood: () => setIsAddFoodOpen(true),
-      },
-    },
-    {
-      id: 'week-strip',
-      Component: WeekStrip,
-      props: {
-        title: week.title,
-        rangeLabel: week.rangeLabel,
-        days: week.days,
-        goals,
-        selectedDate,
-        onPrevWeek: prevWeek,
-        onNextWeek: nextWeek,
-        onDayClick: (day) => setSelectedDate(day.date),
-      },
-    },
-    ...extraSections,
-  ]
-
+// While the sign-in check runs: the home screen's shape (title, lunchbox,
+// + Add food, receipt, week strip) as soft placeholders. It appears only if
+// the check takes over 300ms, so a fast load never flashes it.
+function DashboardSkeleton() {
   return (
-    <div className="dashboard dark-mode-ok">
-      <header className="dashboard-header">
-        <div className="dashboard-heading">
-          <h1 className="dashboard-title">{activeDay.longLabel}</h1>
-          <p className="dashboard-subtitle">{daySummary(activeDay, goals)}</p>
+    <div className="app app-skeleton skeleton-delayed" aria-busy="true" aria-label="Loading your plan">
+      <header className="app-header">
+        <div>
+          <span className="skeleton app-skeleton-title" />
+          <span className="skeleton app-skeleton-subtitle" style={{ '--i': 1 }} />
         </div>
-        <ProfileBar
-          name={user.name}
-          initials={user.initials}
-          onSettings={() => navigate('/settings')}
-          onSignOut={handleSignOut}
-        />
+        <span className="skeleton app-skeleton-profile" style={{ '--i': 2 }} />
       </header>
-
-      <main className="dashboard-content">
-        {sections.map(({ id, Component, props }) => (
-          <section key={id} className={`dashboard-section dashboard-section-${id}`}>
-            <Component {...props} />
-          </section>
-        ))}
+      <main className="app-main">
+        <span className="skeleton app-skeleton-figure" style={{ '--i': 3 }} />
+        <div className="app-side">
+          <span className="skeleton app-skeleton-button" style={{ '--i': 4 }} />
+          <span className="skeleton app-skeleton-receipt" style={{ '--i': 5 }} />
+        </div>
       </main>
-
-      {isAddFoodOpen && (
-        <AddFoodPopup
-          dayLabel={activeDay.label}
-          date={activeDay.date}
-          onClose={() => setIsAddFoodOpen(false)}
-          onSubmit={handleAddFood}
-        />
-      )}
+      <span className="skeleton app-skeleton-week" style={{ '--i': 6 }} />
     </div>
   )
 }
 
-// Right column: the Add food button with the day's receipt under it.
-function DayActions({ day, goals, onAddFood }) {
+// The account couldn't be reached, which isn't the same as being signed out.
+function Unreachable({ message, onRetry }) {
+  const [busy, setBusy] = useState(false)
+  const retry = useCallback(() => {
+    setBusy(true)
+    onRetry().finally(() => setBusy(false))
+  }, [onRetry])
+  useEffect(() => {
+    window.addEventListener('online', retry)
+    return () => window.removeEventListener('online', retry)
+  }, [retry])
   return (
-    <div className="dashboard-actions">
-      <Button onClick={onAddFood}>+&nbsp;&nbsp;Add food</Button>
-      <Receipt
-        dateLabel={day.receiptLabel}
-        isToday={day.state === 'today'}
-        meals={day.meals}
-        totalCalories={day.totals.calories}
-        spentCents={day.totals.spentCents}
-        budgetCents={goals.budgetCents}
+    <div className="login login-404">
+      <section className="login-card">
+        <h1 className="login-card-title">Can’t open your plan</h1>
+        <p className="login-card-subtitle" role="alert">
+          {message}
+        </p>
+        <button type="button" className="goals-save login-submit" onClick={retry} disabled={busy}>
+          {busy ? 'Trying…' : 'Retry'}
+        </button>
+      </section>
+    </div>
+  )
+}
+
+// "700 cal and $11.50 left today", "up to 700 cal and $11.50 left today" when
+// some amounts aren't known, "300 cal over, $4.00 left today".
+function leftPhrase(goals, day, when) {
+  const standing = (gap, format, { atLeast, guess }) => ({
+    side: gap < 0 ? 'over' : 'left',
+    text: gap < 0 ? approximately(format(-gap), { guess }) : `${atLeast ? 'up to ' : ''}${approximately(format(gap), { guess })}`,
+  })
+  const calories = standing(goals.calories - day.calories, (n) => `${formatNumber(n)} cal`, day.sure.calories)
+  const money = standing(goals.budgetCents - day.spentCents, formatMoney, day.sure.spentCents)
+  if (calories.side !== money.side) return `${calories.text} ${calories.side}, ${money.text} ${money.side} ${when}`
+  const both = calories.text.startsWith('up to ') ? money.text.replace('up to ', '') : money.text
+  return `${calories.text} and ${both} ${calories.side} ${when}`
+}
+
+// What a day tile says to a screen reader.
+function describeTile(date, state, day, goals) {
+  const name = `${formatDay(date, { weekday: 'long', month: 'long', day: 'numeric' })}${state === 'today' ? ', today' : ''}`
+  if (!day) return `${name}. Not loaded`
+  if (!day.count) return `${name}. Nothing ${state === 'future' ? 'planned' : 'logged'}`
+  const over = (value, goal) => (goal > 0 && value > goal ? ', over' : '')
+  return [
+    name,
+    `${approximately(formatNumber(day.calories), day.sure.calories)} of ${formatNumber(goals.calories)} calories${over(day.calories, goals.calories)}`,
+    `${approximately(formatMoney(day.spentCents), day.sure.spentCents)} of ${formatMoney(goals.budgetCents)} ${state === 'future' ? 'planned' : 'spent'}${over(day.spentCents, goals.budgetCents)}`,
+    (day.sure.calories.atLeast || day.sure.spentCents.atLeast) && 'Some amounts not known',
+  ]
+    .filter(Boolean)
+    .join('. ')
+}
+
+// The days' meals with the changes that aren't in the account yet on top.
+function withUnsent(days, entries) {
+  const next = { ...days }
+  for (const entry of entries) if (next[entry.day]) next[entry.day] = changeMeals(next[entry.day], entry)
+  return next
+}
+
+// Already gone is as good as removed.
+const unlessGone = (error) => {
+  if (error.status !== 404) throw error
+}
+
+const initialsOf = (name) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0].toUpperCase())
+    .join('') || '?'
+
+// A personal food's fields, as the backend takes them.
+const foodFields = (food) => ({
+  name: food.name,
+  calories: food.calories,
+  proteinG: food.proteinG,
+  carbsG: food.carbsG,
+  fatG: food.fatG,
+  beverage: Boolean(food.beverage),
+})
+
+function Dashboard() {
+  const navigate = useNavigate()
+  const todayKey = useToday()
+  const [selectedKey, setSelectedKey] = useState(todayKey)
+  // At midnight, someone looking at today moves on with it.
+  const [lastToday, setLastToday] = useState(todayKey)
+  if (lastToday !== todayKey) {
+    setLastToday(todayKey)
+    if (selectedKey === lastToday) setSelectedKey(todayKey)
+  }
+
+  // checking (asking the backend) | signed-out (sent to /login) | signed-in |
+  // unreachable (no answer, or the server is having trouble: `message`)
+  const [session, setSession] = useState({ status: 'checking', user: null })
+  const signedIn = session.status === 'signed-in'
+
+  const [guestPlan, setGuestPlan] = useState(loadPlan)
+  const [guestGoals, setGuestGoals] = useState(loadGoals)
+  const [guestFoods, setGuestFoods] = useState(loadMyFoods)
+  // What the account has: { 'YYYY-MM-DD': meals }, for the days loaded so far.
+  const [accountPlan, setAccountPlan] = useState({})
+  const [accountFoods, setAccountFoods] = useState([])
+  const [failedWeeks, setFailedWeeks] = useState({}) // the weeks that couldn't be loaded: { [Sunday]: true }
+
+  // Changes on their way to the account (lib/useWriteQueue.js). They're shown
+  // right away, on top of what the account has.
+  const { queue, entries: unsent, stuck } = useWriteQueue(session.user?.id, {
+    send: sendChange,
+    sent: changeSaved,
+    refused(entry, error) {
+      warn(`Couldn’t save that change (${error.message.replace(/\.$/, '')}). Showing what’s saved.`)
+      loadWeek()
+    },
+    stuck: () => warn('Can’t connect. Your changes aren’t saved yet. They’ll be sent when you’re back online.'),
+    signedOut: () => navigate('/login', { replace: true }),
+    idle: () => (weekLoaded ? refreshFoods() : loadWeek()),
+  })
+  const accountDays = useMemo(() => withUnsent(accountPlan, unsent), [accountPlan, unsent])
+  const plan = signedIn ? accountDays : guestPlan
+  const goals = useMemo(() => (signedIn ? goalsFromUser(session.user) : guestGoals), [signedIn, session.user, guestGoals])
+  const myFoods = signedIn ? accountFoods.filter((food) => !unsent.some((entry) => entry.foodId === food.id)) : guestFoods
+
+  const [modal, setModal] = useState(null) // null | 'add' | 'settings'
+  // The messages at the bottom (components/Toast).
+  const [notices, setNotices] = useState([])
+  const [lastSearch, setLastSearch] = useState(null) // where Add food was left
+  const [guesses, setGuesses] = useState(loadGuesses)
+  const [editingId, setEditingId] = useState(null) // the meal in the edit popup
+
+  useEffect(() => savePlan(guestPlan), [guestPlan])
+  useEffect(() => saveGoals(guestGoals), [guestGoals])
+  useEffect(() => saveMyFoods(guestFoods), [guestFoods])
+  useEffect(() => saveGuesses(guesses), [guesses])
+
+  // Signed in already? The cookie is httpOnly, so ask the backend.
+  const checkSession = useCallback(
+    () =>
+      accountApi
+        .getMe()
+        .then((user) => setSession({ status: 'signed-in', user }))
+        .catch((error) => setSession({ status: error.status === 401 ? 'signed-out' : 'unreachable', message: error.message, user: null })),
+    [],
+  )
+  useEffect(() => {
+    checkSession()
+  }, [checkSession])
+
+  // A new message replaces the ones before it, except those with an Undo: every
+  // removal keeps its own.
+  const noticeId = useRef(0)
+  const notify = (text, { kind = 'success', ...more } = {}) => {
+    const notice = { id: ++noticeId.current, text, kind, ...more }
+    setNotices((current) => [...current.filter((other) => other.undo), notice])
+  }
+  const warn = (text) => notify(text, { kind: 'error' })
+
+  const selectedDate = fromKey(selectedKey)
+  const isToday = selectedKey === todayKey
+  // `meals` is the plan as stored (used for every change); what's shown also
+  // has the student's guesses for unknown values (lib/guesses.js), so a guess
+  // is never saved as if it were the menu's value.
+  // A day that isn't loaded has only what was added to it since.
+  const dayKnown = !signedIn || selectedKey in plan
+  const added = useMemo(() => withUnsent({ [selectedKey]: EMPTY }, unsent)[selectedKey], [selectedKey, unsent])
+  const meals = plan[selectedKey] ?? added
+  const shown = useCallback((list) => list.map((meal) => withGuesses(meal, guesses)), [guesses])
+  const shownMeals = useMemo(() => shown(meals), [shown, meals])
+  const dayTotals = totals(shownMeals)
+  const week = weekOf(selectedDate)
+  const weekStart = toKey(week[0])
+  const weekEnd = toKey(week[6])
+  const weekLoaded = !signedIn || week.every((date) => toKey(date) in accountPlan)
+  const weekFailed = !weekLoaded && Boolean(failedWeeks[weekStart])
+
+  // ---- the account: loading and saving ----
+
+  // Personal foods the account created for meals added from "Custom item"
+  // (meal id -> food id), for Undo after a remove.
+  const savedFoodIds = useRef(new Map())
+  const mealOrder = useRef({}) // a day -> its meal ids in order, removed ones included (mealsAbove)
+
+  // Loads the week and My foods. If a change is saved meanwhile the answer may
+  // be older than it, so it asks again.
+  const loadWeek = useCallback(async () => {
+    if (!queue) return
+    setFailedWeeks((current) => ({ ...current, [weekStart]: false }))
+    try {
+      let days, foods, finished
+      do {
+        finished = queue.finished
+        ;[days, foods] = await Promise.all([accountApi.getLog(weekStart, weekEnd), accountApi.getMyFoods()])
+      } while (finished !== queue.finished)
+      setAccountPlan((current) => ({ ...current, ...Object.fromEntries(days.map((day) => [day.date, day.meals.map(fromServerMeal)])) }))
+      setAccountFoods(foods)
+    } catch (error) {
+      if (error.status === 401) navigate('/login', { replace: true })
+      else setFailedWeeks((current) => ({ ...current, [weekStart]: true }))
+    }
+  }, [queue, weekStart, weekEnd, navigate])
+
+  useEffect(() => {
+    loadWeek()
+  }, [loadWeek])
+
+  // After saves: My foods' prices and counts come from the log.
+  function refreshFoods() {
+    accountApi.getMyFoods().then(setAccountFoods, () => {}) // the next save tries again
+  }
+
+  // ---- changing the plan ----
+
+  // One change to a day's meals (lib/plan.js changeMeals), shown at once and,
+  // signed in, saved in the background.
+  function change(entry) {
+    const { day } = entry
+    if (signedIn) queue.add({ id: newId(), ...entry })
+    else setGuestPlan((current) => ({ ...current, [day]: changeMeals(current[day] ?? EMPTY, entry) }))
+  }
+
+  function sendChange(entry) {
+    switch (entry.kind) {
+      case 'add': {
+        const foodId = savedFoodIds.current.get(entry.meal.id)
+        const { custom, ...body } = entry.body
+        return accountApi.addLogMeal(entry.day, { ...body, ...(foodId ? { foodId } : { custom }), mealId: entry.meal.id })
+      }
+      case 'change':
+        return accountApi.changeLogMeal(entry.day, entry.mealId, entry.servings)
+      case 'remove':
+        return accountApi.removeLogMeal(entry.day, entry.mealId).catch(unlessGone)
+      default: // 'forget'
+        return accountApi.deleteMyFood(entry.foodId).catch(unlessGone)
+    }
+  }
+
+  // The account has it now.
+  function changeSaved(entry, result) {
+    let saved = entry
+    if (entry.kind === 'forget') setAccountFoods((current) => current.filter((food) => food.id !== entry.foodId))
+    if (entry.kind === 'add' && entry.meal.custom) {
+      const { id } = entry.meal
+      if (result.foodId) savedFoodIds.current.set(id, result.foodId)
+      saved = { ...entry, meal: { ...entry.meal, foodId: savedFoodIds.current.get(id) ?? entry.meal.foodId } }
+    }
+    setAccountPlan((current) => withUnsent(current, [saved]))
+  }
+
+  const setServings = (id, servings) => change({ kind: 'change', day: selectedKey, mealId: id, servings })
+
+  // False (with a message) when a meal is at the most servings allowed.
+  function roomForMore(meal) {
+    if (meal.servings < MAX_SERVINGS) return true
+    notify(`${MAX_SERVINGS} servings is the most for one meal`, { kind: 'info' })
+    return false
+  }
+
+  // Adds a new meal to the selected day. `body`: its source, as the backend
+  // takes it (menuItemId, foodId or custom).
+  const addMeal = (meal, body) => change({ kind: 'add', day: selectedKey, meal, body })
+
+  // "+ Add" on a menu item in the Add food popup.
+  function addFood(item) {
+    const existing = meals.find((meal) => meal.menuItemId === item.id)
+    if (existing) {
+      if (!roomForMore(existing)) return
+      setServings(existing.id, existing.servings + 1)
+    } else {
+      const meal = toMeal(item)
+      addMeal(meal, { menuItemId: item.id })
+    }
+    notify(`Added ${item.name}`)
+  }
+
+  // "Custom item" in the Add food popup: a new personal food, added once.
+  function addCustomFood(food, priceCents) {
+    const meal = toCustomMeal(food, priceCents)
+    if (!signedIn) {
+      meal.foodId = newId()
+      setGuestFoods((current) => [{ id: meal.foodId, ...foodFields(food), lastPriceCents: priceCents }, ...current])
+    }
+    addMeal(meal, { custom: foodFields(food), priceCents })
+    notify(`Added ${food.name}. It's in My foods for next time.`)
+  }
+
+  // "+ Add" on one of My foods.
+  function addSavedFood(food) {
+    const existing = meals.find((meal) => meal.foodId === food.id)
+    if (existing) {
+      if (!roomForMore(existing)) return
+      setServings(existing.id, existing.servings + 1)
+    } else {
+      const meal = toCustomMeal(food, food.lastPriceCents, food.id)
+      addMeal(meal, { foodId: food.id, priceCents: food.lastPriceCents })
+    }
+    notify(`Added ${food.name}`)
+  }
+
+  // Removes one of My foods. Meals already planned keep it. The account hears of
+  // it once the message with its Undo is gone.
+  function forgetFood(food) {
+    const text = `Removed ${food.name} from My foods`
+    if (signedIn) {
+      const id = newId()
+      queue.add({ id, kind: 'forget', foodId: food.id, held: true })
+      notify(text, { undo: () => queue.cancel(id), onExpire: () => queue.release(id) })
+    } else {
+      const index = guestFoods.indexOf(food)
+      setGuestFoods((current) => current.filter((other) => other !== food))
+      notify(text, { undo: () => setGuestFoods((current) => current.toSpliced(index, 0, food)) })
+    }
+  }
+
+  // From the Add food popup (by planKey): one serving less, never below 1.
+  function decreaseFood(key) {
+    const meal = meals.find((m) => planKey(m) === key)
+    if (meal) decreaseMeal(meal.id)
+  }
+
+  function removeFood(key) {
+    const meal = meals.find((m) => planKey(m) === key)
+    if (meal) removeMeal(meal.id)
+  }
+
+  // + and − on a row, and in the edit popup (never below 1).
+  function increaseMeal(id) {
+    const meal = meals.find((m) => m.id === id)
+    if (meal && roomForMore(meal)) setServings(id, meal.servings + 1)
+  }
+
+  function decreaseMeal(id) {
+    const meal = meals.find((m) => m.id === id)
+    if (meal && meal.servings > 1) setServings(id, meal.servings - 1)
+  }
+
+  const plannedServings = useMemo(() => new Map(meals.map((meal) => [planKey(meal), meal.servings])), [meals])
+
+  // What brings a removed meal back: the same source and id.
+  function restoreBody(meal) {
+    const base = { servings: meal.servings }
+    if (!meal.custom) return { ...base, menuItemId: meal.menuItemId }
+    const foodId = meal.foodId ?? savedFoodIds.current.get(meal.id)
+    return foodId
+      ? { ...base, foodId, priceCents: meal.priceCents }
+      : { ...base, custom: foodFields(meal), priceCents: meal.priceCents }
+  }
+
+  // The ids of the meals above this one, removed ones included, so several Undos
+  // in any order put every meal back where it was.
+  function mealsAbove(day, list, id) {
+    const seen = mealOrder.current[day] ?? []
+    const order = [...seen, ...list.map((meal) => meal.id).filter((other) => !seen.includes(other))]
+    mealOrder.current[day] = order
+    return order.slice(0, order.indexOf(id))
+  }
+
+  // Removes a meal from the selected day, with an Undo that puts it back in
+  // the same place (even if another day is selected by then).
+  function removeMeal(id) {
+    const meal = meals.find((other) => other.id === id)
+    if (!meal) return
+    const dayKey = selectedKey
+    const after = mealsAbove(dayKey, meals, id)
+    change({ kind: 'remove', day: dayKey, mealId: id })
+    notify(`Removed ${meal.name}`, { undo: () => change({ kind: 'add', day: dayKey, meal, after, body: restoreBody(meal) }) })
+  }
+
+  // ---- signing in and out ----
+
+  // What isn't saved yet stays in this browser, for the next sign-in.
+  async function signOut() {
+    await accountApi.logout().catch(() => {})
+    navigate('/login', { replace: true, state: { signedOut: true } })
+  }
+
+  // From Settings. Errors are shown in the popup.
+  async function saveSettings({ goals: nextGoals, profile, diet, dining, balanceCents, diningPlan }) {
+    if (JSON.stringify(diet) !== JSON.stringify(loadDietDefaults())) setLastSearch(null) // Add food starts from the new ones
+    saveDietDefaults(diet)
+    if (signedIn) {
+      // Undefined ones aren't sent, so the account keeps what it has.
+      const user = await accountApi.updateMe({ ...goalsToProfile(nextGoals), ...profile, balanceCents, diningPlan })
+      setSession({ status: 'signed-in', user })
+    } else {
+      setGuestGoals(nextGoals)
+    }
+    saveDining(dining)
+    setModal(null)
+    notify('Settings saved')
+  }
+
+  // ---- the week strip ----
+
+  // Tiles and the lunchbox all add up the same meals, guesses
+  // and unknown amounts included, so they always agree.
+  const days = week.map((date) => {
+    const key = toKey(date)
+    const day = !signedIn || key in plan ? totals(shown(plan[key] ?? EMPTY)) : null
+    const state = key === todayKey ? 'today' : key < todayKey ? 'past' : 'future'
+    return {
+      key,
+      date: date.getDate(),
+      dayName: key === todayKey ? 'TODAY' : formatDay(date, { weekday: 'short' }).toUpperCase(),
+      state,
+      label: describeTile(date, state, day, goals),
+      bars: day && {
+        calories: { percent: percent(day.calories, goals.calories), unknown: day.sure.calories.atLeast },
+        budget: { percent: percent(day.spentCents, goals.budgetCents), unknown: day.sure.spentCents.atLeast },
+      },
+      selected: key === selectedKey,
+    }
+  })
+
+  const dayLabel = formatDay(selectedDate, { weekday: 'short', month: 'short', day: 'numeric' })
+  const dayWord = isToday ? 'today' : `on ${formatDay(selectedDate, { weekday: 'long' })}`
+  const shownWeek = weekName(weekStart, todayKey) // "This week", "Last week", "Week of Jan 3"
+  const rangeLabel = `${formatDay(week[0], { month: 'short', day: 'numeric' })} – ${
+    week[0].getMonth() === week[6].getMonth() ? week[6].getDate() : formatDay(week[6], { month: 'short', day: 'numeric' })
+  }`
+
+  const shiftWeek = (weeks) => setSelectedKey(toKey(addDays(selectedDate, weeks * 7)))
+
+  // Where the plan is kept (see MealList): in the account once nothing is waiting.
+  const waiting = unsent.filter((entry) => !entry.held)
+  const storage = !signedIn ? 'browser' : !waiting.length ? 'account' : stuck ? 'unsaved' : 'saving'
+  const unsavedMeals = new Set(storage === 'unsaved' ? waiting.map((entry) => entry.meal?.id ?? entry.mealId) : [])
+
+  // The selected day's meals haven't arrived from the account yet (first load,
+  // or a week not loaded before): show placeholders, not "nothing planned".
+  const dayLoading = !dayKnown && !weekFailed
+
+  // ---- guesses ----
+
+  // A guess for one serving of a meal's unknown price, calories or macros. Empty
+  // values remove that guess.
+  function saveGuess(mealId, values) {
+    setGuesses((current) => {
+      const next = { ...current }
+      const kept = Object.fromEntries(Object.entries(values).filter(([, v]) => v != null))
+      if (Object.keys(kept).length) next[mealId] = kept
+      else delete next[mealId]
+      return next
+    })
+    notify(Object.values(values).some((v) => v != null) ? 'Guess saved (in this browser)' : 'Guess removed')
+  }
+
+  // The receipt: the selected day's meals and totals.
+  const receipt = {
+    title: isToday ? "TODAY'S RECEIPT" : `${formatDay(selectedDate, { weekday: 'long' }).toUpperCase()}'S RECEIPT`,
+    date: formatDay(selectedDate, { weekday: 'short', month: 'short', day: 'numeric' }).replace(',', '').toUpperCase(),
+    totals: dayTotals,
+    known: dayKnown,
+    planned: selectedKey > todayKey,
+    budgetCents: goals.budgetCents,
+    dayWord,
+    mood: budgetMood(goals.budgetCents > 0 ? dayTotals.spentCents / goals.budgetCents : 0),
+  }
+
+  // The receipt, beside the lunchbox:
+  //   - "+ Add food" starts centred: the button and an empty receipt, centred
+  //     on the box.
+  //   - as lines are added it rises a little (at most about 10% of the box's
+  //     height, 48px) to keep the stack centred, then stops; the receipt grows
+  //     downward until it reaches the box's bottom edge.
+  //   - the button and receipt never get taller than the box: the page shows
+  //     as many of the latest lines as fit, and the rest are behind "View full
+  //     receipt".
+  // `receiptFit` = { top: the side column's top margin, fitAll: lines that fit
+  // with no "more" line, fitMore: lines that fit beside it }. null on narrow
+  // screens (one column), where the receipt keeps its default 3 lines.
+  const stageRef = useRef(null)
+  const sideRef = useRef(null)
+  const [receiptFit, setReceiptFit] = useState(null)
+  // Each line's height, kept once it has been seen (a long name wraps onto two
+  // lines). Counting with the heights of whichever lines show right now would
+  // change the count, which changes the lines, and so on without end.
+  const lineHeights = useRef({ width: 0, byMeal: new Map() })
+  useLayoutEffect(() => {
+    const stage = stageRef.current
+    const side = sideRef.current
+    // Not drawn yet while the session is being checked.
+    if (!stage || !side) return undefined
+    const wide = window.matchMedia('(min-width: 901px)')
+    const measure = () => {
+      const box = stage.querySelector('.lunchbox-frame')
+      if (!wide.matches || !box) {
+        setReceiptFit(null)
+        return
+      }
+      const H = box.offsetHeight
+      // Layout positions (offsetTop), not getBoundingClientRect: the design's
+      // entrance animation moves the box with a transform, which would be
+      // measured once and never corrected (the stage doesn't resize).
+      const layoutTop = (el) => { let y = 0; for (let n = el; n; n = n.offsetParent) y += n.offsetTop; return y }
+      const boxTop = layoutTop(box) - layoutTop(stage)
+      const linesHeight = side.querySelector('.receipt-lines')?.offsetHeight ?? 0
+      const base = side.offsetHeight - linesHeight // button, gap and the receipt without its lines
+      if (lineHeights.current.width !== side.offsetWidth) lineHeights.current = { width: side.offsetWidth, byMeal: new Map() }
+      const { byMeal } = lineHeights.current
+      for (const row of side.querySelectorAll('.receipt-paper .receipt-row')) byMeal.set(row.dataset.mealId, row.offsetHeight)
+      // How many of the latest lines fit in `space` px (at least one).
+      const linesIn = (space) => {
+        let count = 0
+        for (let i = shownMeals.length - 1; i >= 0; i--) {
+          space -= byMeal.get(shownMeals[i].id) ?? 56
+          if (space < 0) break
+          count++
+        }
+        return Math.max(1, count)
+      }
+      const moreHeight = (side.querySelector('.receipt-more')?.offsetHeight || 30) + 6
+      const EMPTY = 40 // the "no items yet" line
+      const start = Math.max(0, (H - (base + EMPTY)) / 2)
+      const lowest = Math.max(0, start - Math.min(48, H * 0.1))
+      const room = H - lowest - base // px the lines may take
+      const offset = Math.max(lowest, Math.min(start, (H - side.offsetHeight) / 2))
+      const next = {
+        top: Math.round(boxTop + offset),
+        fitAll: linesIn(room),
+        fitMore: linesIn(room - moreHeight),
+      }
+      setReceiptFit((current) =>
+        current && current.top === next.top && current.fitAll === next.fitAll && current.fitMore === next.fitMore ? current : next,
+      )
+    }
+    const observer = new ResizeObserver(measure)
+    observer.observe(stage)
+    observer.observe(side)
+    return () => observer.disconnect()
+  }, [signedIn, shownMeals])
+
+  // The side column slides to its new place.
+  const sideTop = useRef(null)
+  const nextTop = receiptFit?.top ?? null
+  useLayoutEffect(() => {
+    const before = sideTop.current
+    sideTop.current = nextTop
+    if (before === null || nextTop === null || before === nextTop) return
+    const moving = new DOMMatrix(getComputedStyle(sideRef.current).transform).m42 // still on its way
+    play(sideRef.current, [{ transform: `translateY(${before - nextTop + moving}px)` }, { transform: 'none' }], timing('sheet'))
+  }, [nextTop])
+
+  if (session.status === 'signed-out') return <Navigate to="/login" replace />
+  if (session.status === 'checking') return <DashboardSkeleton />
+  if (session.status === 'unreachable') return <Unreachable message={session.message} onRetry={checkSession} />
+
+  return (
+    <div className="app">
+      <header className="app-header">
+        <div>
+          <h1 className="app-title">
+            <span className="app-title-long">{formatDay(selectedDate, { weekday: 'long', month: 'short', day: 'numeric' })}</span>
+            <span className="app-title-short">{dayLabel}</span>
+          </h1>
+          <p className="app-subtitle" aria-live="polite">
+            {dayLoading ? (
+              <span className="shimmer-text">Loading your plan…</span>
+            ) : (
+              <span className="reveal" key={selectedKey}>
+                {dayKnown ? leftPhrase(goals, dayTotals, dayWord) : 'This day isn’t loaded, so what’s left isn’t known.'}
+              </span>
+            )}
+          </p>
+        </div>
+        <ProfileMenu
+          name={signedIn ? session.user.name : 'Guest'}
+          initials={signedIn ? initialsOf(session.user.name) : 'G'}
+          signedIn={signedIn}
+          onSignIn={() => navigate('/login')}
+          onSettings={() => setModal('settings')}
+          onSignOut={signOut}
+        />
+      </header>
+
+      <main className="app-main">
+        <div className="lunchbox-stage" ref={stageRef}>
+          <LunchBox
+            goals={goals}
+            totals={dayTotals}
+            dayWord={dayWord}
+            loaded={dayKnown}
+          />
+        </div>
+
+        <section className="app-side" aria-label="Meals" ref={sideRef} style={receiptFit ? { marginTop: receiptFit.top } : undefined}>
+          <Button onClick={() => setModal('add')}>+ Add food</Button>
+          <MealList
+            receipt={{ ...receipt, fit: receiptFit }}
+            dayLabel={dayLabel}
+            meals={shownMeals}
+            editingId={editingId}
+            onEditingIdChange={setEditingId}
+            onSaveGuess={saveGuess}
+            storage={storage}
+            onRetry={() => queue.retry()}
+            unsaved={unsavedMeals}
+            loading={dayLoading}
+            failed={!dayKnown && weekFailed}
+            onReload={loadWeek}
+            onIncrease={increaseMeal}
+            onDecrease={decreaseMeal}
+            onEditIncrease={increaseMeal}
+            onEditDecrease={decreaseMeal}
+            onRemove={removeMeal}
+          />
+        </section>
+      </main>
+
+      <WeekStrip
+        weekKey={weekStart}
+        name={shownWeek}
+        rangeLabel={rangeLabel}
+        days={days}
+        onPrevWeek={() => shiftWeek(-1)}
+        onNextWeek={() => shiftWeek(1)}
+        onDayClick={(day) => setSelectedKey(day.key)}
+      />
+
+      {modal === 'add' && (
+        <AddFoodModal
+          saved={lastSearch}
+          onLeave={setLastSearch}
+          dayLabel={dayLabel}
+          isToday={isToday}
+          signedIn={signedIn}
+          plannedServings={plannedServings}
+          myFoods={myFoods}
+          onAdd={addFood}
+          onAddCustom={addCustomFood}
+          onAddSaved={addSavedFood}
+          onForgetFood={forgetFood}
+          onDecrease={decreaseFood}
+          onRemove={removeFood}
+          onClose={() => setModal(null)}
+        />
+      )}
+
+      {modal === 'settings' && (
+        <SettingsModal
+          user={signedIn ? session.user : null}
+          goals={goals}
+          onSave={saveSettings}
+          onSignIn={() => navigate('/login')}
+          onClose={() => setModal(null)}
+        />
+      )}
+
+      <Toasts
+        notices={notices}
+        onDone={(notice, undone) => {
+          setNotices((current) => current.filter((other) => other !== notice))
+          if (!undone) notice.onExpire?.()
+        }}
       />
     </div>
   )
