@@ -239,8 +239,161 @@
   --bar-future: #1e2638;
 }
 
+/*
+  High contrast.
+  <html data-contrast="high"> is set by lib/theme.js, from the choice in
+  Settings > Display (match the device, standard or high). It works with either
+  theme, so there are two sets of colors here; borders, patterns and the rest
+  are in contrast.css. Every pair below was measured:
+    - text is 7:1 or more on every background it can sit on (WCAG AAA, 1.4.6)
+    - lines, control edges, chart colors and the focus ring are 3:1 or more
+      (WCAG 1.4.11); calories and budget also differ in lightness
+    - the dark set stops short of pure white on pure black, which can glare
+*/
+:root[data-contrast="high"] {
+  --font-regular: 500; /* thin strokes look fainter than their color */
+
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow-lunchbox: none;
+  --glass-menu: var(--bg-surface); /* nothing see-through */
+  --glass-popover: var(--bg-surface);
+  --glass-bar: var(--bg-surface);
+  --glass-blur: none;
+  --edge-highlight: transparent;
+  --border-hairline: var(--line);
+  --border-control: var(--line);
+  --sheen: transparent;
+  --bg-overlay-side: transparent; /* the lunchbox beside Add food stays as clear as ever */
+  --compartment-tint: 0%;
+  --compartment-label: var(--text-navy);
+  --compartment-main: var(--text-navy);
+  --compartment-label-shadow: none;
+  --sticker-ring: var(--text-ink);
+
+  --text-future: var(--text-muted);
+  --text-icon: var(--text-navy);
+  --focus-ring: var(--text-navy);
+  --receipt-paper: var(--bg-card);
+  --receipt-dash: var(--line);
+  --bar-track: var(--bg-card);
+  --bar-calories: var(--cal);
+  --bar-calories-track: var(--bg-card);
+  --bar-budget: var(--budget);
+  --bar-budget-track: var(--bg-card);
+  --bar-future: var(--bg-card);
+  --track: var(--bg-card);
+  --tint-ok: var(--bg-card);
+  --tint-ok-text: var(--status-ok);
+  --tint-warn: var(--bg-card);
+  --tint-warn-text: var(--text-navy);
+  --tint-error: var(--bg-card);
+}
+
+:root[data-theme="light"][data-contrast="high"] {
+  --text-navy: #0b1533;
+  --text-muted: #2f3b5c;
+  --text-ink: #0b1533;
+  --text-link: #0a3fa6;
+  --text-error: #980a2b;
+  --status-ok: #0a5234;
+  --status-good: #0a5234;
+  --over: #a3001f;
+
+  --action-primary: #1d3a7d;
+  --action-secondary: #dfe7f8;
+  --action-secondary-hover: #c6d5f3;
+  --action-danger: #980a2b;
+
+  --bg-canvas: #f3f6fc;
+  --bg-surface: #ffffff;
+  --bg-panel: #ffffff;
+  --bg-toast: #0b1533;
+  --bg-overlay: rgba(11, 21, 51, 0.72);
+  --bg-overlay-light: rgba(11, 21, 51, 0.72);
+
+  --line: #33456f; /* edges of buttons, boxes and cards */
+  --focus-line: #0b1533; /* the focused control: a dark ring... */
+  --focus-gap: #ffd60a;  /* ...with yellow inside it, so it's not mistaken for "selected" */
+
+  --cal: #00888d;
+  --budget: #10308f;
+  --carbs: #8f5f00;
+  --protein: #b3124f;
+  --fat: #b3330f;
+  --shade-toward: #7c8bb0;
+
+  --cal-fill: #00888d;
+  --budget-fill: #2f6fe4;
+  --protein-fill: #d6336c;
+  --carbs-fill: #b87a00;
+  --fat-fill: #d9532c;
+  --lunchbox-frame: #33456f;
+  --lunchbox-tray: #ffffff;
+  --lunchbox-latch: #0b1533;
+  --lunchbox-handle: #33456f;
+
+  --tile-past: #ffffff;
+  --tile-today: #0b1533;
+  --tile-future: #ffffff;
+}
+
+/* Here a filled control is light with dark text on it (--text-on-dark), so a
+   chosen option stands out from the dark ones around it. */
+:root[data-theme="dark"][data-contrast="high"] {
+  --text-navy: #f6f8ff;
+  --text-muted: #ccd5ea;
+  --text-on-dark: #04060c;
+  --text-ink: #0b1533;
+  --text-link: #a9c8ff;
+  --text-error: #ffb3c0;
+  --status-ok: #8fe8bf;
+  --status-good: #8fe8bf;
+  --over: #ffb3c0;
+
+  --action-primary: #a9c8ff;
+  --action-secondary: #1b2540;
+  --action-secondary-hover: #2b3860;
+  --action-danger: #ffb3c0;
+
+  --bg-canvas: #04060c;
+  --bg-surface: #0b101c;
+  --bg-panel: #0b101c;
+  --bg-card: #05070d;
+  --bg-toast: #a9c8ff;
+  --bg-overlay: rgba(0, 0, 0, 0.78);
+  --bg-overlay-light: rgba(0, 0, 0, 0.78);
+
+  --line: #8a9dcb;
+  --focus-line: #ffd60a;
+  --focus-gap: #04060c;
+
+  --cal: #7ff0e8;
+  --budget: #4c80ff;
+  --carbs: #ffcb5c;
+  --protein: #ff8fb5;
+  --fat: #ff9d80;
+
+  --cal-fill: #1fa3a8;
+  --budget-fill: #4c80ff;
+  --protein-fill: #e0457b;
+  --carbs-fill: #d19526;
+  --fat-fill: #f0795b;
+  --lunchbox-frame: #6f84b5;
+  --lunchbox-tray: #04060c;
+  --lunchbox-latch: #ccd5ea;
+  --lunchbox-handle: #6f84b5;
+  --sticker-ring: var(--white);
+
+  --tile-past: #0b101c;
+  --tile-today: #a9c8ff;
+  --tile-future: #0b101c;
+}
+
 /* ======== what the device asks for ========
-   The rest follows from these values. */
+   The rest follows from these values. "Increase contrast" and Windows contrast
+   themes are data-contrast="high" above (lib/theme.js). */
 @media (prefers-reduced-motion: reduce) {
   :root {
     --motion-fast: 1ms;

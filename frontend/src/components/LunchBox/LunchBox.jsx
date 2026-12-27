@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { approximately, formatMoney, formatNumber } from '../../lib/plan'
 import { play, prefersReducedMotion, shownTotals, timing, useCount } from '../../lib/motion'
+import { useIsHighContrast } from '../../lib/theme'
 import smileSticker from '../../assets/stickers/smile.svg'
 import starSticker from '../../assets/stickers/star.svg'
 import OverSticker from '../OverSticker/OverSticker'
@@ -141,6 +142,7 @@ function LunchBox({ goals, totals, dayWord, incoming = [], preview = null, compa
 
   // Unfolding from the column (see unfold.js): the invisible copy stays until
   // it's done, so the page keeps still.
+  const plates = useIsHighContrast()
   const isCompact = Boolean(compact)
   const [wasCompact, setWasCompact] = useState(isCompact)
   const [unfolding, setUnfolding] = useState(false)
@@ -155,12 +157,12 @@ function LunchBox({ goals, totals, dayWord, incoming = [], preview = null, compa
   const interrupted = useRef(null)
   useLayoutEffect(() => {
     if (!unfolding) return undefined
-    const running = unfold(wrap.current, sizer.current, column.current)
+    const running = unfold(wrap.current, sizer.current, column.current, { glide: !plates })
     running.done.then(() => setUnfolding(false), () => {})
     return () => {
       interrupted.current = running.stop()
     }
-  }, [unfolding])
+  }, [unfolding, plates])
 
   // Folding into the column: the box narrows from its full size (or from where
   // it was, while unfolding) while the rows fade in.

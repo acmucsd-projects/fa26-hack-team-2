@@ -1,14 +1,17 @@
 import { useSyncExternalStore } from 'react'
 
-// How the app looks: light or dark. Settings > Display sets it, or it follows
-// the computer ('system', the default); the choice is kept in this browser.
+// How the app looks: light or dark, and how strong the contrast is. Settings >
+// Display has both. Each can be set, or follow the computer ('system', the
+// default); the choices are kept in this browser.
 //
-// The theme in use is written on <html data-theme="light|dark">, which is what
-// styles/tokens.css looks at. index.html sets it before the first paint, with
-// the same key, so a page never flashes the wrong colors.
+// The look in use is written on <html data-theme="light|dark"
+// data-contrast="standard|high">, which is what the styles look at
+// (styles/tokens.css, styles/contrast.css). index.html sets it before the first
+// paint, with the same keys, so a page never flashes the wrong colors.
 
 const DARK = '(prefers-color-scheme: dark)'
-const KEY = 'ht2-theme'
+const MORE_CONTRAST = '(prefers-contrast: more)' // "Increase contrast" on a Mac or iPhone
+const FORCED_COLORS = '(forced-colors: active)' // a Windows contrast theme
 
 export const THEMES = [
   { id: 'system', label: 'Match device' },
@@ -16,50 +19,74 @@ export const THEMES = [
   { id: 'dark', label: 'Dark' },
 ]
 
-function load() {
+export const CONTRASTS = [
+  { id: 'system', label: 'Match device' },
+  { id: 'standard', label: 'Standard' },
+  { id: 'high', label: 'High' },
+]
+
+const KEYS = { theme: 'ht2-theme', contrast: 'ht2-contrast' }
+const OPTIONS = { theme: THEMES, contrast: CONTRASTS }
+
+function load(setting) {
   try {
-    const saved = localStorage.getItem(KEY)
-    if (THEMES.some((theme) => theme.id === saved)) return saved
+    const saved = localStorage.getItem(KEYS[setting])
+    if (OPTIONS[setting].some((option) => option.id === saved)) return saved
   } catch {
     // Storage can be blocked; follow the computer.
   }
   return 'system'
 }
 
-let choice = load()
+const choices = { theme: load('theme'), contrast: load('contrast') }
 const listeners = new Set()
 
+const matches = (query) => window.matchMedia(query).matches
+
 function themeInUse() {
-  if (choice !== 'system') return choice
-  return window.matchMedia(DARK).matches ? 'dark' : 'light'
+  if (choices.theme !== 'system') return choices.theme
+  return matches(DARK) ? 'dark' : 'light'
+}
+
+// A Windows contrast theme replaces every color with a few of its own, whatever
+// is chosen here, so the borders and patterns of high contrast always go with it.
+function contrastInUse() {
+  if (matches(FORCED_COLORS)) return 'high'
+  if (choices.contrast !== 'system') return choices.contrast
+  return matches(MORE_CONTRAST) ? 'high' : 'standard'
 }
 
 function apply() {
   const root = document.documentElement
   root.dataset.theme = themeInUse()
   root.style.colorScheme = themeInUse()
+  root.dataset.contrast = contrastInUse()
   listeners.forEach((listener) => listener())
 }
 
-export function setTheme(next) {
-  choice = next
+function choose(setting, next) {
+  choices[setting] = next
   try {
-    if (next === 'system') localStorage.removeItem(KEY)
-    else localStorage.setItem(KEY, next)
+    if (next === 'system') localStorage.removeItem(KEYS[setting])
+    else localStorage.setItem(KEYS[setting], next)
   } catch {
     // Not kept for next time; it still works for this visit.
   }
   apply()
 }
 
+export const setTheme = (next) => choose('theme', next)
+export const setContrast = (next) => choose('contrast', next)
+
 // Called once, before the app is drawn.
 export function installTheme() {
   apply()
-  window.matchMedia(DARK).addEventListener('change', apply)
+  for (const query of [DARK, MORE_CONTRAST, FORCED_COLORS]) window.matchMedia(query).addEventListener('change', apply)
   // Changed in another tab.
   window.addEventListener('storage', (event) => {
-    if (event.key !== null && event.key !== KEY) return
-    choice = load()
+    if (event.key !== null && !Object.values(KEYS).includes(event.key)) return
+    choices.theme = load('theme')
+    choices.contrast = load('contrast')
     apply()
   })
 }
@@ -69,5 +96,7 @@ function subscribe(listener) {
   return () => listeners.delete(listener)
 }
 
-export const useThemeChoice = () => useSyncExternalStore(subscribe, () => choice)
+export const useThemeChoice = () => useSyncExternalStore(subscribe, () => choices.theme)
+export const useContrastChoice = () => useSyncExternalStore(subscribe, () => choices.contrast)
 export const useIsDark = () => useSyncExternalStore(subscribe, themeInUse) === 'dark'
+export const useIsHighContrast = () => useSyncExternalStore(subscribe, contrastInUse) === 'high'

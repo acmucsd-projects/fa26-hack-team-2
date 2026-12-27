@@ -572,6 +572,10 @@
   gap: 14px;
 }
 
+.settings-contrast {
+  align-self: flex-start;
+}
+
 /* A small picture of the page per theme.
    The pictures show both themes at once, so their colors are fixed. */
 

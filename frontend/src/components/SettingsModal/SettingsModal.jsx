@@ -17,7 +17,7 @@ import {
   suggestGoals,
 } from '../../lib/dining'
 import { changeGoal, macroCalories, macroLimit } from '../../lib/macros'
-import { THEMES, setTheme, useThemeChoice } from '../../lib/theme'
+import { CONTRASTS, THEMES, setContrast, setTheme, useContrastChoice, useThemeChoice } from '../../lib/theme'
 import '../AddFood/AddFoodModal.css'
 import './SettingsModal.css'
 
@@ -28,7 +28,8 @@ import './SettingsModal.css'
 //     or a double-click on the amount sets your own instead of a plan's.
 //   Daily goals: calories and macros with − / +, where the calories come from,
 //     and "Suggest goals for me" (age, height, weight, activity).
-// Display: light or dark, which applies as soon as it's picked (no Save needed).
+// Display: light or dark, and how strong the contrast is; both apply as soon
+// as they're picked (no Save needed).
 // Two more tabs keep what the old Settings had: Account (name, when
 // signed in) and Search filters (Add food's starting diet and allergens).
 // The plan, budget and goals are saved to the account when signed in, otherwise
@@ -442,6 +443,22 @@ function GoalsCard({ form, onChange }) {
 
 // ---- Display ----
 
+// The page itself changes as soon as one is picked, so there's no picture.
+function ContrastCard() {
+  const choice = useContrastChoice()
+  return (
+    <section className="settings-card settings-wide" aria-labelledby="settings-contrast-title">
+      <h3 className="settings-card-title" id="settings-contrast-title">
+        Contrast
+      </h3>
+      <p className="settings-card-note">
+        High makes text stronger, outlines every button and card, and makes everything solid. Works in light and dark.
+      </p>
+      <GlassSegmented className="settings-contrast" label="Contrast" options={CONTRASTS} value={choice} onChange={setContrast} />
+    </section>
+  )
+}
+
 // Each choice is a small picture of the page in that theme.
 function ThemeCard() {
   const choice = useThemeChoice()
@@ -640,6 +657,7 @@ function SettingsModal({ user, goals, onSave, onSignIn, onClose }) {
           {tab === 'display' && (
             <div className="settings-stack">
               <ThemeCard />
+              <ContrastCard />
             </div>
           )}
         </div>

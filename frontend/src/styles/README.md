@@ -9,6 +9,10 @@ Styles for the whole site.
 - Edges: `--border-hairline` for a card's edge, `--border-control` (3:1) around anything to type in or press
 - Corners: `--radius-xs` to `--radius-2xl`. Something inside a rounded box gets the box's radius minus the gap: set `--radius-outer` and `--pad` on the box, then `calc(var(--radius-outer) - var(--pad))`
 - Dark mode: the bottom of `tokens.css` swaps in dark colors on every page when the theme is dark (`src/lib/theme.js`: Settings > Display, or the device's setting). Use tokens instead of plain colors, and new styles turn dark by themselves
+- High contrast: `<html data-contrast="high">` when Settings > Display says so, or the device asks for it. Its colors are at the bottom of `tokens.css`, everything else (edges, stripes, focus rings) is in `contrast.css`
+  - Text needs 7:1 against its background; the edge of a control and the parts of a chart need 3:1
+  - A new card or control needs an edge: add its class to the list at the top of `contrast.css`
+  - Don't let color alone say something: "over" is also in words, and a day ahead is dashed
 - Three kinds of data look different everywhere:
   - Known: a plain number
   - Not known: hatched (`--unknown`), with "unknown" or "up to $8 left" in words. Never 0
