@@ -745,7 +745,7 @@ function MealList({
       }}
       onClose={() => {
         setEditingId(null)
-        onEditClose?.()
+        onEditClose()
       }}
     />
   )

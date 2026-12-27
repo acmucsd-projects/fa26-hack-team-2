@@ -1,0 +1,19 @@
+/* Above the page and popups (dots fly out of the Add food panel into the
+   lunchbox beside it); never blocks clicks. */
+.dot-flights {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  pointer-events: none;
+}
+
+.flying-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 3px solid var(--white);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-sm);
+  opacity: 0;
+  will-change: transform;
+}

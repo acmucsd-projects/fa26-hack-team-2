@@ -3,6 +3,8 @@ import { Navigate, useNavigate } from 'react-router-dom'
 import AddFoodModal from '../components/AddFood/AddFoodModal'
 import Breakdown from '../components/Breakdown/Breakdown'
 import Button from '../components/Button/Button'
+import DotFlights from '../components/DotFlights/DotFlights'
+import { flightPending } from '../components/DotFlights/dots'
 import LunchBox from '../components/LunchBox/LunchBox'
 import MealList from '../components/MealList/MealList'
 import ProfileMenu from '../components/ProfileMenu/ProfileMenu'
@@ -167,6 +169,13 @@ const foodFields = (food) => ({
   beverage: Boolean(food.beverage),
 })
 
+// One serving's macros, for the dots. A meal with any macro unknown isn't
+// counted in the macro totals.
+const macrosOf = (meal) =>
+  meal.proteinG === null || meal.carbsG === null || meal.fatG === null
+    ? { proteinG: 0, carbsG: 0, fatG: 0 }
+    : { proteinG: meal.proteinG, carbsG: meal.carbsG, fatG: meal.fatG }
+
 // The width from which Add food is a side panel (Modal.css, placement="side").
 const SIDE_PANEL = '(min-width: 901px)'
 
@@ -242,6 +251,10 @@ function Dashboard() {
   // The messages at the bottom (components/Toast).
   const [notices, setNotices] = useState([])
   const [lastSearch, setLastSearch] = useState(null) // where Add food was left
+  // Food added while a popup is open. Its dots fly into the lunchbox once the
+  // popup closes (it's hidden behind it until then).
+  const [queued, setQueued] = useState([])
+  const [flights, setFlights] = useState([])
   const [guesses, setGuesses] = useState(loadGuesses)
   const [breakdown, setBreakdown] = useState(null) // 'calories' | 'budget' | 'protein' | 'carbs' | 'fat'
   const [editingId, setEditingId] = useState(null) // the meal in the edit popup
@@ -378,6 +391,38 @@ function Dashboard() {
   // takes it (menuItemId, foodId or custom).
   const addMeal = (meal, body) => change({ kind: 'add', day: selectedKey, meal, body })
 
+  // Food added in a popup. On wide screens Add food is a panel beside the
+  // lunchbox, so its dots fly at once, from the "+ Add" that was pressed into
+  // each section (the preview band fills as they land). Otherwise the popup
+  // covers the lunchbox, so its dots wait and fly in when it closes.
+  const lastPress = useRef(null)
+  useEffect(() => {
+    const remember = (event) => {
+      lastPress.current = { x: event.clientX, y: event.clientY, at: performance.now() }
+    }
+    window.addEventListener('pointerdown', remember, true)
+    return () => window.removeEventListener('pointerdown', remember, true)
+  }, [])
+  // Where the dots start: where the pointer just pressed, else the focused
+  // control (a key press), else the panel's left edge.
+  function addedFrom() {
+    const press = lastPress.current
+    if (press && performance.now() - press.at < 1500) return { x: press.x, y: press.y }
+    const panel = document.querySelector('.modal-add-food')?.getBoundingClientRect()
+    const focused = document.activeElement?.closest('.modal-add-food') ? document.activeElement.getBoundingClientRect() : null
+    if (focused) return { x: focused.left + focused.width / 2, y: focused.top + focused.height / 2 }
+    return panel ? { x: panel.left + 40, y: panel.top + panel.height / 2 } : null
+  }
+  const queueDots = (meal) => {
+    const dot = { mealId: meal.id, calories: meal.calories, cents: meal.priceCents, ...macrosOf(meal) }
+    if (modal === 'add' && window.matchMedia(SIDE_PANEL).matches) {
+      const flight = { ...dot, id: crypto.randomUUID(), index: 0, from: addedFrom() ?? undefined, landed: {} }
+      if (flightPending(flight)) setFlights((current) => [...current, flight])
+      return
+    }
+    setQueued((current) => [...current, dot])
+  }
+
   // Add food's preview: one serving of the food under the pointer, shown on
   // the lunchbox (see LunchBox). Clearing waits a moment, so moving from one
   // row to the next doesn't flash the band off and on.
@@ -395,9 +440,11 @@ function Dashboard() {
     if (existing) {
       if (!roomForMore(existing)) return
       setServings(existing.id, existing.servings + 1)
+      queueDots(existing)
     } else {
       const meal = toMeal(item)
       addMeal(meal, { menuItemId: item.id })
+      queueDots(meal)
     }
     notify(`Added ${item.name}`)
   }
@@ -410,6 +457,7 @@ function Dashboard() {
       setGuestFoods((current) => [{ id: meal.foodId, ...foodFields(food), lastPriceCents: priceCents }, ...current])
     }
     addMeal(meal, { custom: foodFields(food), priceCents })
+    queueDots(meal)
     notify(`Added ${food.name}. It's in My foods for next time.`)
   }
 
@@ -419,9 +467,11 @@ function Dashboard() {
     if (existing) {
       if (!roomForMore(existing)) return
       setServings(existing.id, existing.servings + 1)
+      queueDots(existing)
     } else {
       const meal = toCustomMeal(food, food.lastPriceCents, food.id)
       addMeal(meal, { foodId: food.id, priceCents: food.lastPriceCents })
+      queueDots(meal)
     }
     notify(`Added ${food.name}`)
   }
@@ -442,9 +492,10 @@ function Dashboard() {
   }
 
   // From the Add food popup (by planKey): one serving less, never below 1.
+  // If that serving was added in this visit to the popup, its dot is dropped too.
   function decreaseFood(key) {
     const meal = meals.find((m) => planKey(m) === key)
-    if (meal) decreaseMeal(meal.id)
+    if (meal) unqueueServing(meal.id)
   }
 
   function removeFood(key) {
@@ -452,23 +503,95 @@ function Dashboard() {
     if (meal) removeMeal(meal.id)
   }
 
-  // + and − on a row, and in the edit popup (never below 1).
-  function increaseMeal(id) {
+  // + in the edit popup: one more serving. The popup covers the lunchbox, so
+  // its dots wait and fly when the popup closes (like the Add food popup).
+  function queueServing(id) {
     const meal = meals.find((m) => m.id === id)
-    if (meal && roomForMore(meal)) setServings(id, meal.servings + 1)
+    if (!meal || !roomForMore(meal)) return
+    setServings(id, meal.servings + 1)
+    queueDots(meal)
   }
 
+  // − in a popup: one serving less (never below 1). If that serving was added
+  // in this visit to the popup, its waiting dots are dropped too.
+  function unqueueServing(id) {
+    const meal = meals.find((m) => m.id === id)
+    if (!meal || meal.servings <= 1) return
+    setServings(id, meal.servings - 1)
+    setQueued((current) => {
+      const last = current.findLastIndex((entry) => entry.mealId === id)
+      return last === -1 ? current : current.filter((_, index) => index !== last)
+    })
+  }
+
+  // + on a row in the day's list: one more serving, and its dots fly from
+  // that row into the lunchbox straight away (no popup is in the way).
+  function increaseMeal(id) {
+    const meal = meals.find((m) => m.id === id)
+    if (!meal || !roomForMore(meal)) return
+    setServings(id, meal.servings + 1)
+    setFlights((current) => [
+      ...current,
+      {
+        id: crypto.randomUUID(),
+        index: 0,
+        mealId: id,
+        calories: meal.calories,
+        cents: meal.priceCents,
+        ...macrosOf(meal),
+        // Unknown calories or price: no dot for that one.
+        landed: { calories: meal.calories === null, budget: meal.priceCents === null },
+      },
+    ])
+  }
+
+  // − on a row: one serving less (never below 1). If a dot for this meal is
+  // still flying, it's cancelled, so the lunchbox doesn't count that serving.
   function decreaseMeal(id) {
     const meal = meals.find((m) => m.id === id)
-    if (meal && meal.servings > 1) setServings(id, meal.servings - 1)
+    if (!meal || meal.servings <= 1) return
+    setServings(id, meal.servings - 1)
+    setFlights((current) => {
+      const last = current.findLastIndex((flight) => flight.mealId === id)
+      return last === -1 ? current : current.filter((_, index) => index !== last)
+    })
   }
 
   function closeAddFood() {
     setModal(null)
     clearTimeout(previewTimer.current)
     setAddPreview(null)
+    flyQueued()
   }
 
+  // Sends the dots that waited behind a popup into the lunchbox.
+  function flyQueued() {
+    const batch = queued
+    setQueued([])
+    if (!batch.length) return
+    setFlights((current) => [
+      ...current,
+      // Unknown calories or price: no dot for that one.
+      ...batch.map((item, index) => ({ ...item, id: crypto.randomUUID(), index, landed: { calories: item.calories === null, budget: item.cents === null } })),
+    ])
+  }
+
+  function landDot(flightId, kind) {
+    setFlights((current) =>
+      current
+        .map((flight) => (flight.id === flightId ? { ...flight, landed: { ...flight.landed, [kind]: true } } : flight))
+        .filter(flightPending),
+    )
+  }
+
+  // A flight's row glows while its dots fly.
+  const newMealIds = useMemo(() => new Set(flights.map((flight) => flight.mealId)), [flights])
+  // Everything not yet shown in the lunchbox: food still queued behind the
+  // popup, and food whose dots are still flying.
+  const incoming = useMemo(
+    () => [...queued.map((item) => ({ ...item, landed: { calories: false, budget: false } })), ...flights],
+    [queued, flights],
+  )
   const plannedServings = useMemo(() => new Map(meals.map((meal) => [planKey(meal), meal.servings])), [meals])
 
   // What brings a removed meal back: the same source and id.
@@ -498,6 +621,9 @@ function Dashboard() {
     const dayKey = selectedKey
     const after = mealsAbove(dayKey, meals, id)
     change({ kind: 'remove', day: dayKey, mealId: id })
+    // Its dots shouldn't fly any more.
+    setQueued((current) => current.filter((entry) => entry.mealId !== id))
+    setFlights((current) => current.filter((flight) => flight.mealId !== id))
     notify(`Removed ${meal.name}`, { undo: () => change({ kind: 'add', day: dayKey, meal, after, body: restoreBody(meal) }) })
   }
 
@@ -750,6 +876,7 @@ function Dashboard() {
             goals={goals}
             totals={dayTotals}
             dayWord={dayWord}
+            incoming={incoming}
             loaded={dayKnown}
             compact={compact}
             preview={folded ? addPreview : null}
@@ -785,9 +912,11 @@ function Dashboard() {
             onReload={loadWeek}
             onIncrease={increaseMeal}
             onDecrease={decreaseMeal}
-            onEditIncrease={increaseMeal}
-            onEditDecrease={decreaseMeal}
+            onEditIncrease={queueServing}
+            onEditDecrease={unqueueServing}
+            onEditClose={flyQueued}
             onRemove={removeMeal}
+            highlighted={newMealIds}
           />
         </section>
       </main>
@@ -801,6 +930,8 @@ function Dashboard() {
         onNextWeek={() => shiftWeek(1)}
         onDayClick={(day) => setSelectedKey(day.key)}
       />
+
+      <DotFlights flights={flights} goals={goals} onLand={landDot} />
 
       {modal === 'add' && (
         <AddFoodModal

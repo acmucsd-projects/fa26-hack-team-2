@@ -83,6 +83,19 @@ export function useReorder(list, selector) {
   })
 }
 
+// The totals without food whose dot hasn't landed yet, for the levels the dots
+// fly into. (The numbers don't wait: they start counting at once.)
+export function shownTotals(totals, incoming) {
+  const pending = (kind, amount) => incoming.reduce((sum, flight) => sum + (flight.landed[kind] ? 0 : (amount(flight) ?? 0)), 0)
+  return {
+    calories: totals.calories - pending('calories', (f) => f.calories),
+    spentCents: totals.spentCents - pending('budget', (f) => f.cents),
+    proteinG: totals.proteinG - pending('protein', (f) => f.proteinG),
+    carbsG: totals.carbsG - pending('carbs', (f) => f.carbsG),
+    fatG: totals.fatG - pending('fat', (f) => f.fatG),
+  }
+}
+
 // The receipt sticker's mood, from the share of the budget spent.
 export function budgetMood(share) {
   if (share > 1) return 'sad'

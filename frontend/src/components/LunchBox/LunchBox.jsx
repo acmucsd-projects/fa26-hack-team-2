@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { approximately, formatMoney, formatNumber } from '../../lib/plan'
-import { play, prefersReducedMotion, timing, useCount } from '../../lib/motion'
+import { play, prefersReducedMotion, shownTotals, timing, useCount } from '../../lib/motion'
 import smileSticker from '../../assets/stickers/smile.svg'
 import starSticker from '../../assets/stickers/star.svg'
 import OverSticker from '../OverSticker/OverSticker'
@@ -10,7 +10,8 @@ import './LunchBox.css'
 // The day as a lunch box: one compartment per goal, whose "food" rises like
 // water as you get closer to it. Over the budget, its compartment gets a red
 // outline and a sticker saying by how much.
-//   - adding food: the numbers count up and the compartments rise.
+//   - adding food: the numbers count up at once, and a dot (see DotFlights)
+//     flies into each compartment (data-bubble), which then rises.
 //   - pointed at or focused, a compartment says what's left in place of the
 //     goal; a click opens its breakdown.
 //   - a day that couldn't be loaded: empty compartments with a "–", never a 0.
@@ -54,6 +55,7 @@ function Compartment({ box, level: target, over = false, value, spoken, goalText
     <div
       className={`compartment compartment-${box.size}${preview?.over ? ' is-preview-over' : ''}`}
       style={{ '--fill': box.fill, '--level': level }}
+      data-bubble={box.key}
       tabIndex={0}
       role={onOpen ? 'button' : 'img'}
       onClick={onOpen && (() => onOpen(box.key))}
@@ -126,7 +128,8 @@ function previewOf(food, key, have, goal) {
   return { id: food.id, share: goal > 0 ? after / goal : 0, over, caption: `+${format(amount)}${unit}${news}` }
 }
 
-function LunchBox({ goals, totals, dayWord, preview = null, compact = null, loaded = true, onOpenBreakdown }) {
+function LunchBox({ goals, totals, dayWord, incoming = [], preview = null, compact = null, loaded = true, onOpenBreakdown }) {
+  const landed = shownTotals(totals, incoming) // what the compartments show so far
   const wrap = useRef(null)
   const sizer = useRef(null)
 
@@ -192,7 +195,7 @@ function LunchBox({ goals, totals, dayWord, preview = null, compact = null, load
       <Compartment
         key={box.key}
         box={box}
-        level={goal > 0 ? clamp(totals[total] / goal) : 0}
+        level={goal > 0 ? clamp(landed[total] / goal) : 0}
         over={box.key === 'budget' && goal > 0 && totals[total] > goal}
         value={approximately(format(counts[total]), sure)}
         spoken={approximately(format(totals[total]), sure)}
