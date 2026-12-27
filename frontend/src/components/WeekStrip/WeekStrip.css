@@ -10,9 +10,10 @@
   box-sizing: border-box;
 }
 
+/* The week | the week's budget | the key. */
 .week-strip-header {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: max-content minmax(148px, 2fr) minmax(250px, 320px) minmax(var(--space-5), 1fr) max-content;
   align-items: center;
 }
 
@@ -49,6 +50,7 @@
 }
 
 .week-strip-legend {
+  grid-column: -2;
   display: flex;
   gap: var(--space-4);
 }
@@ -80,6 +82,94 @@
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   gap: var(--space-3);
+}
+
+/* the weekly budget bar between the week title and the legend. */
+
+.week-budget {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  grid-column: 3;
+  margin: -6px 0;
+  padding: 8px 12px 10px;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-out);
+}
+
+.week-budget:hover,
+.week-budget:focus-visible {
+  background: var(--bg-card);
+}
+
+.week-budget-text {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-xs);
+  color: var(--text-navy);
+}
+
+.week-budget-left {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: var(--font-semibold);
+  color: var(--text-muted);
+}
+
+.week-budget-bar {
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  background: var(--bar-track);
+  border-radius: var(--radius-full);
+}
+
+.week-budget-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--budget);
+  border-radius: var(--radius-full);
+  transition: transform var(--motion-sheet) var(--ease-out);
+}
+
+.week-budget.is-unknown .week-budget-bar {
+  background: var(--unknown), var(--bar-track);
+}
+
+.week-budget.is-over .week-budget-left {
+  color: var(--text-error);
+}
+
+/* No room for the key as well. */
+@media (min-width: 961px) and (max-width: 1239px) {
+  .week-strip-header {
+    grid-template-columns: max-content minmax(148px, 1fr) minmax(250px, 364px);
+  }
+
+  .week-strip-legend {
+    display: none;
+  }
+}
+
+/* The budget gets its own line. */
+@media (max-width: 960px) {
+  .week-strip-header {
+    grid-template-columns: max-content minmax(0, 1fr) max-content;
+    gap: var(--space-2);
+  }
+
+  .week-budget {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin: -6px -12px;
+  }
 }
 
 @media (max-width: 900px) {
@@ -132,6 +222,10 @@
   /* No room for the key here. */
   .week-strip-legend {
     display: none;
+  }
+
+  .week-strip-header {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   /* Minimized: only the day tiles show; the rest is clipped away (its space

@@ -10,6 +10,7 @@ import MealList from '../components/MealList/MealList'
 import ProfileMenu from '../components/ProfileMenu/ProfileMenu'
 import SettingsModal from '../components/SettingsModal/SettingsModal'
 import Toasts from '../components/Toast/Toast'
+import WeekBreakdown from '../components/WeekBreakdown/WeekBreakdown'
 import WeekStrip from '../components/WeekStrip/WeekStrip'
 import * as accountApi from '../api/account'
 import { saveDining } from '../lib/dining'
@@ -247,7 +248,7 @@ function Dashboard() {
   const goals = useMemo(() => (signedIn ? goalsFromUser(session.user) : guestGoals), [signedIn, session.user, guestGoals])
   const myFoods = signedIn ? accountFoods.filter((food) => !unsent.some((entry) => entry.foodId === food.id)) : guestFoods
 
-  const [modal, setModal] = useState(null) // null | 'add' | 'settings'
+  const [modal, setModal] = useState(null) // null | 'add' | 'settings' | 'week'
   // The messages at the bottom (components/Toast).
   const [notices, setNotices] = useState([])
   const [lastSearch, setLastSearch] = useState(null) // where Add food was left
@@ -302,6 +303,7 @@ function Dashboard() {
   const week = weekOf(selectedDate)
   const weekStart = toKey(week[0])
   const weekEnd = toKey(week[6])
+  const weekTotals = totals(shown(week.flatMap((date) => plan[toKey(date)] ?? EMPTY)))
   const weekLoaded = !signedIn || week.every((date) => toKey(date) in accountPlan)
   const weekFailed = !weekLoaded && Boolean(failedWeeks[weekStart])
 
@@ -653,7 +655,7 @@ function Dashboard() {
 
   // ---- the week strip ----
 
-  // Tiles and the lunchbox all add up the same meals, guesses
+  // Tiles, the weekly bar and the lunchbox all add up the same meals, guesses
   // and unknown amounts included, so they always agree.
   const days = week.map((date) => {
     const key = toKey(date)
@@ -672,6 +674,12 @@ function Dashboard() {
       selected: key === selectedKey,
     }
   })
+
+  const weekBudget = {
+    spentCents: weekLoaded ? weekTotals.spentCents : null,
+    sure: weekLoaded ? weekTotals.sure.spentCents : undefined,
+    budgetCents: goals.weeklyBudgetCents,
+  }
 
   const dayLabel = formatDay(selectedDate, { weekday: 'short', month: 'short', day: 'numeric' })
   const dayWord = isToday ? 'today' : `on ${formatDay(selectedDate, { weekday: 'long' })}`
@@ -926,9 +934,11 @@ function Dashboard() {
         name={shownWeek}
         rangeLabel={rangeLabel}
         days={days}
+        weekBudget={weekBudget}
         onPrevWeek={() => shiftWeek(-1)}
         onNextWeek={() => shiftWeek(1)}
         onDayClick={(day) => setSelectedKey(day.key)}
+        onOpenBudget={() => setModal('week')}
       />
 
       <DotFlights flights={flights} goals={goals} onLand={landDot} />
@@ -963,6 +973,25 @@ function Dashboard() {
           dayLabel={isToday ? 'Today' : dayLabel}
           onEditMeal={editFromBreakdown}
           onClose={() => setBreakdown(null)}
+        />
+      )}
+
+      {modal === 'week' && (
+        <WeekBreakdown
+          name={shownWeek}
+          days={week.map((date) => ({ key: toKey(date), date, meals: shown(plan[toKey(date)] ?? EMPTY) }))}
+          todayKey={todayKey}
+          rangeLabel={rangeLabel}
+          dailyCents={goals.budgetCents}
+          weeklyCents={weekBudget.budgetCents}
+          loading={!weekLoaded && !weekFailed}
+          failed={weekFailed}
+          onReload={loadWeek}
+          onPickDay={(key) => {
+            setSelectedKey(key)
+            setModal(null)
+          }}
+          onClose={() => setModal(null)}
         />
       )}
 

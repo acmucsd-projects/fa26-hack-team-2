@@ -1,7 +1,45 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import DayTile from '../DayTile/DayTile'
+import { approximately, formatMoney } from '../../lib/plan'
 import Icon from '../Icon/Icon'
 import './WeekStrip.css'
+
+// the weekly budget bar (spent in the week vs the weekly budget). It opens the
+// week's breakdown (components/WeekBreakdown).
+//   spentCents: null when the week couldn't be loaded.
+//   sure: how sure that is (see totals() in lib/plan.js). `atLeast`: some of the
+//   week's food has no price, so more was spent.
+function WeeklyBudget({ spentCents, sure = {}, budgetCents, inline, onOpen }) {
+  if (!budgetCents) return null
+  const { atLeast } = sure
+  const known = spentCents !== null
+  const gap = budgetCents - (spentCents ?? 0)
+  const over = gap < 0
+  const spent = `${known ? approximately(formatMoney(spentCents), sure) : '–'} of ${formatMoney(budgetCents)} ${inline}`
+  const left = over ? `${approximately(formatMoney(-gap), sure)} over` : `${atLeast ? 'up to ' : ''}${approximately(formatMoney(gap), sure)} left`
+  return (
+    <button
+      type="button"
+      className={`week-budget${over ? ' is-over' : ''}${atLeast ? ' is-unknown' : ''}`}
+      onClick={onOpen}
+      aria-haspopup="dialog"
+      aria-label={`${known ? `${spent}, ${left}` : `Spending ${inline} not loaded`}. Open the weekly breakdown`}
+    >
+      <span className="week-budget-text">
+        {spent}
+        <span className="week-budget-left">
+          {known && left}
+          <Icon name="chevron-down" size={14} />
+        </span>
+      </span>
+      <span className="week-budget-bar">
+        {/* Full width, slid left by what's not spent yet: moving it with a
+            transform keeps the animation off the layout (smooth at 60fps+). */}
+        <span className="week-budget-fill" style={{ transform: `translateX(${Math.min((spentCents ?? 0) / budgetCents, 1) * 100 - 100}%)` }} />
+      </span>
+    </button>
+  )
+}
 
 // on phones the week floats at the bottom as a
 // glass bar, like a tab bar, so another day is always one tap away. Scrolling
@@ -45,7 +83,7 @@ function useMinimizeOnScroll() {
 // Changing week (the arrows): the tiles stay where they
 // are and only what's on them changes, slipping in a few pixels from the side
 // the new week is on. The dates in the title move the same way.
-function WeekStrip({ weekKey, name, rangeLabel, days, onPrevWeek, onNextWeek, onDayClick }) {
+function WeekStrip({ weekKey, name, rangeLabel, days, weekBudget, onPrevWeek, onNextWeek, onDayClick, onOpenBudget }) {
   const minimized = useMinimizeOnScroll()
   // Tucked in, the top part is clipped away rather than removed, so the page's
   // height never changes (which would nudge the scroll position). --tuck is
@@ -81,6 +119,8 @@ function WeekStrip({ weekKey, name, rangeLabel, days, onPrevWeek, onNextWeek, on
             <Icon name="arrow-right" />
           </button>
         </div>
+
+        {weekBudget && <WeeklyBudget {...weekBudget} inline={name.inline} onOpen={onOpenBudget} />}
 
         <div className="week-strip-legend">
           <span className="week-strip-legend-item">
