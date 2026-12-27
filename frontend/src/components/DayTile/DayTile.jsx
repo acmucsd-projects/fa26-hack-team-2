@@ -3,9 +3,8 @@ import './DayTile.css'
 // One day in the week strip.
 //   label: what the tile says, for a screen reader: the date, calories,
 //     spending and whether either is over.
-//   bars: { calories, budget }, each { percent, unknown }: how much of the goal
-//     is used, and whether some amounts aren't known (the rest of the bar is
-//     hatched then). null: the day couldn't be loaded, so it shows a dash.
+//   bars: { calories, budget }: how much of each goal is used, in percent.
+//     null: the day couldn't be loaded, so it shows a dash.
 //   selected: the day being planned.
 function DayTile({ dayName, date, state, label, bars, onClick, selected = false }) {
   return (
@@ -20,14 +19,11 @@ function DayTile({ dayName, date, state, label, bars, onClick, selected = false 
       <span className="day-tile-date">{date}</span>
       <span className="day-tile-bars">
         {bars ? (
-          ['calories', 'budget'].map((kind) => {
-            const { percent, unknown } = bars[kind]
-            return (
-              <span key={kind} className={`day-tile-bar is-${kind}${unknown ? ' is-unknown' : ''}`}>
-                <span className="day-tile-fill" style={{ width: `${Math.min(percent, 100)}%` }} />
-              </span>
-            )
-          })
+          ['calories', 'budget'].map((kind) => (
+            <span key={kind} className={`day-tile-bar is-${kind}`}>
+              <span className="day-tile-fill" style={{ width: `${Math.min(bars[kind], 100)}%` }} />
+            </span>
+          ))
         ) : (
           <span className="day-tile-missing">–</span>
         )}

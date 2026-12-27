@@ -21,7 +21,7 @@ function WeeklyBudget({ spentCents, sure = {}, budgetCents, inline, onOpen }) {
   return (
     <button
       type="button"
-      className={`week-budget${over ? ' is-over' : ''}${atLeast ? ' is-unknown' : ''}`}
+      className={`week-budget${over ? ' is-over' : ''}`}
       onClick={onOpen}
       aria-haspopup="dialog"
       aria-label={`${known ? `${spent}, ${left}` : `Spending ${inline} not loaded`}. Open the weekly breakdown`}

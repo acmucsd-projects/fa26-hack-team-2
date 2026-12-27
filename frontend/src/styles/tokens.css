@@ -83,11 +83,11 @@
   --tile-past: #b7c7e8;
   --tile-today: #243b6b;
   --tile-future: #d5dae4;
-  --bar-track: var(--white); /* what's left of the weekly budget */
-  --bar-calories: #1fa3a8;   /* the week's and calendar's small bars: teal on yellow... */
+  --bar-calories: #1fa3a8;   /* the week's and calendar's bars: teal on yellow... */
   --bar-calories-track: #f2b94b;
   --bar-budget: #2f6fe4;     /* ...and blue on coral */
   --bar-budget-track: #f0795b;
+  --bar-unknown: repeating-linear-gradient(135deg, var(--text-ink) 0 1.5px, transparent 1.5px 5px); /* --unknown, dark enough for the coral */
   --bar-future: var(--white); /* on days that haven't happened */
 
   /* font */
@@ -234,7 +234,6 @@
 
   --tile-past: #29324a;
   --tile-future: #29324a;
-  --bar-track: #121826;
   --bar-calories-track: #29324a;
   --bar-future: #1e2638;
 }
@@ -277,11 +276,11 @@
   --focus-ring: var(--text-navy);
   --receipt-paper: var(--bg-card);
   --receipt-dash: var(--line);
-  --bar-track: var(--bg-card);
   --bar-calories: var(--cal);
   --bar-calories-track: var(--bg-card);
   --bar-budget: var(--budget);
   --bar-budget-track: var(--bg-card);
+  --bar-unknown: var(--unknown);
   --bar-future: var(--bg-card);
   --track: var(--bg-card);
   --tint-ok: var(--bg-card);

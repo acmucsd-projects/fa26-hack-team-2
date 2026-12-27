@@ -670,8 +670,8 @@ function Dashboard() {
       state,
       label: describeTile(date, state, day, goals),
       bars: day && {
-        calories: { percent: percent(day.calories, goals.calories), unknown: day.sure.calories.atLeast },
-        budget: { percent: percent(day.spentCents, goals.budgetCents), unknown: day.sure.spentCents.atLeast },
+        calories: percent(day.calories, goals.calories),
+        budget: percent(day.spentCents, goals.budgetCents),
       },
       selected: key === selectedKey,
     }

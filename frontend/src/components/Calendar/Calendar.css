@@ -209,10 +209,10 @@
 
 /* The same colors as the day tiles; what's left is hatched when some amounts
    aren't known. */
-.calendar-bar.is-calories { --track: var(--bar-calories-track); }
-.calendar-bar.is-budget { --track: var(--bar-budget-track); }
-.calendar-day.is-future .calendar-bar { --track: var(--bar-future); }
-.calendar-bar.is-unknown { background: var(--unknown), var(--track); }
+.calendar-bar.is-calories { --track: var(--bar-calories-track); --stripes: var(--unknown); }
+.calendar-bar.is-budget { --track: var(--bar-budget-track); --stripes: var(--bar-unknown); }
+.calendar-day.is-future .calendar-bar { --track: var(--bar-future); --stripes: var(--unknown); }
+.calendar-bar.is-unknown { background: var(--stripes), var(--track); }
 .calendar-bar.is-calories > span { background: var(--bar-calories); }
 .calendar-bar.is-budget > span { background: var(--bar-budget); }
 

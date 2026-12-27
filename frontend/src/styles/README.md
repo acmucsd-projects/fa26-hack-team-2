@@ -15,7 +15,7 @@ Styles for the whole site.
   - Don't let color alone say something: "over" is also in words, and a day ahead is dashed
 - Three kinds of data look different everywhere:
   - Known: a plain number
-  - Not known: hatched (`--unknown`), with "unknown" or "up to $8 left" in words. Never 0
+  - Not known: hatched (`--unknown`), with "unknown" or "up to $8 left" in words. Never 0. The week strip's bars only use its key's two colors, so there it's the words alone
   - A student's guess: a dashed edge, with "~"
 
 ## Motion

@@ -44,12 +44,11 @@
   height: 100%;
 }
 
-/* What's used so far, on what's left of the goal. With unknown amounts what's
-   left is hatched. */
+/* What's used so far, on what's left of the goal: the two colors of the week
+   strip's key. */
 .day-tile-bar.is-calories { --track: var(--bar-calories-track); }
 .day-tile-bar.is-budget { --track: var(--bar-budget-track); }
 .day-tile-future .day-tile-bar { --track: var(--bar-future); }
-.day-tile-bar.is-unknown { background: var(--unknown), var(--track); }
 .is-calories .day-tile-fill { background: var(--bar-calories); }
 .is-budget .day-tile-fill { background: var(--bar-budget); }
 
