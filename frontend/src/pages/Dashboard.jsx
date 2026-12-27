@@ -167,6 +167,35 @@ const foodFields = (food) => ({
   beverage: Boolean(food.beverage),
 })
 
+// The width from which Add food is a side panel (Modal.css, placement="side").
+const SIDE_PANEL = '(min-width: 901px)'
+
+// Where the Add food panel goes on wide screens. While it is open the lunchbox
+// folds into a column a third of the page wide at its left edge, as tall as the
+// panel (LunchBox's `compact`), so the live preview stays in view; the panel
+// takes the room it frees, from ADD_GAP px past the column to the page's right
+// edge, and from just below the profile button down to the bottom of the
+// lunchbox's row (clear of the week strip). On a short window it keeps at least
+// MIN_PANEL px of height, growing down. Null (the usual popup) on narrow screens.
+const compactWidth = (main) => Math.max(280, Math.round(main.offsetWidth / 3))
+const ADD_GAP = 32
+const MIN_PANEL = 400
+function addFoodFrame() {
+  const main = document.querySelector('.app-main')
+  const figure = main?.firstElementChild
+  if (!figure || !window.matchMedia(SIDE_PANEL).matches) return null
+  const row = main.getBoundingClientRect()
+  const left = figure.getBoundingClientRect().left + compactWidth(main) + ADD_GAP
+  const profile = document.querySelector('.profile-menu-trigger')?.getBoundingClientRect()
+  const top = Math.max(16, profile ? profile.bottom + ADD_GAP / 2 : row.top)
+  // Stop above the week strip (the row can run a little past its top on
+  // narrower windows), unless that would leave less than MIN_PANEL.
+  const week = document.querySelector('.week-strip')?.getBoundingClientRect()
+  const end = week ? Math.min(row.bottom, week.top - ADD_GAP / 2) : row.bottom
+  const bottom = Math.min(window.innerHeight - 16, Math.max(end, top + MIN_PANEL))
+  return { left, top, width: row.right - left, height: bottom - top }
+}
+
 function Dashboard() {
   const navigate = useNavigate()
   const todayKey = useToday()
@@ -349,6 +378,17 @@ function Dashboard() {
   // takes it (menuItemId, foodId or custom).
   const addMeal = (meal, body) => change({ kind: 'add', day: selectedKey, meal, body })
 
+  // Add food's preview: one serving of the food under the pointer, shown on
+  // the lunchbox (see LunchBox). Clearing waits a moment, so moving from one
+  // row to the next doesn't flash the band off and on.
+  const [addPreview, setAddPreview] = useState(null)
+  const previewTimer = useRef(null)
+  function previewFood(amounts) {
+    clearTimeout(previewTimer.current)
+    if (amounts) setAddPreview(amounts)
+    else previewTimer.current = setTimeout(() => setAddPreview(null), 120)
+  }
+
   // "+ Add" on a menu item in the Add food popup.
   function addFood(item) {
     const existing = meals.find((meal) => meal.menuItemId === item.id)
@@ -421,6 +461,12 @@ function Dashboard() {
   function decreaseMeal(id) {
     const meal = meals.find((m) => m.id === id)
     if (meal && meal.servings > 1) setServings(id, meal.servings - 1)
+  }
+
+  function closeAddFood() {
+    setModal(null)
+    clearTimeout(previewTimer.current)
+    setAddPreview(null)
   }
 
   const plannedServings = useMemo(() => new Map(meals.map((meal) => [planKey(meal), meal.servings])), [meals])
@@ -638,6 +684,34 @@ function Dashboard() {
     play(sideRef.current, [{ transform: `translateY(${before - nextTop + moving}px)` }, { transform: 'none' }], timing('sheet'))
   }, [nextTop])
 
+  // The compact lunchbox's box beside the Add food panel: the panel's top and
+  // height, measured from the stage. null on narrow screens (a popup covers it).
+  const [compactBox, setCompactBox] = useState(null)
+  const adding = modal === 'add'
+  // The lunchbox starts opening up again as soon as the panel starts to go.
+  const [addLeaving, setAddLeaving] = useState(false)
+  const folded = adding && !addLeaving
+  useLayoutEffect(() => {
+    if (!adding) return undefined
+    const measure = () => {
+      const frame = addFoodFrame()
+      const stage = stageRef.current
+      const next = frame && stage ? { top: frame.top - stage.getBoundingClientRect().top, width: compactWidth(stage.parentElement), height: frame.height } : null
+      setCompactBox((current) => (current && next && current.top === next.top && current.width === next.width && current.height === next.height ? current : next))
+    }
+    measure()
+    // The same moments Modal measures the panel again, so the two stay level.
+    window.addEventListener('resize', measure)
+    window.addEventListener('scroll', measure, { passive: true })
+    document.addEventListener('transitionend', measure)
+    return () => {
+      window.removeEventListener('resize', measure)
+      window.removeEventListener('scroll', measure)
+      document.removeEventListener('transitionend', measure)
+    }
+  }, [adding])
+  const compact = folded ? compactBox : null
+
   if (session.status === 'signed-out') return <Navigate to="/login" replace />
   if (session.status === 'checking') return <DashboardSkeleton />
   if (session.status === 'unreachable') return <Unreachable message={session.message} onRetry={checkSession} />
@@ -677,12 +751,21 @@ function Dashboard() {
             totals={dayTotals}
             dayWord={dayWord}
             loaded={dayKnown}
+            compact={compact}
+            preview={folded ? addPreview : null}
             onOpenBreakdown={setBreakdown}
           />
         </div>
 
         <section className="app-side" aria-label="Meals" ref={sideRef} style={receiptFit ? { marginTop: receiptFit.top } : undefined}>
-          <Button onClick={() => setModal('add')}>+ Add food</Button>
+          <Button
+            onClick={() => {
+              setAddLeaving(false)
+              setModal('add')
+            }}
+          >
+            + Add food
+          </Button>
           <MealList
             receipt={{ ...receipt, fit: receiptFit }}
             dayLabel={dayLabel}
@@ -734,7 +817,10 @@ function Dashboard() {
           onForgetFood={forgetFood}
           onDecrease={decreaseFood}
           onRemove={removeFood}
-          onClose={() => setModal(null)}
+          onPreview={previewFood}
+          frame={addFoodFrame}
+          onClosing={() => setAddLeaving(true)}
+          onClose={closeAddFood}
         />
       )}
 
