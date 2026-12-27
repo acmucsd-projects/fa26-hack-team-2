@@ -2,6 +2,7 @@ import { BrowserRouter } from 'react-router-dom'
 import { Routes } from 'react-router-dom';
 import { Route } from 'react-router-dom';
 import './App.css'
+import './components/SettingsModal/SettingsModal.css' // form fields and the main button, shared by every page
 // import pages...
 import Dashboard from './pages/Dashboard';
 import Settings from './pages/Settings';
