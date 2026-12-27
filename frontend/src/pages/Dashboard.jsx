@@ -3,6 +3,7 @@ import { Navigate, useNavigate } from 'react-router-dom'
 import AddFoodModal from '../components/AddFood/AddFoodModal'
 import Breakdown from '../components/Breakdown/Breakdown'
 import Button from '../components/Button/Button'
+import Calendar from '../components/Calendar/Calendar'
 import DotFlights from '../components/DotFlights/DotFlights'
 import { flightPending } from '../components/DotFlights/dots'
 import LunchBox from '../components/LunchBox/LunchBox'
@@ -51,7 +52,8 @@ import './Login.css'
 import './Dashboard.css'
 
 // The home screen (route "/"): the day's lunchbox and receipt, the week strip,
-// Add food, Settings and each figure's breakdown, wired to the backend. It needs a signed-in account (food log, profile and personal foods
+// Add food, Settings, the calendar and each figure's breakdown, wired to the
+// backend. It needs a signed-in account (food log, profile and personal foods
 // in MongoDB, every change saved in the background, see lib/useWriteQueue.js);
 // without one it sends you to /login. What couldn't be loaded shows as a dash
 // with a Retry, never as 0 or "nothing logged".
@@ -248,7 +250,7 @@ function Dashboard() {
   const goals = useMemo(() => (signedIn ? goalsFromUser(session.user) : guestGoals), [signedIn, session.user, guestGoals])
   const myFoods = signedIn ? accountFoods.filter((food) => !unsent.some((entry) => entry.foodId === food.id)) : guestFoods
 
-  const [modal, setModal] = useState(null) // null | 'add' | 'settings' | 'week'
+  const [modal, setModal] = useState(null) // null | 'add' | 'settings' | 'calendar' | 'week'
   // The messages at the bottom (components/Toast).
   const [notices, setNotices] = useState([])
   const [lastSearch, setLastSearch] = useState(null) // where Add food was left
@@ -690,6 +692,45 @@ function Dashboard() {
 
   const shiftWeek = (weeks) => setSelectedKey(toKey(addDays(selectedDate, weeks * 7)))
 
+  // ---- the calendar behind "This week" ----
+
+  // Signed in, days outside the weeks already loaded come from the account's
+  // food log, fetched as the calendar shows them (at most 62 days a request).
+  // It answers whether that worked. { 'YYYY-MM-DD': meals }.
+  const [logCache, setLogCache] = useState({})
+  const loadLogRange = useCallback(
+    async (from, to) => {
+      const chunks = []
+      for (let start = fromKey(from); toKey(start) <= to; start = addDays(start, 60)) {
+        const end = toKey(addDays(start, 59))
+        chunks.push([toKey(start), end < to ? end : to])
+      }
+      try {
+        const results = await Promise.all(chunks.map(([a, b]) => accountApi.getLog(a, b)))
+        setLogCache((current) => ({ ...current, ...Object.fromEntries(results.flat().map((day) => [day.date, day.meals.map(fromServerMeal)])) }))
+        return true
+      } catch {
+        return false
+      }
+    },
+    [],
+  )
+  const cachedDays = useMemo(() => withUnsent(logCache, unsent), [logCache, unsent])
+  // A day's totals for the calendar (with guesses): null with nothing logged,
+  // undefined when it isn't loaded.
+  const calendarDay = (key) => {
+    const list = plan[key] ?? cachedDays[key] ?? (signedIn ? undefined : EMPTY)
+    if (!list) return undefined
+    return list.length ? totals(shown(list)) : null
+  }
+  // A week from the calendar opens on today if it's in it, else on the same weekday as now.
+  function pickWeek(sundayKey) {
+    const sunday = fromKey(sundayKey)
+    const keys = weekOf(sunday).map(toKey)
+    setSelectedKey(keys.includes(todayKey) ? todayKey : toKey(addDays(sunday, selectedDate.getDay())))
+    setModal(null)
+  }
+
   // Where the plan is kept (see MealList): in the account once nothing is waiting.
   const waiting = unsent.filter((entry) => !entry.held)
   const storage = !signedIn ? 'browser' : !waiting.length ? 'account' : stuck ? 'unsaved' : 'saving'
@@ -940,6 +981,7 @@ function Dashboard() {
         onDayClick={(day) => setSelectedKey(day.key)}
         today={isToday ? null : selectedKey < todayKey ? 'ahead' : 'behind'}
         onToday={() => setSelectedKey(todayKey)}
+        onOpenCalendar={() => setModal('calendar')}
         onOpenBudget={() => setModal('week')}
       />
 
@@ -975,6 +1017,22 @@ function Dashboard() {
           dayLabel={isToday ? 'Today' : dayLabel}
           onEditMeal={editFromBreakdown}
           onClose={() => setBreakdown(null)}
+        />
+      )}
+
+      {modal === 'calendar' && (
+        <Calendar
+          selectedKey={selectedKey}
+          todayKey={todayKey}
+          goals={goals}
+          getDay={calendarDay}
+          loadRange={signedIn ? loadLogRange : null}
+          onPickDay={(key) => {
+            setSelectedKey(key)
+            setModal(null)
+          }}
+          onPickWeek={pickWeek}
+          onClose={() => setModal(null)}
         />
       )}
 

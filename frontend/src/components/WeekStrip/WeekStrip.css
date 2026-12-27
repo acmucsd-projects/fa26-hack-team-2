@@ -170,7 +170,7 @@
   color: var(--text-error);
 }
 
-/* No room for the key as well. */
+/* No room for the key as well (the calendar has it too). */
 @media (min-width: 961px) and (max-width: 1239px) {
   .week-strip-header {
     grid-template-columns: max-content minmax(148px, 1fr) minmax(250px, 364px);
@@ -253,7 +253,7 @@
     outline-offset: 1px;
   }
 
-  /* No room for the key here. */
+  /* No room for the key here; the calendar has it. */
   .week-strip-legend {
     display: none;
   }
@@ -287,10 +287,29 @@
   }
 }
 
-.week-strip-when {
+/* "This week" and its dates are one button that opens the calendar. */
+.week-strip-open {
   display: flex;
   align-items: baseline;
   gap: var(--space-3);
+  margin: -4px -6px;
+  padding: 4px 10px 4px 6px;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-full);
+  font-family: var(--font-main);
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-out);
+}
+
+.week-strip-open:hover,
+.week-strip-open:focus-visible {
+  background: var(--bg-card);
+}
+
+.week-strip-open-icon {
+  align-self: center;
+  color: var(--text-muted);
 }
 
 /* ---- moving between weeks (see WeekStrip.jsx and useSwipe.js) ----

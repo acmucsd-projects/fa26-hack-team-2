@@ -8,7 +8,7 @@ import Login from './pages/Login'
 //   /       the home screen (needs a signed-in account; otherwise sends you to /login)
 //   /login  sign in or create an account
 //   *       page not found
-// Settings and Add food are popups on the home screen.
+// Settings, Add food and the calendar are popups on the home screen.
 export default function App() {
   return (
     <BrowserRouter>

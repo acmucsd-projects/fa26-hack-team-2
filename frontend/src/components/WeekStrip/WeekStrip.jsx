@@ -81,13 +81,13 @@ function useMinimizeOnScroll() {
   return minimized
 }
 
-// Changing week (the arrows, a swipe): the tiles stay where they
+// Changing week (the arrows, a swipe, the calendar): the tiles stay where they
 // are and only what's on them changes, slipping in a few pixels from the side
 // the new week is on. The dates in the title move the same way.
 //
 // today: where today is from the selected day, 'ahead' | 'behind' (null: it's the
 // selected one). On another day "Jump to today" shows, its arrow pointing there.
-function WeekStrip({ weekKey, name, rangeLabel, days, weekBudget, today, onPrevWeek, onNextWeek, onDayClick, onToday, onOpenBudget }) {
+function WeekStrip({ weekKey, name, rangeLabel, days, weekBudget, today, onPrevWeek, onNextWeek, onDayClick, onToday, onOpenCalendar, onOpenBudget }) {
   const minimized = useMinimizeOnScroll()
   // Tucked in, the top part is clipped away rather than removed, so the page's
   // height never changes (which would nudge the scroll position). --tuck is
@@ -122,11 +122,13 @@ function WeekStrip({ weekKey, name, rangeLabel, days, weekBudget, today, onPrevW
           <button className="week-strip-arrow" onClick={onPrevWeek} aria-label="Previous week">
             <Icon name="arrow-left" />
           </button>
-          <span className="week-strip-when">
+          {/* the title opens the calendar (components/Calendar). */}
+          <button type="button" className="week-strip-open" onClick={onOpenCalendar} aria-haspopup="dialog" aria-label={`${name.title}, ${rangeLabel}. Open the calendar`}>
             <span className="week-strip-title">{name.title}</span>
             {/* "Week of Jan 3" already says the date. */}
             {name.near && <span key={weekKey} className={`week-strip-range ${way}`}>{rangeLabel}</span>}
-          </span>
+            <Icon name="chevron-down" size={16} className="week-strip-open-icon" />
+          </button>
           <button className="week-strip-arrow" onClick={onNextWeek} aria-label="Next week">
             <Icon name="arrow-right" />
           </button>
