@@ -122,8 +122,8 @@ Signing in sets an httpOnly cookie (`ht2_session`, 7 days). Every `/api/me` rout
 | POST | `/api/auth/register` | `{ name, email, password, phone? }` | 201, the user, signed in. Password 8–200 characters; phone like `+1 (858) 555-0123` |
 | POST | `/api/auth/login` | `{ email, password }` | the user, signed in |
 | POST | `/api/auth/logout` | | `{ signedOut: true }`, cookie cleared |
-| GET | `/api/me` | | `{ id, name, email, phone, goals, budget, balanceCents }` |
-| PATCH | `/api/me` | any of `name`, `phone`, `goals`, `budget`, `balanceCents` | the updated user. `null` clears an optional value |
+| GET | `/api/me` | | `{ id, name, email, phone, goals, budget, balanceCents, diningPlan, signIn }` |
+| PATCH | `/api/me` | any of `name`, `phone`, `goals`, `budget`, `balanceCents`, `diningPlan` | the updated user. `null` clears an optional value |
 | GET | `/api/me/log?from=&to=` | | one entry per date (default today on campus, at most 62 days): `{ date, totals, unknown, meals }` |
 | POST | `/api/me/log/:date/meals` | one of `{ menuItemId }`, `{ foodId, priceCents? }`, `{ custom, priceCents? }`, plus `servings?`, `mealId?` | 201, `{ mealId, foodId, day }` (`foodId`: the personal food a `custom` meal created) |
 | PATCH | `/api/me/log/:date/meals/:mealId` | `{ servings }` | the updated day |
@@ -134,21 +134,22 @@ Signing in sets an httpOnly cookie (`ht2_session`, 7 days). Every `/api/me` rout
 | DELETE | `/api/me/foods/:foodId` | | `{ deleted: true }`. Meals already logged keep their name and numbers |
 
 - `goals`: `{ calories, proteinG, carbsG, fatG }`, each `{ min, max }`. `budget`: `{ dailyCents, weeklyCents, monthlyCents, yearlyCents }`. New accounts start with 2,200 cal, 110 g protein, 275 g carbs, 70 g fat, and $20 a day / $140 a week.
+- `diningPlan`: the plan's id (`triton-gold`, `triton-blue`, `triton`, `sun-god-gold`, `sun-god-blue`, `triton-community` or `custom`), or null when the student set their own budget. It only records the choice, in `finances.plan`; send the `budget` with it.
 - A day's `totals` are `{ calories, proteinG, carbsG, fatG, spentCents }`. `unknown` counts meals whose calories, macros or price aren't known, since those are left out of the totals.
 - Each meal: `{ id, menuItemId, foodId, custom, name, locationName, stationName, servings, loggedAt, priceCents, calories, proteinG, carbsG, fatG, perServing }`, with price and nutrition for the servings logged (`perServing`: the same for one serving). `custom` is true for a personal food; its `menuItemId`, `locationName` and `stationName` are null.
 - Dates are `YYYY-MM-DD`. "Today" and "this week" use campus (Pacific) time.
 - `mealId` (optional, 24 hex characters) lets the client pick the new meal's id, so a retried request doesn't log the meal twice.
 
-### Personal foods (custom items): PROPOSED schema change
+### Personal foods (custom items)
 
 A custom item is a `Foods` document with `personal: true` (the field the schema doc already has), so only its name is required and unknown values are left out like any other food. It has no `Menu_Items`, so menu search and the importer never see it, and only its owner can list, log or delete it. Foods has no price, so the price is kept on each logged meal's `snapshot`.
 
-This needs two rule changes that are **only applied to test databases** (`HT2_DB_test*`, `HT2_DB_sample`) until the team agrees. They're already in `db/validators`, so **don't run `npm run db:validators` against `HT2_DB`** until then:
+Two rules allow this (in `db/validators`, and live in `HT2_DB` since Dec 25, 2026):
 
 - `Foods`: new optional `owner_id` (the user who entered a personal food).
 - `Food_Logs`: `menu_item_id` is no longer required on a meal (a personal food isn't on a menu).
 
-Against `HT2_DB` as it is, logging a personal food is refused with 422 `rejected_by_database`, and nothing is written.
+Against a database without them, logging a personal food is refused with 422 `rejected_by_database`, and nothing is written.
 
 ## Layout
 
@@ -206,7 +207,7 @@ Matching:
 - **Items**, within a station: the same name ignoring case, punctuation and "&"/"and"; or the same name ignoring a trailing count "(2)", plurals, spaces and word order ("Handpie" = "Hand Pie", "Pepperoni Personal Pizza" = "Personal Pepperoni Pizza").
 - **Close names** ("Chicken Udon Stir Fry" / "Chicken Udon Stir Fry Bowl") are never merged automatically. They're listed in `data/merge/review.json`: set `"same"` to `true` (one item) or `false` (two items) and run the merge again. Until then they stay two items.
 
-**Search by the website's name.** A matched item keeps the mobile name, and the importer stores the web's official name on the food as `also_known_as` (PROPOSED field, test databases only so far; added to the model and `db/validators/Foods.json`, not yet to the schema doc). `/api/menus/search` matches keywords against it too, and a result found that way has `matchedName` set to the website name. The app shows that as "Did you mean Boba Oatmilk Tea?" when a student searched "Oat Milk Tea Boba". Because the stored name is the mobile one, the importer still matches items that were imported from the mobile data, so ids are kept.
+**Search by the website's name.** A matched item keeps the mobile name, and the importer stores the web's official name on the food as `also_known_as` (in the model and `db/validators/Foods.json`, not yet in the schema doc). `/api/menus/search` matches keywords against it too, and a result found that way has `matchedName` set to the website name. The app shows that as "Did you mean Boba Oatmilk Tea?" when a student searched "Oat Milk Tea Boba". Because the stored name is the mobile one, the importer still matches items that were imported from the mobile data, so ids are kept.
 
 Other details:
 

@@ -6,6 +6,8 @@ const { createToken, readToken, readCookie } = require("../src/auth/session");
 const { parseRegister, parseLogin, parseProfileUpdate } = require("../src/validators/accountInput");
 const { parseDate, parseRange, parseWeekStart, parseNewMeal, parseServingsChange } = require("../src/validators/logInput");
 const { campusDate } = require("../src/services/hours");
+const { DINING_PLANS } = require("../src/constants/tags");
+const userRules = require("../db/validators/Users.json");
 const { HttpError } = require("../src/utils/httpError");
 
 const is400 = (err) => err instanceof HttpError && err.status === 400;
@@ -68,6 +70,15 @@ test("profile changes", () => {
     assert.throws(() => parseProfileUpdate({ budget: { dailyCents: 12.5 } }), is400);
     assert.throws(() => parseProfileUpdate({ budget: { dailyCents: -1 } }), is400);
     assert.throws(() => parseProfileUpdate({ password: "new" }), is400);
+    assert.deepEqual(parseProfileUpdate({ diningPlan: "triton-gold" }), { diningPlan: "triton-gold" });
+    assert.deepEqual(parseProfileUpdate({ diningPlan: null }), { diningPlan: null });
+    for (const plan of ["Triton Gold", "", 28, {}, ["triton"]]) {
+        assert.throws(() => parseProfileUpdate({ diningPlan: plan }), is400);
+    }
+});
+
+test("the database rule lists the same dining plans as the code", () => {
+    assert.deepEqual(userRules.$jsonSchema.properties.finances.properties.plan.enum, DINING_PLANS);
 });
 
 test("log dates, ranges and meals", () => {

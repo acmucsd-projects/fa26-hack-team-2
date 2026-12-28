@@ -34,11 +34,11 @@
       },
       "password": {
         "bsonType": "string",
-        "description": "the user's hashed password. Left out for an account that only signs in with Google (PROPOSED change: it was required)"
+        "description": "the user's hashed password. Left out for an account that only signs in with Google"
       },
       "google_id": {
         "bsonType": "string",
-        "description": "PROPOSED (test databases only): Google's id for the person (the ID token's \"sub\"), set once they sign in with Google"
+        "description": "Google's id for the person (the ID token's \"sub\"), set once they sign in with Google"
       },
       "contact": {
         "bsonType": "object",
@@ -155,6 +155,18 @@
             "description": "the user's balance of dining dollars in cents",
             "multipleOf": 1,
             "minimum": 0
+          },
+          "plan": {
+            "enum": [
+              "triton-gold",
+              "triton-blue",
+              "triton",
+              "sun-god-gold",
+              "sun-god-blue",
+              "triton-community",
+              "custom"
+            ],
+            "description": "the UCSD dining plan the user picked. Left out when they set their own budget"
           },
           "goals": {
             "bsonType": "object",

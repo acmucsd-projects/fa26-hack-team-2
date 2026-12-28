@@ -1,33 +1,22 @@
-import { BrowserRouter } from 'react-router-dom'
-import { Routes } from 'react-router-dom';
-import { Route } from 'react-router-dom';
-import './App.css'
-// import pages...
-import Dashboard from './pages/Dashboard';
-import Settings from './pages/Settings';
-import E404 from './pages/E404';
-import Login from './pages/Login';
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import './components/SettingsModal/SettingsModal.css' // form fields and the main button, shared by every page
+import Dashboard from './pages/Dashboard'
+import E404 from './pages/E404'
+import Login from './pages/Login'
 
+// Routes:
+//   /       the home screen (needs a signed-in account; otherwise sends you to /login)
+//   /login  sign in or create an account
+//   *       page not found
+// Settings, Add food and the calendar are popups on the home screen.
 export default function App() {
   return (
-    <div className ="help me god">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Dashboard />} />
-          <Route path="/settings" element={<Settings /> } />
-          <Route path="/login" element={<Login /> } />
-
-          {/*  if no valid path is found */}
-          <Route path="*" element={<E404 /> } />
-        </Routes>
-      </BrowserRouter>
-    </div>
-
-    /* // <BrowserRouter>
-    //   <Routes>
-    //     <Route path="/" element={<Dashboard />} />
-    //     <Route path="/settings" element={<Settings />} />
-    //   </Routes>
-    // </BrowserRouter> */
-  );
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Dashboard />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="*" element={<E404 />} />
+      </Routes>
+    </BrowserRouter>
+  )
 }

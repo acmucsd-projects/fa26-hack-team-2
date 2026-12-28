@@ -1,0 +1,116 @@
+.profile-menu {
+  position: relative;
+  display: inline-block;
+  font-family: var(--font-main);
+}
+
+.profile-menu-trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px 6px 6px;
+  background: var(--bg-surface);
+  border: none;
+  border-radius: var(--radius-full);
+  font-family: var(--font-main);
+  cursor: pointer;
+}
+
+.profile-menu-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: var(--action-primary);
+  border-radius: var(--radius-full);
+  color: var(--text-on-dark);
+  font-weight: var(--font-extrabold);
+  font-size: var(--font-size-md);
+}
+
+.profile-menu-name {
+  font-weight: var(--font-semibold);
+  font-size: var(--font-size-base);
+  color: var(--text-navy);
+}
+
+.profile-menu-chevron {
+  color: var(--text-icon);
+  width: 18px;
+  height: 18px;
+  transition: transform var(--motion-base) var(--ease-out);
+}
+
+.profile-menu-chevron-open {
+  transform: rotate(180deg);
+}
+
+.profile-menu-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 1;
+  --radius-outer: var(--radius-xl);
+  --pad: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 260px;
+  padding: var(--pad);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-outer);
+  box-shadow: var(--shadow-lg);
+  transform-origin: 85% 0; /* it opens from the button */
+  animation: profile-menu-in var(--motion-base) var(--ease-out);
+}
+
+@keyframes profile-menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+.profile-menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--target);
+  padding: 10px 12px;
+  background: none;
+  border: none;
+  border-radius: calc(var(--radius-outer) - var(--pad));
+  font-family: var(--font-main);
+  font-weight: var(--font-semibold);
+  font-size: var(--font-size-base);
+  color: var(--text-navy);
+  text-align: left;
+  cursor: pointer;
+}
+
+.profile-menu-item:hover {
+  background: var(--action-secondary);
+}
+
+.profile-menu-item svg {
+  flex-shrink: 0;
+  color: var(--text-icon);
+}
+
+.profile-menu-divider {
+  height: 1px;
+  background: var(--border-hairline);
+}
+
+/* a guest's avatar is lighter, and "Sign in" uses the sign-out
+   arrow turned around. */
+.profile-menu-avatar-guest {
+  background: var(--action-secondary);
+  color: var(--text-navy);
+}
+
+.profile-menu-item .profile-menu-icon-in {
+  transform: scaleX(-1);
+}

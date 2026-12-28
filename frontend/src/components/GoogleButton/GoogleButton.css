@@ -1,11 +1,61 @@
+/* Google's button (drawn by Google, in its own frame), centred in the card.
+   Before it loads, or without a client ID, the stand-in below takes its place
+   at the same size: a white pill with a thin grey border, Google's "G" on the
+   left and the label centred, like Google's "large, pill, outline" button. */
 .google-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
   min-height: 44px;
-  /* without this, Google's iframe gets a white box behind it in dark mode */
-  color-scheme: light;
 }
 
-.google-button-note {
-  font-size: var(--font-size-sm);
-  text-align: center;
-  color: var(--text-muted);
+.google-button:not(.is-ready) .google-button-frame {
+  display: none;
+}
+
+.google-button-standin {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  max-width: 400px;
+  height: 44px;
+  padding: 0 44px;
+  background: var(--white);
+  border: 1px solid #dadce0;
+  border-radius: var(--radius-full);
+  font-family: 'Google Sans', Roboto, Arial, sans-serif;
+  font-weight: var(--font-medium);
+  font-size: 15px;
+  color: #1f1f1f;
+}
+
+.google-button-standin:disabled {
+  cursor: not-allowed;
+}
+
+.google-button-logo {
+  position: absolute;
+  left: 14px;
+  width: 20px;
+  height: 20px;
+}
+
+/* Google's large rectangular button: 40px tall, 4px corners. */
+.google-button.is-rectangular .google-button-standin {
+  height: 40px;
+  border-radius: 4px;
+}
+
+.google-button.is-rectangular {
+  min-height: 40px;
+}
+
+/* Google's "filled_black" button, for dark pages. */
+.google-button.is-filled_black .google-button-standin {
+  background: #131314;
+  border-color: #8e918f;
+  color: #e3e3e3;
 }

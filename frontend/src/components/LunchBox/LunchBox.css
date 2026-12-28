@@ -1,5 +1,15 @@
 /* ---------- the box ---------- */
 
+/* Its heights. The invisible copy has no compartments to give it its own. */
+.lunchbox-wrap {
+  --box-top: 228px;    /* calories, budget */
+  --box-bottom: 152px; /* protein, carbs, fat */
+  --box-gap: 12px;
+  --box-pad: 14px;     /* around the compartments */
+  --box-edge: 12px;    /* the frame */
+  width: 100%;
+}
+
 .lunchbox {
   position: relative;
   width: 100%;
@@ -11,6 +21,7 @@
   position: absolute;
   top: 0;
   left: 50%;
+  width: min(220px, 45%);
   transform: translateX(-50%);
   stroke: var(--lunchbox-handle);
 }
@@ -30,24 +41,25 @@
 
 .lunchbox-frame {
   position: relative;
-  padding: 14px 12px 12px;
+  min-height: calc(var(--box-top) + var(--box-bottom) + var(--box-gap) + 2 * var(--box-pad) + 2 * var(--box-edge) + 2px);
+  padding: calc(var(--box-edge) + 2px) var(--box-edge) var(--box-edge);
   background: var(--lunchbox-frame);
-  border-radius: var(--radius-7xl);
+  border-radius: 36px;
   box-shadow: var(--shadow-lunchbox);
 }
 
 .lunchbox-tray {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 14px;
+  gap: var(--box-gap);
+  padding: var(--box-pad);
   background: var(--lunchbox-tray);
-  border-radius: var(--radius-5xl);
+  border-radius: var(--radius-2xl);
 }
 
 .lunchbox-row {
   display: grid;
-  gap: 12px;
+  gap: var(--box-gap);
 }
 
 .lunchbox-row-top { grid-template-columns: 503fr 297fr; }
@@ -58,42 +70,51 @@
 .compartment {
   position: relative; /* so stickers can sit on its corner */
   min-width: 0;
+  touch-action: manipulation; /* a double tap doesn't zoom */
+  border-radius: var(--radius-xl);
+  outline: none;
+}
+
+.compartment[role="button"] {
+  cursor: pointer;
+}
+
+.compartment:focus-visible {
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .compartment-box {
   position: relative;
   overflow: hidden;
-  border-radius: var(--radius-4xl);
+  border-radius: var(--radius-xl);
   /* the empty part: a see-through version of the compartment's color */
-  background-color: color-mix(in srgb, var(--compartment-color) var(--compartment-tint), transparent);
+  background-color: color-mix(in srgb, var(--fill) var(--compartment-tint), transparent);
 }
 
 .compartment-lg .compartment-box,
-.compartment-md .compartment-box { height: 228px; }
-.compartment-sm .compartment-box { height: 152px; }
+.compartment-md .compartment-box { height: var(--box-top); }
+.compartment-sm .compartment-box { height: var(--box-bottom); }
 
 /* The "food". --level goes from 0 to 1, so the top edge moves up as you eat.
    The first 10px is masked into a wave shape. */
 .compartment-fill {
   position: absolute;
-  top: calc((1 - var(--level)) * 100% - 5px);
-  right: 0;
-  bottom: 0;
-  left: 0;
-  background: var(--compartment-color);
+  inset: -5px 0 0;
+  transform: translateY(calc((1 - var(--level)) * 100%));
+  background: var(--fill);
   --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='10'%3E%3Cpath d='M0 5C9.33 0.33 18.67 0.33 28 5C37.33 9.67 46.67 9.67 56 5V10H0Z'/%3E%3C/svg%3E");
-  -webkit-mask: var(--wave) -10px 0 / 56px 10px repeat-x, linear-gradient(#000 0 0) 0 10px / 100% 100% no-repeat;
-  mask: var(--wave) -10px 0 / 56px 10px repeat-x, linear-gradient(#000 0 0) 0 10px / 100% 100% no-repeat;
-  transition: top 0.6s ease;
+  -webkit-mask: var(--wave) -10px 0 / 56px 10px repeat-x, linear-gradient(#000 0 0) 0 9px / 100% 100% no-repeat;
+  mask: var(--wave) -10px 0 / 56px 10px repeat-x, linear-gradient(#000 0 0) 0 9px / 100% 100% no-repeat;
+  transition: transform var(--motion-count) ease;
 }
 
-/* Red outline when you're over the goal */
+/* Red outline when you're over the budget */
 .compartment-over::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 2;
-  border: 5px solid var(--status-over-line);
+  border: 5px solid var(--over);
   border-radius: inherit;
   pointer-events: none;
 }
@@ -140,6 +161,12 @@
 /* navy numbers for the lighter colors */
 .compartment-label-ink { color: var(--text-ink); }
 .compartment-label-ink .compartment-name { color: var(--compartment-label); }
+
+/* the calories: navy in light mode, white in dark mode */
+.compartment-lg .compartment-label {
+  color: var(--compartment-main);
+  text-shadow: var(--compartment-label-shadow);
+}
 
 /* white numbers for the darker colors */
 .compartment-label-light { color: var(--text-on-dark); }
@@ -191,4 +218,235 @@
 .lunchbox-sticker-over {
   top: -32px;
   right: 31px;
+}
+
+/* ---------- pointed at or focused: what's left, in place of the goal ---------- */
+
+.compartment-left-text,
+.compartment:is(:hover, :focus-visible) .compartment-goal-text {
+  display: none;
+}
+
+.compartment:is(:hover, :focus-visible) .compartment-left-text {
+  display: inline;
+}
+
+/* ---------- preview while Add food is open (see LunchBox.jsx) ---------- */
+
+/* Where the food would take it: a band above the food, up to a dashed line. */
+.compartment-ghost {
+  position: absolute;
+  right: 0;
+  bottom: calc(var(--level) * 100%);
+  left: 0;
+  height: calc((var(--to) - var(--level)) * 100%);
+  background: color-mix(in srgb, var(--fill) 55%, transparent);
+  border-top: 3px dashed var(--fill);
+  animation: reveal-in var(--motion-fast) var(--ease-out);
+}
+
+/* It would go over the goal. */
+.is-preview-over .compartment-box::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border: 3px dashed var(--over);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.compartment-goal.is-preview {
+  padding: 1px 9px 2px;
+  background: var(--text-ink);
+  border-radius: var(--radius-full);
+  font-weight: var(--font-bold);
+  color: var(--white);
+  animation: reveal-in var(--motion-fast) var(--ease-out);
+}
+
+.is-preview-over .compartment-goal.is-preview {
+  background: var(--over);
+}
+
+/* ---------- phones ---------- */
+
+@media (max-width: 600px) {
+  .lunchbox-wrap {
+    --box-top: 150px;
+    --box-bottom: 110px;
+    --box-gap: 8px;
+    --box-pad: 8px;
+    --box-edge: 6px;
+  }
+
+  .lunchbox-frame {
+    border-radius: 30px;
+  }
+
+  .lunchbox-tray {
+    border-radius: var(--radius-xl);
+  }
+
+  .compartment,
+  .compartment-box {
+    border-radius: var(--radius-lg);
+  }
+
+  /* A wider budget, so "$24.35" keeps clear of its edges. */
+  .lunchbox-row-top { grid-template-columns: 17fr 13fr; }
+
+  .compartment-lg .compartment-value { font-size: 38px; }
+  .compartment-md .compartment-value { font-size: 30px; }
+  .compartment-sm .compartment-value { font-size: 26px; }
+
+  .lunchbox-sticker-smile {
+    top: -16px;
+    right: -14px;
+    width: 46px;
+    height: 46px;
+  }
+
+  .lunchbox-sticker-star {
+    top: -20px;
+    right: -14px;
+    width: 38px;
+    height: 38px;
+  }
+
+  .lunchbox-sticker-over {
+    top: -24px;
+    right: 14px;
+  }
+}
+
+/* ---------- compact: a column beside the Add food panel ----------
+   Placed over the box's spot at the size LunchBox's `compact` gives; the
+   invisible .is-sizer copy keeps that spot open. */
+
+.lunchbox-wrap.is-sizer {
+  visibility: hidden;
+}
+
+.lunchbox-wrap.is-compact {
+  --box-gap: 9px;
+  --box-pad: 10px;
+  container-type: size; /* its text fits its width and height */
+  position: absolute;
+  left: 0;
+}
+
+.lunchbox-wrap:is(.is-compact, [data-moving]) {
+  .lunchbox {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .lunchbox-frame {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .lunchbox-tray {
+    position: relative;
+    display: grid;
+    flex: 1;
+    grid-template-rows: repeat(5, minmax(0, 1fr));
+  }
+
+  .lunchbox-row {
+    display: contents;
+  }
+
+  .compartment-box {
+    height: 100%;
+  }
+}
+
+/* A row: the name on the left; on the right, the count over its goal. The cqh
+   limits keep both lines inside a short window's rows. */
+.is-compact {
+  .compartment-label {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "name value"
+      "name goal";
+    align-content: center;
+    align-items: center;
+    column-gap: 10px;
+    padding: 0 clamp(18px, 6cqi, 26px);
+    text-align: right;
+  }
+
+  .compartment .compartment-name {
+    grid-area: name;
+    justify-self: start;
+    font-size: clamp(16px, 5cqi, 20px);
+  }
+
+  .compartment .compartment-value {
+    grid-area: value;
+    font-size: min(clamp(24px, 7.6cqi, 32px), 7.6cqh);
+    line-height: 1.1;
+  }
+
+  .compartment:is(.compartment-lg, .compartment-md) .compartment-value {
+    font-size: min(clamp(28px, 9cqi, 38px), 8cqh);
+  }
+
+  .compartment .compartment-goal {
+    grid-area: goal;
+    font-size: min(clamp(13px, 3.8cqi, 16px), 3.6cqh);
+    line-height: 1.3;
+  }
+
+  /* Its text stays in line with the count. */
+  .compartment .compartment-goal.is-preview {
+    justify-self: end;
+    margin-right: -9px;
+    padding-block: 0;
+  }
+
+  /* The stickers reach into a row by less than its side padding, so they never
+     cover its text. */
+  .lunchbox-sticker-smile {
+    top: -20px;
+    right: -20px;
+    width: 40px;
+    height: 40px;
+  }
+
+  .lunchbox-sticker-star {
+    top: -20px;
+    right: -18px;
+    width: 34px;
+    height: 34px;
+  }
+
+  .lunchbox-sticker-over {
+    top: calc(50% - 18px);
+    right: auto;
+    left: clamp(84px, 26cqi, 118px); /* beside the name */
+  }
+}
+
+/* On the way back to its full size (unfold.js), over the invisible copy. */
+.lunchbox-wrap.is-unfolding {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+}
+
+.lunchbox-wrap[data-moving] {
+  .lunchbox-frame {
+    min-height: 0;
+  }
+
+  .compartment {
+    position: absolute;
+  }
 }
