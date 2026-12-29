@@ -1,0 +1,38 @@
+/* Scrolls when the screen is shorter than the form (a phone on its side). */
+.suggest-goals {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  margin: 0 -6px;
+  padding: 2px 6px; /* room for the fields' focus rings */
+  overflow-y: auto;
+}
+
+.suggest-goals-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+/* Small enough that the longest activity fits in its column. */
+.suggest-goals-grid :is(input, select) {
+  font-size: var(--font-size-base);
+}
+
+.suggest-goals-result {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: 1.4;
+  color: var(--text-navy);
+}
+
+.suggest-goals-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.suggest-goals-actions .settings-link {
+  align-self: center;
+}
