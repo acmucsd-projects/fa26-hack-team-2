@@ -16,8 +16,82 @@
 }
 
 /* Small enough that the longest activity fits in its column. */
-.suggest-goals-grid :is(input, select) {
+.suggest-goals .goals-field :is(input, select) {
   font-size: var(--font-size-base);
+}
+
+/* The checkbox, with the target weight beside it. */
+.suggest-goals-weight {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: var(--space-3);
+}
+
+.suggest-goals-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target);
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-sm);
+  color: var(--text-navy);
+  cursor: pointer;
+}
+
+.suggest-goals-check input {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--action-primary);
+  cursor: pointer;
+}
+
+.suggest-goals-check input:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* No gap for the note's place while there's no note. */
+.suggest-goals > [role='status']:empty {
+  margin-top: -14px;
+}
+
+.suggest-goals-note {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1.5px solid var(--border-control);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+  line-height: 1.4;
+  color: var(--text-navy);
+}
+
+.suggest-goals-pace > span:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.suggest-goals-pace-name,
+.suggest-goals-pace-calories {
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-sm);
+}
+
+.suggest-goals-pace-calories {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+}
+
+.suggest-goals-pace:disabled {
+  background: transparent;
+  border: 2px dashed var(--border-control);
+  color: var(--text-muted);
+  cursor: default;
 }
 
 .suggest-goals-result {

@@ -231,6 +231,7 @@
   .calendar-today:disabled,
   .step-btn:disabled,
   .settings-small-button:disabled,
+  .suggest-goals-pace:disabled,
   .goals-save:disabled,
   .login-submit:disabled {
     background: transparent;
