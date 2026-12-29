@@ -3,10 +3,10 @@ import GlassSegmented from '../Glass/GlassSegmented'
 import GlassSlider from '../Glass/GlassSlider'
 import Icon from '../Icon/Icon'
 import Modal from '../Modal/Modal'
+import SuggestGoalsModal from '../SuggestGoalsModal/SuggestGoalsModal'
 import { ALLERGENS } from '../../lib/tags'
 import { formatMoney, formatNumber, loadDietDefaults } from '../../lib/plan'
 import {
-  ACTIVITY,
   DINING_PLANS,
   YEAR_DAYS,
   customDailyCents,
@@ -14,7 +14,6 @@ import {
   planById,
   planDailyCents,
   startingDining,
-  suggestGoals,
 } from '../../lib/dining'
 import { changeGoal, macroCalories, macroLimit } from '../../lib/macros'
 import { CONTRASTS, THEMES, setContrast, setTheme, useContrastChoice, useThemeChoice } from '../../lib/theme'
@@ -27,7 +26,7 @@ import './SettingsModal.css'
 //   Budget: per day or per week (always 7 x the daily budget); "Change amount"
 //     or a double-click on the amount sets your own instead of a plan's.
 //   Daily goals: calories and macros with − / +, where the calories come from,
-//     and "Suggest goals for me" (age, height, weight, activity).
+//     and "Suggest goals for me", which opens its own popup (SuggestGoalsModal).
 // Display: light or dark, and how strong the contrast is; both apply as soon
 // as they're picked (no Save needed).
 // Two more tabs keep what the old Settings had: Account (name, when
@@ -300,78 +299,6 @@ function Stepper({ goal, value, limit = goal.max, onChange }) {
   )
 }
 
-const EMPTY_BODY = { age: '', sex: '', feet: '', inches: '', weightLb: '', activity: 'light' }
-
-function SuggestPanel({ onUse, onCancel }) {
-  const [body, setBody] = useState(EMPTY_BODY)
-  const number = (key) => Number(body[key])
-  const heightIn = number('feet') * 12 + (number('inches') || 0)
-  const problems = []
-  if (!(number('age') >= 15 && number('age') <= 100)) problems.push('age')
-  if (!(heightIn >= 48 && heightIn <= 96)) problems.push('height')
-  if (!(number('weightLb') >= 70 && number('weightLb') <= 500)) problems.push('weight')
-  const ready = problems.length === 0
-  const suggestion = ready
-    ? suggestGoals({ age: number('age'), sex: body.sex, heightIn, weightLb: number('weightLb'), activity: body.activity })
-    : null
-  const field = (key) => ({ value: body[key], onChange: (event) => setBody({ ...body, [key]: event.target.value }) })
-
-  return (
-    <div className="settings-suggest-panel">
-      <p className="settings-suggest-title">Suggest goals for me</p>
-      <div className="settings-suggest-grid">
-        <label className="settings-mini-field">
-          Age
-          <input type="number" min="15" max="100" inputMode="numeric" {...field('age')} />
-        </label>
-        <label className="settings-mini-field">
-          Sex
-          <select {...field('sex')}>
-            <option value="">Prefer not to say</option>
-            <option value="female">Female</option>
-            <option value="male">Male</option>
-          </select>
-        </label>
-        <label className="settings-mini-field">
-          Height (ft)
-          <input type="number" min="4" max="8" inputMode="numeric" {...field('feet')} />
-        </label>
-        <label className="settings-mini-field">
-          (in)
-          <input type="number" min="0" max="11" inputMode="numeric" {...field('inches')} />
-        </label>
-        <label className="settings-mini-field">
-          Weight (lb)
-          <input type="number" min="70" max="500" inputMode="numeric" {...field('weightLb')} />
-        </label>
-        <label className="settings-mini-field">
-          Activity
-          <select {...field('activity')}>
-            {ACTIVITY.map((option) => (
-              <option key={option.id} value={option.id}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-      <p className="settings-card-note" aria-live="polite">
-        {suggestion
-          ? `${formatNumber(suggestion.calories)} cal · ${suggestion.proteinG} g protein · ${suggestion.carbsG} g carbs · ${suggestion.fatG} g fat. An estimate, not medical advice. Not saved.`
-          : 'Fill in your age, height and weight to see a suggestion. These aren’t saved.'}
-      </p>
-      <div className="settings-suggest-actions">
-        <button type="button" className="settings-link" onClick={onCancel}>
-          Cancel
-        </button>
-        <button type="button" className="settings-small-button" disabled={!suggestion} onClick={() => onUse(suggestion)}>
-          Use these
-        </button>
-      </div>
-    </div>
-  )
-}
-
 function GoalsCard({ form, onChange }) {
   const [suggesting, setSuggesting] = useState(false)
   const macroCal = GOALS.filter((g) => g.calPerG).map((g) => ({ ...g, cal: form[g.key] * g.calPerG }))
@@ -422,20 +349,19 @@ function GoalsCard({ form, onChange }) {
         Change a macro and the others adjust to stay at {formatNumber(form.calories)} cal.
       </p>
 
-      {suggesting ? (
-        <SuggestPanel
-          onCancel={() => setSuggesting(false)}
+      <button type="button" className="settings-suggest" aria-haspopup="dialog" onClick={() => setSuggesting(true)}>
+        <span className="settings-suggest-title">Suggest goals for me</span>
+        <span className="settings-card-note">Based on your age, height, weight and activity</span>
+      </button>
+      {suggesting && (
+        <SuggestGoalsModal
+          onClose={() => setSuggesting(false)}
           onUse={(goals) => {
             memory.current = null
             onChange({ ...form, ...goals })
             setSuggesting(false)
           }}
         />
-      ) : (
-        <button type="button" className="settings-suggest" onClick={() => setSuggesting(true)}>
-          <span className="settings-suggest-title">Suggest goals for me</span>
-          <span className="settings-card-note">Based on your age, height, weight and activity</span>
-        </button>
       )}
     </section>
   )

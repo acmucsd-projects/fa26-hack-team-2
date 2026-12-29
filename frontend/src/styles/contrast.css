@@ -39,7 +39,6 @@
       .settings-card,
       .settings-guest,
       .settings-suggest,
-      .settings-suggest-panel,
       .hall-header,
       .hall-row,
       .food-row,
@@ -232,6 +231,7 @@
   .calendar-today:disabled,
   .step-btn:disabled,
   .settings-small-button:disabled,
+  .suggest-goals-pace:disabled,
   .goals-save:disabled,
   .login-submit:disabled {
     background: transparent;

@@ -80,7 +80,7 @@ export function startingDining(user, budgetCents) {
 
 // Suggested daily calories and macros (Mifflin-St Jeor, times an activity
 // factor), split 20% protein / 50% carbs / 30% fat like the default goals.
-// An estimate, not advice.
+// An estimate, not advice. These calories keep the weight where it is.
 export const ACTIVITY = [
   { id: 'sitting', label: 'Mostly sitting', factor: 1.2 },
   { id: 'light', label: 'Light (walk to class)', factor: 1.375 },
@@ -93,10 +93,35 @@ export function suggestGoals({ age, sex, heightIn, weightLb, activity }) {
   const cm = heightIn * 2.54
   const offset = sex === 'male' ? 5 : sex === 'female' ? -161 : -78
   const factor = ACTIVITY.find((a) => a.id === activity)?.factor ?? 1.375
-  const calories = Math.round(((10 * kg + 6.25 * cm - 5 * age + offset) * factor) / 50) * 50
+  return goalsFor(Math.round(((10 * kg + 6.25 * cm - 5 * age + offset) * factor) / 50) * 50)
+}
+
+// The macros for these calories.
+function goalsFor(calories) {
   const to5 = (n) => Math.round(n / 5) * 5
   const proteinG = to5((calories * 0.2) / 4)
   const fatG = to5((calories * 0.3) / 9)
   // About half from carbs: whatever is left, so the three add up to the calories.
   return { calories, proteinG, carbsG: Math.round((calories - proteinG * 4 - fatG * 9) / 4), fatG }
 }
+
+// Ways to get from one weight to another: a pound is taken as 3,500 calories,
+// so each pound a week is 500 calories a day under (or over) `maintain`, the
+// goals from suggestGoals. days: how long it takes, at that pace all the way.
+// tooLow: under the fewest calories usually advised without a doctor (1,200 for
+// women, 1,500 for men; the higher one when we don't know).
+export const PACES = [0.5, 1, 2] // lb a week
+
+export const minCalories = (sex) => (sex === 'female' ? 1200 : 1500)
+
+export function weightPlans({ maintain, sex, weightLb, targetLb }) {
+  const change = targetLb - weightLb
+  return PACES.map((pace) => {
+    const goals = goalsFor(maintain.calories + Math.sign(change) * pace * 500)
+    return { pace, goals, days: Math.ceil((Math.abs(change) / pace) * 7), tooLow: change < 0 && goals.calories < minCalories(sex) }
+  })
+}
+
+// The lightest whole-pound weight at this height that isn't underweight (a BMI
+// of 18.5, the usual line for adults).
+export const lowestHealthyLb = (heightIn) => Math.ceil((18.5 * heightIn * heightIn) / 703)
