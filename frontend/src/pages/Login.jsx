@@ -14,7 +14,8 @@ import './Login.css'
 //     first time). "New here? Create an account" switches the card.
 //   - Create an account: name, email and password (POST /api/auth/register),
 //     or "Sign up with Google". "Already have an account? Log in" switches back.
-// Either way it ends on the home screen. Already signed in? Straight there.
+// Logging in ends on the home screen; a new account goes through /welcome
+// first (Onboarding.jsx). Already signed in? Straight to the home screen.
 //
 // Light or dark follows the app's theme (lib/theme.js), Google's button
 // included (Google draws it, so it gets Google's own dark style).
@@ -74,14 +75,15 @@ function Login() {
   }, [loadConfig])
 
   const copy = COPY[mode]
-  const done = () => navigate('/', { replace: true })
+  const done = ({ created }) =>
+    created ? navigate('/welcome', { replace: true, state: { step: 'plan' } }) : navigate('/', { replace: true })
 
   async function signInWithGoogle(credential) {
     setGoogleError('')
     setBusy(true)
     try {
-      await accountApi.googleSignIn(credential)
-      done()
+      const { created } = await accountApi.googleSignIn(credential)
+      done({ created })
     } catch (failure) {
       setGoogleError(failure.message)
       setBusy(false)
@@ -195,7 +197,7 @@ function PasswordForm({ mode, copy, busy, setBusy, onDone }) {
     try {
       if (signingUp) await accountApi.register({ name: form.name.trim(), email: form.email.trim(), password: form.password })
       else await accountApi.login({ email: form.email.trim(), password: form.password })
-      onDone()
+      onDone({ created: signingUp })
     } catch (failure) {
       setError({ key: null, text: failure.status === 401 ? 'That email and password don’t match an account' : failure.message })
       setBusy(false)

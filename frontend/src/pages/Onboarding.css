@@ -1,0 +1,46 @@
+/* The steps after creating an account. The card, title and main button are the
+   log-in page's (Login.css); the plan picker is Settings' (SettingsModal.css). */
+
+.onboarding-count {
+  margin: 0;
+  font-weight: var(--font-bold);
+  font-size: var(--font-size-xs);
+  color: var(--login-muted);
+}
+
+.onboarding .login-card-title:focus {
+  outline: none; /* focused by the page, not by the person */
+}
+
+/* Keeps its line when empty, so the button doesn't move once a plan is picked. */
+.onboarding-budget {
+  min-height: 1.5em;
+  margin: 0;
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+  color: var(--login-ink);
+}
+
+/* Waiting for the form to be filled in, not for the server. */
+.onboarding .login-submit:disabled {
+  cursor: default;
+}
+
+.onboarding-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.onboarding-back {
+  align-self: center;
+  min-height: var(--target);
+  padding: 0 var(--space-4);
+  font-size: var(--font-size-sm);
+  color: var(--login-link);
+}
+
+/* The card is narrower than the popup: more room for Sex and Activity. */
+.onboarding .suggest-goals-grid {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
