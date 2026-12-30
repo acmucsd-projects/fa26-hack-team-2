@@ -87,7 +87,9 @@ function Compartment({ box, level: target, over = false, value, spoken, goalText
     >
       <div ref={boxRef} className={`compartment-box compartment-pattern-${box.pattern}${over ? ' compartment-over' : ''}`}>
         <div className="compartment-fill" />
-        {preview?.share != null && <div className="compartment-ghost" key={preview.id} style={{ '--to': Math.max(level, clamp(preview.share)) }} />}
+        {preview?.share != null && clamp(preview.share) > target && (
+          <div className="compartment-ghost" key={preview.id} style={{ '--to': Math.max(level, clamp(preview.share)) }} />
+        )}
         <div className={`compartment-label compartment-label-${box.tone}`} aria-hidden="true">
           <span className="compartment-name">{box.key}</span>
           <span className="compartment-value">{value}</span>
