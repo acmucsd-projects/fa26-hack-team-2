@@ -13,7 +13,8 @@ export class ApiError extends Error {
   }
 }
 
-export async function request(method, path, { params = {}, body, signal } = {}) {
+// withStatus: gives back { data, status } instead of the data alone.
+export async function request(method, path, { params = {}, body, signal, withStatus = false } = {}) {
   const query = new URLSearchParams()
   for (const [key, value] of Object.entries(params)) {
     if (value !== null && value !== undefined && value !== '') query.set(key, value)
@@ -41,7 +42,7 @@ export async function request(method, path, { params = {}, body, signal } = {}) 
       json?.error?.code ?? 'unknown',
     )
   }
-  return json.data
+  return withStatus ? { data: json.data, status: response.status } : json.data
 }
 
 export const get = (path, params, signal) => request('GET', path, { params, signal })

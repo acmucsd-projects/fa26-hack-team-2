@@ -11,7 +11,11 @@ export const logout = () => request('POST', '/api/auth/logout')
 // backend has no GOOGLE_CLIENT_ID, and the Google button is hidden.
 export const getAuthConfig = () => get('/api/auth/config')
 // credential: the ID token Google's button gives us (components/GoogleButton).
-export const googleSignIn = (credential) => request('POST', '/api/auth/google', { body: { credential } })
+// Answers { user, created }: created is true when this made a new account (201).
+export const googleSignIn = async (credential) => {
+  const { data, status } = await request('POST', '/api/auth/google', { body: { credential }, withStatus: true })
+  return { user: data, created: status === 201 }
+}
 
 // ---- profile: { id, name, email, phone, goals, budget, balanceCents,
 //      diningPlan (an id in lib/dining.js, or null), signIn: { password, google } } ----
