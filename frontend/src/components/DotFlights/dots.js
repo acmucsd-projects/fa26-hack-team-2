@@ -15,7 +15,7 @@ export const DOT_KINDS = {
 
 // How long a dot takes to fly in, and the gap between one item's dots and the
 // next item's.
-export const DOT_FLIGHT_MS = 460
+export const DOT_FLIGHT_MS = 650
 export const DOT_ITEM_GAP_MS = 140
 
 const MACROS = new Set(['protein', 'carbs', 'fat'])

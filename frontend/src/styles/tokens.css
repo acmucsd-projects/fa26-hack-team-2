@@ -159,17 +159,19 @@
   --glass-blur: blur(12px) saturate(1.4);
 
   /* motion
-     A few lengths and two curves for everything that moves. lib/motion.js reads
+     A few lengths and three curves for everything that moves. lib/motion.js reads
      them for animations made in code. Reduce Motion (below) makes them all
      instant, so a component needs no rule of its own for it. */
   --motion-fast: 120ms;      /* press, hover, a label swapping */
   --motion-base: 200ms;      /* tabs, messages, rows moving */
-  --motion-sheet: 300ms;     /* popups, the lunchbox folding and unfolding */
+  --motion-sheet: 300ms;     /* popups */
+  --motion-fold: 650ms;      /* Add food opening beside the lunchbox: the lunchbox folding, the panel growing, the week strip sliding down */
   --motion-sheet-out: 140ms; /* a popup going away */
   --motion-count: 600ms;     /* a number counting to its new value, the page arriving */
   --motion-step: 40ms;       /* between one row or bar and the next, when several arrive */
   --ease-out: cubic-bezier(0.2, 0.9, 0.25, 1);
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* starts and ends gently, for longer moves */
 }
 
 /*
@@ -399,6 +401,7 @@
     --motion-base: 1ms;
     --motion-sheet: 1ms;
     --motion-sheet-out: 1ms;
+    --motion-fold: 1ms;
     --motion-count: 1ms;
     --motion-step: 0ms;
   }

@@ -2,7 +2,7 @@ import { timing } from '../../lib/motion'
 
 // The lunchbox opening back up from the narrow column to its full size, when
 // the Add food panel closes, as fast as it folds when the panel opens
-// (--motion-sheet).
+// (--motion-fold).
 // Every compartment travels from its row to its place: the box opens sideways, and
 // the rows settle down into it a moment later, so compartments hardly pass
 // over each other. The names and numbers move and grow along with them.
@@ -100,7 +100,7 @@ export function unfold(wrap, sizer, compact, { glide = true } = {}) {
     h: lerp(from.box.h, to.box.h, down(t)),
   })
 
-  const { duration } = timing('sheet')
+  const { duration } = timing('fold')
   const animations = []
   const film = (element, frame) => {
     const frames = Array.from({ length: FRAMES + 1 }, (_, i) => frame(i / FRAMES))

@@ -186,12 +186,12 @@ const SIDE_PANEL = '(min-width: 901px)'
 // folds into a column a third of the page wide at its left edge, as tall as the
 // panel (LunchBox's `compact`), so the live preview stays in view; the panel
 // takes the room it frees, from ADD_GAP px past the column to the page's right
-// edge, and from just below the profile button down to the bottom of the
-// lunchbox's row (clear of the week strip). On a short window it keeps at least
-// MIN_PANEL px of height, growing down. Null (the usual popup) on narrow screens.
+// edge, and from just below the profile button down to just above the week
+// strip, which slides down into a slim bar of days meanwhile (WeekStrip's
+// `tucked`; --tuck is how much of its top goes). Null (the usual popup) on
+// narrow screens.
 const compactWidth = (main) => Math.max(280, Math.round(main.offsetWidth / 3))
 const ADD_GAP = 32
-const MIN_PANEL = 400
 function addFoodFrame() {
   const main = document.querySelector('.app-main')
   const figure = main?.firstElementChild
@@ -200,11 +200,7 @@ function addFoodFrame() {
   const left = figure.getBoundingClientRect().left + compactWidth(main) + ADD_GAP
   const profile = document.querySelector('.profile-menu-trigger')?.getBoundingClientRect()
   const top = Math.max(16, profile ? profile.bottom + ADD_GAP / 2 : row.top)
-  // Stop above the week strip (the row can run a little past its top on
-  // narrower windows), unless that would leave less than MIN_PANEL.
-  const week = document.querySelector('.week-strip')?.getBoundingClientRect()
-  const end = week ? Math.min(row.bottom, week.top - ADD_GAP / 2) : row.bottom
-  const bottom = Math.min(window.innerHeight - 16, Math.max(end, top + MIN_PANEL))
+  const bottom = window.innerHeight - 16
   return { left, top, width: row.right - left, height: bottom - top }
 }
 
@@ -971,6 +967,7 @@ function Dashboard() {
       </main>
 
       <WeekStrip
+        tucked={Boolean(compact)}
         weekKey={weekStart}
         name={shownWeek}
         rangeLabel={rangeLabel}

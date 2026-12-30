@@ -104,7 +104,8 @@ function Modal({ title, subtitle, className = '', placement = 'center', frame, o
       opening.push(element.animate([{ opacity: 0, transform: 'scale(0.97)' }, { opacity: 1, transform: 'none' }], timing('base')))
       return undo
     }
-    const open = timing('sheet')
+    // The Add food side panel takes its time, in step with the lunchbox folding.
+    const open = timing(frameRef.current ? 'fold' : 'sheet', frameRef.current ? 'in-out' : 'out')
     const from = toward(element, source.current)
     opening.push(
       overlay.current.animate([{ opacity: 0 }, { opacity: 1 }], open),

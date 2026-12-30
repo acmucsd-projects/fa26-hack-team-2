@@ -233,16 +233,51 @@
 
 /* ---------- preview while Add food is open (see LunchBox.jsx) ---------- */
 
-/* Where the food would take it: a band above the food, up to a dashed line. */
+/* Where the food would take it: a see-through copy of the fill, with the same
+   wave on top. Its wave drifts and bobs like water, so it reads as "not added yet". */
 .compartment-ghost {
   position: absolute;
-  right: 0;
-  bottom: calc(var(--level) * 100%);
-  left: 0;
-  height: calc((var(--to) - var(--level)) * 100%);
-  background: color-mix(in srgb, var(--fill) 55%, transparent);
-  border-top: 3px dashed var(--fill);
-  animation: reveal-in var(--motion-fast) var(--ease-out);
+  inset: -5px 0 0;
+  /* at least 14px above the food's wave, so the two waves never touch
+     (a wave is 10px tall, plus 3px of bobbing) */
+  transform: translateY(min((1 - var(--to)) * 100%, (1 - var(--level)) * 100% - 14px));
+  background: color-mix(in srgb, var(--fill) 75%, transparent);
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='10'%3E%3Cpath d='M0 5C9.33 0.33 18.67 0.33 28 5C37.33 9.67 46.67 9.67 56 5V10H0Z'/%3E%3C/svg%3E");
+  -webkit-mask: var(--wave) -10px 0 / 56px 10px repeat-x, linear-gradient(#000 0 0) 0 9px / 100% 100% no-repeat;
+  mask: var(--wave) -10px 0 / 56px 10px repeat-x, linear-gradient(#000 0 0) 0 9px / 100% 100% no-repeat;
+  animation:
+    reveal-in var(--motion-fast) var(--ease-out),
+    preview-drift 2.4s linear infinite,
+    preview-bob 1.2s ease-in-out infinite alternate;
+}
+
+/* Yellow is light, so its preview needs a deeper shade to stand out. */
+.compartment[data-bubble='carbs'] .compartment-ghost {
+  background: color-mix(in srgb, var(--fill) 80%, #8a5a00);
+}
+
+/* the wave slides sideways by one wave's width, then repeats seamlessly */
+@keyframes preview-drift {
+  from {
+    -webkit-mask-position: -10px 0, 0 9px;
+    mask-position: -10px 0, 0 9px;
+  }
+  to {
+    -webkit-mask-position: 46px 0, 0 9px;
+    mask-position: 46px 0, 0 9px;
+  }
+}
+
+/* and gently rises and falls a few pixels */
+@keyframes preview-bob {
+  from { translate: 0 0; }
+  to { translate: 0 3px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .compartment-ghost {
+    animation: none;
+  }
 }
 
 /* It would go over the goal. */
@@ -258,15 +293,17 @@
 
 .compartment-goal.is-preview {
   padding: 1px 9px 2px;
-  background: var(--text-ink);
+  background: var(--white);
+  border: 1.5px dashed var(--text-ink); /* dashed = "not added yet" */
   border-radius: var(--radius-full);
   font-weight: var(--font-bold);
-  color: var(--white);
+  color: var(--text-ink);
   animation: reveal-in var(--motion-fast) var(--ease-out);
 }
 
 .is-preview-over .compartment-goal.is-preview {
-  background: var(--over);
+  border-color: var(--over);
+  color: var(--over);
 }
 
 /* ---------- phones ---------- */

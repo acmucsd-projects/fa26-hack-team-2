@@ -43,12 +43,28 @@ const BOTTOM = [
 // From 0 (empty) to 1 (full).
 const clamp = (share) => Math.min(Math.max(share, 0), 1)
 
+// A quick "boing" when a compartment's amount changes: it grows a little,
+// dips, and settles. (play() skips it when "reduce motion" is on.)
+const POP = [
+  { transform: 'scale(1)' },
+  { transform: 'scale(1.045)', offset: 0.35 },
+  { transform: 'scale(0.985)', offset: 0.7 },
+  { transform: 'scale(1)' },
+]
+
 // `level`: how full it is. `share`: how much of the goal is used (can pass 1).
 function Compartment({ box, level: target, over = false, value, spoken, goalText, status, preview, onOpen, children }) {
   // It fills up from empty when the page opens.
   const [level, setLevel] = useState(0)
+  const boxRef = useRef(null)
+  const lastTarget = useRef(null)
   useEffect(() => {
     const frame = requestAnimationFrame(() => setLevel(target))
+    // Pop when the amount changes, but not when the page first fills up.
+    if (lastTarget.current !== null && lastTarget.current !== target) {
+      play(boxRef.current, POP, { duration: 420, easing: 'ease-out', delay: 120 })
+    }
+    lastTarget.current = target
     return () => cancelAnimationFrame(frame)
   }, [target])
 
@@ -68,9 +84,12 @@ function Compartment({ box, level: target, over = false, value, spoken, goalText
       }}
       aria-label={`${box.key}: ${spoken} ${goalText}, ${status}`}
     >
-      <div className={`compartment-box compartment-pattern-${box.pattern}${over ? ' compartment-over' : ''}`}>
+      <div ref={boxRef} className={`compartment-box compartment-pattern-${box.pattern}${over ? ' compartment-over' : ''}`}>
+        {/* the preview goes first, so the real food covers its lower part */}
+        {preview?.share != null && clamp(preview.share) > target && (
+          <div className="compartment-ghost" key={preview.id} style={{ '--to': Math.max(level, clamp(preview.share)) }} />
+        )}
         <div className="compartment-fill" />
-        {preview?.share != null && <div className="compartment-ghost" key={preview.id} style={{ '--to': Math.max(level, clamp(preview.share)) }} />}
         <div className={`compartment-label compartment-label-${box.tone}`} aria-hidden="true">
           <span className="compartment-name">{box.key}</span>
           <span className="compartment-value">{value}</span>
@@ -173,8 +192,8 @@ function LunchBox({ goals, totals, dayWord, incoming = [], preview = null, compa
     if (!isCompact) return
     const full = sizer.current
     const { top, width, height } = interrupted.current ?? { top: full.offsetTop, width: full.offsetWidth, height: full.offsetHeight }
-    play(wrap.current, [{ top: `${top}px`, width: `${width}px`, height: `${height}px` }, {}], timing('sheet'))
-    wrap.current.querySelectorAll('.compartment-label').forEach((label) => play(label, [{ opacity: 0 }, { opacity: 1 }], timing('sheet')))
+    play(wrap.current, [{ top: `${top}px`, width: `${width}px`, height: `${height}px` }, {}], timing('fold', 'in-out'))
+    wrap.current.querySelectorAll('.compartment-label').forEach((label) => play(label, [{ opacity: 0 }, { opacity: 1 }], timing('fold')))
   }, [isCompact])
 
   const counts = {

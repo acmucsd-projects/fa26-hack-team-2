@@ -346,3 +346,19 @@
     transform: translateX(calc(var(--side) * 10px));
   }
 }
+
+/* While the Add food panel is open beside the lunchbox (wide screens), the week
+   strip slides down and fades away, so the panel and the lunchbox get the whole
+   height. It comes back when the panel closes. */
+@media (min-width: 901px) {
+  .week-strip {
+    transition:
+      translate var(--motion-fold) var(--ease-in-out),
+      opacity var(--motion-fold) var(--ease-in-out);
+  }
+
+  .week-strip.is-tucked {
+    translate: 0 40px;
+    opacity: 0;
+  }
+}
