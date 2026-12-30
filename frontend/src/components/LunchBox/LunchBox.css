@@ -234,12 +234,12 @@
 /* ---------- preview while Add food is open (see LunchBox.jsx) ---------- */
 
 /* Where the food would take it: a see-through copy of the fill, with the same
-   wave on top, that drifts and bobs like water so it reads as "not added yet". */
+   wave on top. Its wave drifts and bobs like water, so it reads as "not added yet". */
 .compartment-ghost {
   position: absolute;
   inset: -5px 0 0;
   /* at least 14px above the food's wave, so the two waves never touch
-  (a wave is 10px tall, plus 3px of bobbing) */
+     (a wave is 10px tall, plus 3px of bobbing) */
   transform: translateY(min((1 - var(--to)) * 100%, (1 - var(--level)) * 100% - 14px));
   background: color-mix(in srgb, var(--fill) 75%, transparent);
   --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='10'%3E%3Cpath d='M0 5C9.33 0.33 18.67 0.33 28 5C37.33 9.67 46.67 9.67 56 5V10H0Z'/%3E%3C/svg%3E");
@@ -249,6 +249,11 @@
     reveal-in var(--motion-fast) var(--ease-out),
     preview-drift 2.4s linear infinite,
     preview-bob 1.2s ease-in-out infinite alternate;
+}
+
+/* Yellow is light, so its preview needs a deeper shade to stand out. */
+.compartment[data-bubble='carbs'] .compartment-ghost {
+  background: color-mix(in srgb, var(--fill) 80%, #8a5a00);
 }
 
 /* the wave slides sideways by one wave's width, then repeats seamlessly */
@@ -288,12 +293,12 @@
 
 .compartment-goal.is-preview {
   padding: 1px 9px 2px;
-  border-radius: var(--radius-full);
-  font-weight: var(--font-bold);
-  animation: reveal-in var(--motion-fast) var(--ease-out);
   background: var(--white);
   border: 1.5px dashed var(--text-ink); /* dashed = "not added yet" */
+  border-radius: var(--radius-full);
+  font-weight: var(--font-bold);
   color: var(--text-ink);
+  animation: reveal-in var(--motion-fast) var(--ease-out);
 }
 
 .is-preview-over .compartment-goal.is-preview {

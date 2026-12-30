@@ -87,7 +87,7 @@ function useMinimizeOnScroll() {
 //
 // today: where today is from the selected day, 'ahead' | 'behind' (null: it's the
 // selected one). On another day "Jump to today" shows, its arrow pointing there.
-function WeekStrip({ weekKey, name, rangeLabel, days, weekBudget, today, onPrevWeek, onNextWeek, onDayClick, onToday, onOpenCalendar, onOpenBudget }) {
+function WeekStrip({ tucked = false, weekKey, name, rangeLabel, days, weekBudget, today, onPrevWeek, onNextWeek, onDayClick, onToday, onOpenCalendar, onOpenBudget }) {
   const minimized = useMinimizeOnScroll()
   // Tucked in, the top part is clipped away rather than removed, so the page's
   // height never changes (which would nudge the scroll position). --tuck is
@@ -116,7 +116,7 @@ function WeekStrip({ weekKey, name, rangeLabel, days, weekBudget, today, onPrevW
   }
 
   return (
-    <div className={`week-strip${minimized ? ' is-minimized' : ''}`} style={{ '--tuck': `${tuck}px` }}>
+    <div className={`week-strip${minimized ? ' is-minimized' : ''}${tucked ? ' is-tucked' : ''}`} style={{ '--tuck': `${tuck}px` }} inert={tucked}>
       <div className="week-strip-header" ref={header} inert={minimized}>
         <div className="week-strip-nav">
           <button className="week-strip-arrow" onClick={onPrevWeek} aria-label="Previous week">

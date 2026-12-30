@@ -43,7 +43,6 @@ const BOTTOM = [
 // From 0 (empty) to 1 (full).
 const clamp = (share) => Math.min(Math.max(share, 0), 1)
 
-
 // A quick "boing" when a compartment's amount changes: it grows a little,
 // dips, and settles. (play() skips it when "reduce motion" is on.)
 const POP = [
@@ -68,9 +67,9 @@ function Compartment({ box, level: target, over = false, value, spoken, goalText
     lastTarget.current = target
     return () => cancelAnimationFrame(frame)
   }, [target])
+
   return (
     <div
-      ref={boxRef}
       className={`compartment compartment-${box.size}${preview?.over ? ' is-preview-over' : ''}`}
       style={{ '--fill': box.fill, '--level': level }}
       data-bubble={box.key}
@@ -86,10 +85,11 @@ function Compartment({ box, level: target, over = false, value, spoken, goalText
       aria-label={`${box.key}: ${spoken} ${goalText}, ${status}`}
     >
       <div ref={boxRef} className={`compartment-box compartment-pattern-${box.pattern}${over ? ' compartment-over' : ''}`}>
-        <div className="compartment-fill" />
+        {/* the preview goes first, so the real food covers its lower part */}
         {preview?.share != null && clamp(preview.share) > target && (
           <div className="compartment-ghost" key={preview.id} style={{ '--to': Math.max(level, clamp(preview.share)) }} />
         )}
+        <div className="compartment-fill" />
         <div className={`compartment-label compartment-label-${box.tone}`} aria-hidden="true">
           <span className="compartment-name">{box.key}</span>
           <span className="compartment-value">{value}</span>
@@ -192,8 +192,8 @@ function LunchBox({ goals, totals, dayWord, incoming = [], preview = null, compa
     if (!isCompact) return
     const full = sizer.current
     const { top, width, height } = interrupted.current ?? { top: full.offsetTop, width: full.offsetWidth, height: full.offsetHeight }
-    play(wrap.current, [{ top: `${top}px`, width: `${width}px`, height: `${height}px` }, {}], timing('sheet'))
-    wrap.current.querySelectorAll('.compartment-label').forEach((label) => play(label, [{ opacity: 0 }, { opacity: 1 }], timing('sheet')))
+    play(wrap.current, [{ top: `${top}px`, width: `${width}px`, height: `${height}px` }, {}], timing('fold', 'in-out'))
+    wrap.current.querySelectorAll('.compartment-label').forEach((label) => play(label, [{ opacity: 0 }, { opacity: 1 }], timing('fold')))
   }, [isCompact])
 
   const counts = {
