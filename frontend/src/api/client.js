@@ -1,7 +1,7 @@
-// All requests to the backend go through here. Paths are relative, so Vite's
-// proxy (vite.config.js) forwards them to the backend, and the sign-in cookie
-// (httpOnly, set by the backend) rides along automatically. For a deployed
-// build, set VITE_API_URL to the backend's origin.
+// All requests to the backend go through here. Paths are relative, so the
+// sign-in cookie rides along: Vite's proxy (vite.config.js) in development,
+// and Express serving this app in production. Set VITE_API_URL to call an API
+// on another origin.
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? ''
 

@@ -1,0 +1,11 @@
+{
+  "name": "triton-tray",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "npm ci --include=dev --prefix frontend && npm run build --prefix frontend && npm ci --prefix backend",
+    "start": "npm start --prefix backend"
+  }
+}

@@ -1,0 +1,34 @@
+# Express serves /api and the built React app on one origin.
+# Render deploys main only after the GitHub Actions check passes
+# (.github/workflows/ci.yml). A commit with no checks, or a failed check,
+# is left undeployed.
+#
+# Dashboard: New → Blueprint, then pick this repo. Render asks for
+# MONGODB_URI on the first sync. After the service has a URL, add
+# https://<that-host> as an Authorized JavaScript origin on the Google
+# OAuth client, and allow the host in Atlas → Network Access.
+
+services:
+  - type: web
+    name: triton-tray
+    runtime: node
+    plan: free
+    region: oregon
+    branch: main
+    autoDeployTrigger: checksPass
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_DB
+        value: HT2_DB
+      - key: MONGODB_URI
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: GOOGLE_CLIENT_ID
+        value: 486876953555-8kbf484tq5gmpv25ngrcrqh86cn99j29.apps.googleusercontent.com
